@@ -7,7 +7,7 @@
 # build the docs with Python 3.12. Raise this with the local toolchain.
 Sphinx==9.1.1
 pydata-sphinx-theme==0.23.0
-myst-parser==5.1.0
+myst-parser==5.2.0
 sphinx-design==0.7.0
 # Breathe 5.x resolves `doxygenfile` against the Doxygen index name (a bare
 # basename) instead of the file's location path, so directory-qualified
