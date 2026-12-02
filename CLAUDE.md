@@ -116,8 +116,8 @@ rerun only affected shards and carry forward unchanged fresh shards:
 ./test/run_gpu_proof.sh --shards vector,dense
 ```
 
-**Pushing: any commit that touches `src/`, the `glass*.cuh` roots, or `test/`
-MUST end with a fresh signed receipt** — run `./test/run_gpu_proof.sh` and
+**Pushing: changes to fingerprinted library or test inputs need current signed
+evidence** — run the affected shards with `./test/run_gpu_proof.sh` and
 include the regenerated `test/gpu-proof.json` in the push, or the
 `verify-gpu-proof` gate goes red (the receipt fingerprints the source tree, so
 an un-attested source change can't verify). The runner refuses a dirty tree:
@@ -127,8 +127,7 @@ under the fingerprinted paths before running the receipt. Sanity-check locally
 before pushing:
 
 ```bash
-.venv/bin/gpu-proof verify --receipt test/gpu-proof.json \
-    --expected-skips test/expected_skips.txt
+PATH="$PWD/.venv/bin:$PATH" bash .github/scripts/verify_desktop.sh "$(git merge-base origin/main HEAD)"
 ```
 
 A release always runs all eight shards from scratch (`release.sh` verifies

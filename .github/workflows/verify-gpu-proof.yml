@@ -12,9 +12,6 @@
 name: verify-gpu-proof
 
 env:
-  # Immutable verifier revision with advisory age support. Recording stays on
-  # the released schema-3 pin; reunify pins after the next upstream release.
-  VERIFIER: git+https://github.com/A2R-Lab/pytest-gpu-proof.git@f4f95e4c47095927ea4db6192d26ea80b370b0c0
   BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
 
 permissions:
@@ -38,14 +35,13 @@ jobs:
 
       - name: Install verifier and test policy selection
         run: |
-          pip install "$VERIFIER"
+          pip install "$(grep -o '^pytest-gpu-proof==[0-9.]*' test/requirements.txt)"
           python .github/scripts/test_receipt_policy.py
 
       - name: Verify receipt
         run: |
-          policy="$RUNNER_TEMP/desktop-policy.json"
-          python .github/scripts/receipt_policy.py "$BASE_SHA" desktop test/gpu-proof.json test/gpu-proof-policy.json > "$policy"
-          gpu-proof verify --receipt test/gpu-proof.json --require-gpu --expected-skips test/expected_skips.txt --policy "$policy"
+          echo "::add-matcher::.github/receipt-age-matcher.json"
+          bash .github/scripts/verify_desktop.sh "$BASE_SHA"
 
   # Device lanes (test/gpu-proof-<lane>.json): a Jetson records each lane at
   # some ancestor of main, less often than the desktop receipt. Each lane is
@@ -64,13 +60,26 @@ jobs:
           python-version: '3.12'
 
       - name: Install verifier
-        run: pip install "$VERIFIER"
+        run: pip install "$(grep -o '^pytest-gpu-proof==[0-9.]*' test/requirements.txt)"
 
       - name: Verify every lane receipt at its own commit
         run: |
           set -euo pipefail
-          for lane in sm72 sm87; do
-            receipt=test/gpu-proof-$lane.json
+          echo "::add-matcher::.github/receipt-age-matcher.json"
+          # A declared skip baseline or toolchain marker must have evidence.
+          shopt -s nullglob
+          for f in test/expected_skips_*.txt test/toolchains/*; do
+            case "$f" in
+              test/toolchains/all|test/toolchains/desktop) continue ;;
+              test/toolchains/*) lane=${f##*/} ;;
+              *) lane=${f#test/expected_skips_}; lane=${lane%.txt} ;;
+            esac
+            test -f "test/gpu-proof-$lane.json" || { echo "::error::Missing receipt for $lane"; exit 1; }
+          done
+          for receipt in test/gpu-proof-*.json; do
+            case "$receipt" in test/gpu-proof-policy*.json|*-policy.json) continue ;; esac
+            lane=${receipt#test/gpu-proof-}; lane=${lane%.json}
+            [[ "$lane" =~ ^[A-Za-z0-9_-]+$ ]] || exit 1
             policy="$RUNNER_TEMP/$lane-policy.json"
             python .github/scripts/receipt_policy.py "$BASE_SHA" "$lane" "$receipt" test/gpu-proof-policy-lane.json > "$policy"
             sha=$(python3 -c "import json,sys; print(json.load(open(sys.argv[1]))['repo']['commit_sha'])" "$receipt")

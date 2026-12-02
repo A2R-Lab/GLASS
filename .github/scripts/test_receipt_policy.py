@@ -38,6 +38,8 @@ class PolicyTests(unittest.TestCase):
                     git("commit", "-qm", path)
 
                 commit("docs/requirements.txt")
+                commit("test/requirements.txt")
+                commit(".github/workflows/ci.yml")
                 self.assertEqual(select("desktop"), dict(policy, warn_on_age=True))
                 commit("test/toolchains/sm87")
                 self.assertTrue(select("desktop")["warn_on_age"])
@@ -46,8 +48,8 @@ class PolicyTests(unittest.TestCase):
                 receipt["repo"]["commit_sha"] = git("rev-parse", "HEAD")
                 self.assertEqual(select("sm87"), dict(policy, warn_on_age=False,
                                                       max_age_days=30, allow_carried=False))
-                commit("test/requirements.txt")
-                for lane in ("desktop", "sm72", "sm87"):
+                commit("test/toolchains/all")
+                for lane in ("desktop", "sm72", "sm87", "new-device"):
                     with self.assertRaisesRegex(ValueError, "predates"):
                         select(lane)
                 receipt["repo"]["commit_sha"] = git("rev-parse", "HEAD")

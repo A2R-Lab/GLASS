@@ -1,0 +1,10 @@
+{
+  "problemMatcher": [{
+    "owner": "gpu-proof-age",
+    "severity": "warning",
+    "pattern": [{
+      "regexp": "^\\[gpu-proof\\] WARNING: (.*)$",
+      "message": 1
+    }]
+  }]
+}

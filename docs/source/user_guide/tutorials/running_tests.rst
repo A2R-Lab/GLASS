@@ -143,12 +143,13 @@ For a toolchain change, run all eight shards on each affected device, from
 a clean build at a commit containing the change. Commit the receipt afterward;
 retain the attested commit in the merge history. CI requires a new receipt
 within 30 days, matching the changed toolchain files, with no carried shards.
-Changes to the CUDA compile workflow, either CMakeLists, pytest harness,
-test requirements or shard runner conservatively affect all devices.
-For out-of-repo upgrades (driver, CUDA, MathDx or JetPack), record the new
-versions in ``test/toolchains/desktop``, ``sm87``, ``sm72`` (under the same
-directory), or ``test/toolchains/all`` for a shared change. Add the file if
-absent. CPU CI cannot detect an unreported change on a lab machine.
+Declare GPU toolchain changes (driver, CUDA, MathDx, JetPack, or a build
+setting that changes what the device tests) in ``test/toolchains/<lane>``
+(``desktop`` for the main receipt), or ``test/toolchains/all`` for a shared
+change. Add the file if absent. Only these markers trigger a full refresh;
+routine CI, harness, and dependency edits do not by themselves invalidate
+every device. Fingerprinted inputs still require matching shard evidence.
+CPU CI cannot detect an unreported change on a lab machine.
 
 Releases still use ``release.sh``: it runs the entire desktop suite and
 verifies the strict no-carry release policy before tagging.

@@ -15,9 +15,7 @@ def different(left, right, paths):
 
 
 def policy_for(base, lane, receipt, policy):
-    paths = ["CMakeLists.txt", "examples/CMakeLists.txt", ".github/workflows/ci.yml",
-             "test/conftest.py", "test/run_gpu_proof.sh", "test/requirements.txt",
-             "test/toolchains/all", f"test/toolchains/{lane}"]
+    paths = ["test/toolchains/all", f"test/toolchains/{lane}"]
     if different(base, "HEAD", paths):
         sha = receipt["repo"]["commit_sha"]
         if not re.fullmatch("[0-9a-f]{40}", sha):
@@ -38,7 +36,7 @@ def policy_for(base, lane, receipt, policy):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("base")
-    parser.add_argument("lane", choices=("desktop", "sm72", "sm87"))
+    parser.add_argument("lane")
     parser.add_argument("receipt", type=Path)
     parser.add_argument("policy", type=Path)
     args = parser.parse_args()
