@@ -134,8 +134,25 @@ skips, and CI pins that set exactly through ``test/expected_skips_<lane>.txt``
 CI verifies each lane in a worktree at the commit the receipt names, so the
 fingerprint recomputes against the tree the device ran, and requires that
 commit to be an ancestor of the commit under test. The lane policy
-(``test/gpu-proof-policy-lane.json``) allows no carried shards and rejects a
-lane older than 180 days, which is the refresh horizon for the Jetsons.
+(``test/gpu-proof-policy-lane.json``) allows no carried shards. On ordinary
+PRs and pushes, CI warns about desktop receipts and carried results older
+than 30 days, or Jetson receipts older than 180 days. Only age is advisory:
+signature, ancestry, fingerprints, timestamp integrity and skips still gate CI.
+
+For a toolchain change, run all eight shards on each affected device, from
+a clean build at a commit containing the change. Commit the receipt afterward;
+retain the attested commit in the merge history. CI requires a new receipt
+within 30 days, matching the changed toolchain files, with no carried shards.
+Declare GPU toolchain changes (driver, CUDA, MathDx, JetPack, or a build
+setting that changes what the device tests) in ``test/toolchains/<lane>``
+(``desktop`` for the main receipt), or ``test/toolchains/all`` for a shared
+change. Add the file if absent. Only these markers trigger a full refresh;
+routine CI, harness, and dependency edits do not by themselves invalidate
+every device. Fingerprinted inputs still require matching shard evidence.
+CPU CI cannot detect an unreported change on a lab machine.
+
+Releases still use ``release.sh``: it runs the entire desktop suite and
+verifies the strict no-carry release policy before tagging.
 
 A reload-to-plain-load mutant of ``cooperative_detail::load`` (the 2026-10
 handoff fix) is caught by the restricted-caller regression on all four code

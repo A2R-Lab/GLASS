@@ -11,6 +11,9 @@
 # of GPU execution — see the pytest-gpu-proof security docs.
 name: verify-gpu-proof
 
+env:
+  BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+
 permissions:
   contents: read
 on:
@@ -26,24 +29,19 @@ jobs:
         with:
           fetch-depth: 0   # ancestor-commit check needs history
 
-      - name: Check for a receipt
-        id: receipt
-        run: |
-          if [ -f test/gpu-proof.json ]; then echo "present=true" >> "$GITHUB_OUTPUT";
-          else echo "present=false" >> "$GITHUB_OUTPUT"; echo "::notice::no test/gpu-proof.json yet — run test/run_gpu_proof.sh on the GPU box and commit the receipt"; fi
-
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
-        if: steps.receipt.outputs.present == 'true'
         with:
           python-version: '3.12'
 
-      - name: Install pytest-gpu-proof (PyPI, pinned in test/requirements.txt)
-        if: steps.receipt.outputs.present == 'true'
-        run: pip install "$(grep -o '^pytest-gpu-proof==[0-9.]*' test/requirements.txt)"
+      - name: Install verifier and test policy selection
+        run: |
+          pip install "$(grep -o '^pytest-gpu-proof==[0-9.]*' test/requirements.txt)"
+          python .github/scripts/test_receipt_policy.py
 
       - name: Verify receipt
-        if: steps.receipt.outputs.present == 'true'
-        run: gpu-proof verify --receipt test/gpu-proof.json --require-gpu --expected-skips test/expected_skips.txt --policy test/gpu-proof-policy.json
+        run: |
+          echo "::add-matcher::.github/receipt-age-matcher.json"
+          bash .github/scripts/verify_desktop.sh "$BASE_SHA"
 
   # Device lanes (test/gpu-proof-<lane>.json): a Jetson records each lane at
   # some ancestor of main, less often than the desktop receipt. Each lane is
@@ -61,23 +59,34 @@ jobs:
         with:
           python-version: '3.12'
 
-      - name: Install pytest-gpu-proof (PyPI, pinned in test/requirements.txt)
+      - name: Install verifier
         run: pip install "$(grep -o '^pytest-gpu-proof==[0-9.]*' test/requirements.txt)"
 
       - name: Verify every lane receipt at its own commit
         run: |
           set -euo pipefail
+          echo "::add-matcher::.github/receipt-age-matcher.json"
+          # A declared skip baseline or toolchain marker must have evidence.
           shopt -s nullglob
-          lanes=(test/gpu-proof-*.json)
-          [ ${#lanes[@]} -gt 0 ] || { echo "::notice::no lane receipts"; exit 0; }
-          for receipt in "${lanes[@]}"; do
-            case "$receipt" in *policy*) continue ;; esac   # test/gpu-proof-policy-*.json
-            lane=$(basename "$receipt" .json); lane=${lane#gpu-proof-}
+          for f in test/expected_skips_*.txt test/toolchains/*; do
+            case "$f" in
+              test/toolchains/all|test/toolchains/desktop) continue ;;
+              test/toolchains/*) lane=${f##*/} ;;
+              *) lane=${f#test/expected_skips_}; lane=${lane%.txt} ;;
+            esac
+            test -f "test/gpu-proof-$lane.json" || { echo "::error::Missing receipt for $lane"; exit 1; }
+          done
+          for receipt in test/gpu-proof-*.json; do
+            case "$receipt" in test/gpu-proof-policy*.json|*-policy.json) continue ;; esac
+            lane=${receipt#test/gpu-proof-}; lane=${lane%.json}
+            [[ "$lane" =~ ^[A-Za-z0-9_-]+$ ]] || exit 1
+            policy="$RUNNER_TEMP/$lane-policy.json"
+            python .github/scripts/receipt_policy.py "$BASE_SHA" "$lane" "$receipt" test/gpu-proof-policy-lane.json > "$policy"
             sha=$(python3 -c "import json,sys; print(json.load(open(sys.argv[1]))['repo']['commit_sha'])" "$receipt")
             git merge-base --is-ancestor "$sha" HEAD || { echo "::error::$receipt attests $sha, not an ancestor of HEAD"; exit 1; }
             git worktree add --detach "$RUNNER_TEMP/lane-$lane" "$sha"
             skips=test/expected_skips_$lane.txt; [ -f "$skips" ] || skips=test/expected_skips.txt
             echo "== $lane: $sha ($(git log -1 --format=%cs "$sha"))"
             gpu-proof verify --receipt "$receipt" --repo "$RUNNER_TEMP/lane-$lane" \
-              --require-gpu --expected-skips "$skips" --policy test/gpu-proof-policy-lane.json
+              --require-gpu --expected-skips "$skips" --policy "$policy"
           done
