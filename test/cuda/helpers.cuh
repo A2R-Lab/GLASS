@@ -67,3 +67,82 @@ inline float* device_to_host(float* d, int n) {
     cudaMemcpy(h, d, n * sizeof(float), cudaMemcpyDeviceToHost);
     return h;
 }
+
+// ─── precision-generic helpers (f32 / f64 drivers) ───────────────────────────
+// A driver that validates both precisions templates its body on T and starts
+// main() with glass_test_pop_f64(argc, argv): a leading `--f64` argument selects
+// T = double and is removed, so the positional arguments are unchanged. Operand
+// files stay float32 (the harness convention) and are widened to T exactly, so
+// the float64 oracle sees the same values the device does.
+
+// Remove a leading "--f64" from argv; return whether it was present.
+inline bool glass_test_pop_f64(int& argc, char** argv) {
+    if (argc > 1 && argv[1][0] == '-' && argv[1][1] == '-' && argv[1][2] == 'f' &&
+        argv[1][3] == '6' && argv[1][4] == '4' && argv[1][5] == 0) {
+        for (int i = 1; i + 1 < argc; i++) argv[i] = argv[i + 1];
+        argc--;
+        return true;
+    }
+    return false;
+}
+
+// Read n float32 values from a file into host memory as T (exact widening).
+template <typename T>
+inline T* read_host_vec_as(const char* path, int n) {
+    float* f = read_host_vec(path, n);
+    T* h = (T*)malloc((n > 0 ? n : 1) * sizeof(T));
+    if (!h) { fprintf(stderr, "malloc failed\n"); exit(1); }
+    for (int i = 0; i < n; i++) h[i] = (T)f[i];
+    free(f);
+    return h;
+}
+
+// Read n float32 values from a file into device memory as T (exact widening).
+template <typename T>
+inline T* read_device_vec_as(const char* path, int n) {
+    T* h = read_host_vec_as<T>(path, n);
+    T* d;
+    cudaMalloc(&d, (n > 0 ? n : 1) * sizeof(T));
+    cudaMemcpy(d, h, n * sizeof(T), cudaMemcpyHostToDevice);
+    free(h);
+    return d;
+}
+
+// Print n host values of type T: float keeps the historical %.8g, double
+// prints %.17g so the float64 round trip is exact.
+template <typename T>
+inline void print_host_vec_as(const T* h, int n) {
+    for (int i = 0; i < n; i++) {
+        if (sizeof(T) == 8) printf("%.17g", (double)h[i]);
+        else                printf("%.8g", (double)h[i]);
+        if (i < n - 1) printf(" ");
+    }
+    printf("\n");
+}
+
+// Print n device values of type T (host-side, see print_device_vec).
+template <typename T>
+inline void print_device_vec_as(const T* d, int n) {
+    T* h = (T*)malloc((n > 0 ? n : 1) * sizeof(T));
+    cudaDeviceSynchronize();
+    cudaMemcpy(h, d, n * sizeof(T), cudaMemcpyDeviceToHost);
+    print_host_vec_as<T>(h, n);
+    free(h);
+}
+
+// Alloc n zero-initialized values of type T on the device.
+template <typename T>
+inline T* alloc_device_vec_as(int n) {
+    T* d;
+    cudaMalloc(&d, (n > 0 ? n : 1) * sizeof(T));
+    cudaMemset(d, 0, (n > 0 ? n : 1) * sizeof(T));
+    return d;
+}
+
+// Copy n device values of type T to newly allocated host memory.
+template <typename T>
+inline T* device_to_host_as(const T* d, int n) {
+    T* h = (T*)malloc((n > 0 ? n : 1) * sizeof(T));
+    cudaMemcpy(h, d, n * sizeof(T), cudaMemcpyDeviceToHost);
+    return h;
+}
