@@ -48,7 +48,7 @@ tests. The Jetson lanes are recorded on the device without a key, signed on
 the keyholder's box, and refreshed less often, so each names an earlier
 commit than the desktop receipt. CI verifies a lane against the exact tree it
 attests, requires that commit to be an ancestor of the commit under test, and
-rejects a lane older than 180 days (``test/gpu-proof-policy-lane.json``).
+warns on ordinary PRs when a lane is older than 180 days.
 Between refreshes, a lane says that the suite passed on that device at that
 commit, and nothing about changes since.
 
