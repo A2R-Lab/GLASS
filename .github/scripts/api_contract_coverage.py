@@ -250,9 +250,11 @@ class Call:
     # First explicit template argument as written ("float", "double", "T", ...).
     # Used by precision_coverage.py; never part of the manifest.
     template_head: str | None = None
+    offset: int = -1    # character offset of the call in the scanned text
 
     def evidence(self) -> dict:
-        return {k: v for k, v in self.__dict__.items() if k != "template_head"}
+        return {k: v for k, v in self.__dict__.items()
+                if k not in ("template_head", "offset")}
 
 
 def first_top_level(contents: str) -> str:
@@ -316,6 +318,7 @@ def extract_calls(paths: list[pathlib.Path], api_names: set[str],
                     args=top_level_count(source[pos + 1 : end]),
                     explicit_template_args=explicit,
                     template_head=head,
+                    offset=match.start(),
                 )
             )
     return calls

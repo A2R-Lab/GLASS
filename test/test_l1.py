@@ -24,7 +24,8 @@ magnitudes — stresses reductions/1-norms) via conftest.make_vec.
 
 import numpy as np
 import pytest
-from conftest import run_op, THREAD_SWEEP, THREAD_SWEEP_CORE, make_vec, DTYPES, f32exact
+from conftest import (run_op, THREAD_SWEEP, THREAD_SWEEP_CORE, make_vec, DTYPES,
+                      f32exact, below_float)
 
 RNG = np.random.default_rng(42)
 
@@ -203,6 +204,31 @@ def test_swap(bins, n, kind, version, dtype):
     result = sweep_exact(bins["l1"], "swap", version, [n], [x, y], dtype=dtype)
     assert _close(dtype, result[0], y)
     assert _close(dtype, result[1], x)
+
+
+# ─── movers on native double operands ─────────────────────────────────────────
+# Float32 operand files cannot show a mover that narrows: the narrowed value
+# equals the operand. These operands differ only below float resolution (they
+# all round to 1.0f), so exact preservation requires a double path end to end.
+
+@pytest.mark.parametrize("threads", THREAD_SWEEP_CORE)
+@pytest.mark.parametrize("version", CG_SIMPLE)
+def test_movers_preserve_double_operands(bins, version, threads):
+    n = 67
+    x, y = below_float(n, seed=1), below_float(n, seed=2) + 2.0 ** -32
+    assert len(set(x.astype(np.float32))) == 1, "operands must collapse in float"
+
+    def run(op, args, inputs):
+        return run_op(bins["l1"], op, version, [threads] + args, inputs,
+                      dtype="f64", operands="f64")
+
+    assert np.array_equal(run("copy", [n], [x]), x)
+    swapped = run("swap", [n], [x, y])
+    assert np.array_equal(swapped[0], y) and np.array_equal(swapped[1], x)
+    N, M = 6, 9
+    A = below_float(N * M, seed=3).reshape(N, M)
+    At = run("transpose", [N, M], [A.ravel(order="F")]).reshape(M, N, order="F")
+    assert np.array_equal(At, A.T)
 
 
 # ─── dot ──────────────────────────────────────────────────────────────────────

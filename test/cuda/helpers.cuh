@@ -74,11 +74,22 @@ inline float* device_to_host(float* d, int n) {
 // T = double and is removed, so the positional arguments are unchanged. Operand
 // files stay float32 (the harness convention) and are widened to T exactly, so
 // the float64 oracle sees the same values the device does.
+//
+// `--f64x` also selects T = double, and the operands read through the *_as
+// readers below are then float64 files. Float32 operands cannot show a routine
+// that narrows a value it only moves or compares (copy, swap, iamax): the
+// narrowed value equals the operand. Native double operands that differ below
+// float resolution can.
 
-// Remove a leading "--f64" from argv; return whether it was present.
+// Whether the *_as readers expect float64 operand files (set by --f64x).
+inline bool& glass_test_f64_operands() { static bool flag = false; return flag; }
+
+// Remove a leading "--f64" or "--f64x" from argv; return whether one was present.
 inline bool glass_test_pop_f64(int& argc, char** argv) {
     if (argc > 1 && argv[1][0] == '-' && argv[1][1] == '-' && argv[1][2] == 'f' &&
-        argv[1][3] == '6' && argv[1][4] == '4' && argv[1][5] == 0) {
+        argv[1][3] == '6' && argv[1][4] == '4' &&
+        (argv[1][5] == 0 || (argv[1][5] == 'x' && argv[1][6] == 0))) {
+        glass_test_f64_operands() = (argv[1][5] == 'x');
         for (int i = 1; i + 1 < argc; i++) argv[i] = argv[i + 1];
         argc--;
         return true;
@@ -86,18 +97,32 @@ inline bool glass_test_pop_f64(int& argc, char** argv) {
     return false;
 }
 
-// Read n float32 values from a file into host memory as T (exact widening).
+// Read n operand values from a file into host memory as T: float32 values
+// widened exactly, or float64 values under --f64x.
 template <typename T>
 inline T* read_host_vec_as(const char* path, int n) {
-    float* f = read_host_vec(path, n);
     T* h = (T*)malloc((n > 0 ? n : 1) * sizeof(T));
     if (!h) { fprintf(stderr, "malloc failed\n"); exit(1); }
+    if (glass_test_f64_operands()) {
+        FILE* f = fopen(path, "rb");
+        if (!f) { fprintf(stderr, "Cannot open %s\n", path); exit(1); }
+        double* d = (double*)malloc((n > 0 ? n : 1) * sizeof(double));
+        if (!d) { fprintf(stderr, "malloc failed\n"); exit(1); }
+        if (fread(d, sizeof(double), n, f) != (size_t)n) {
+            fprintf(stderr, "Short read from %s\n", path); exit(1);
+        }
+        fclose(f);
+        for (int i = 0; i < n; i++) h[i] = (T)d[i];
+        free(d);
+        return h;
+    }
+    float* f = read_host_vec(path, n);
     for (int i = 0; i < n; i++) h[i] = (T)f[i];
     free(f);
     return h;
 }
 
-// Read n float32 values from a file into device memory as T (exact widening).
+// Read n operand values from a file into device memory as T (see above).
 template <typename T>
 inline T* read_device_vec_as(const char* path, int n) {
     T* h = read_host_vec_as<T>(path, n);

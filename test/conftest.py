@@ -473,6 +473,15 @@ def f32exact(a):
     return np.asarray(a).astype(np.float32).astype(np.float64)
 
 
+def below_float(n, seed=0):
+    """n distinct float64 values in [1, 1 + 2**-30) that all round to 1.0f.
+    Native-double operands (run_op(..., operands='f64')) for routines that
+    move or compare values: a body that narrows to float collapses them."""
+    import numpy as np
+    steps = np.random.default_rng(seed).permutation(n) + 1
+    return 1.0 + steps.astype(np.float64) * 2.0 ** -40
+
+
 def dtype_tol(dtype, f32, f64=1e-10):
     """Pick a tolerance by precision. The f64 default is far tighter than any
     float tolerance so a routine that silently narrows to float cannot pass."""
@@ -480,12 +489,16 @@ def dtype_tol(dtype, f32, f64=1e-10):
 
 
 def run_op(binary: pathlib.Path, op: str, version: str, args: list, inputs: list,
-           dtype: str = "f32"):
+           dtype: str = "f32", operands: str = "f32"):
     """
     Write numpy arrays to tempfiles, invoke the CUDA binary, parse stdout.
 
     dtype   : 'f32' (default) or 'f64'. 'f64' prepends the driver's `--f64`
               switch and parses the output as float64.
+    operands: 'f32' (default) writes float32 operand files. 'f64' (with
+              dtype='f64') writes every float64 input as a float64 file and
+              passes `--f64x`, for values that differ below float resolution.
+              Inputs that are not float64 arrays (index lists) stay float32.
 
     Parameters
     ----------
@@ -499,9 +512,12 @@ def run_op(binary: pathlib.Path, op: str, version: str, args: list, inputs: list
 
     tmpfiles = []
     try:
+        if operands not in DTYPES or (operands == "f64" and dtype != "f64"):
+            raise ValueError("operands='f64' needs dtype='f64'")
         for arr in inputs:
             f = tempfile.NamedTemporaryFile(suffix=".bin", delete=False)
-            arr.astype(np.float32).tofile(f)
+            native = operands == "f64" and np.asarray(arr).dtype == np.float64
+            np.asarray(arr).astype(np.float64 if native else np.float32).tofile(f)
             f.close()
             tmpfiles.append(f.name)
 
@@ -511,7 +527,8 @@ def run_op(binary: pathlib.Path, op: str, version: str, args: list, inputs: list
         prefix = shlex.split(os.environ.get("GLASS_RUN_PREFIX", ""))
         if dtype not in DTYPES:
             raise ValueError(f"dtype must be one of {DTYPES}")
-        switch = ["--f64"] if dtype == "f64" else []
+        switch = ([] if dtype == "f32" else
+                  ["--f64x"] if operands == "f64" else ["--f64"])
         out_dt = np.float64 if dtype == "f64" else np.float32
         cmd = (prefix + [str(binary)] + switch + [op, version]
                + [str(a) for a in args] + tmpfiles)

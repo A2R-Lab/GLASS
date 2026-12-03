@@ -109,10 +109,11 @@ longer builds the entire suite.
 .venv/bin/python .github/scripts/coverage_obligations.py
 ```
 
-Every test of a precision-templated routine runs in `float` and `double`
+Tests of precision-templated routines are parametrized on `float` and `double`
 (`DTYPES`, `run_op(..., dtype=)`, the driver's leading `--f64`); see Principle 5
-in `test/TESTING_STRATEGY.md`. A new routine without a double call site fails
-`precision_coverage.py`.
+in `test/TESTING_STRATEGY.md`. `precision_coverage.py` is a static per-function
+inventory: a new routine with no call site compiled in double fails it. It does
+not judge tolerances or oracles.
 
 The signed GPU receipt is split into eight shards: `vector`, `dense`, `factor`,
 `tiers`, `solvers`, `robotics`, `mathdx`, and `integration`. During development,

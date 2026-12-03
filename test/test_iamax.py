@@ -12,7 +12,7 @@ selected element exactly in double.
 
 import numpy as np
 import pytest
-from conftest import run_op, DTYPES, f32exact
+from conftest import run_op, DTYPES, f32exact, below_float
 
 RNG = np.random.default_rng(42)
 
@@ -61,6 +61,52 @@ TIED_CASES = [
 def test_iamax_ties(bins, op, x, dtype):
     expected = _oracle(x)            # np.argmax already returns the lowest tie
     assert _gpu_idx(bins, op, x, dtype=dtype) == expected
+
+
+# ─── native double operands: a winner that ties in float ──────────────────────
+# Every entry rounds to 1.0f, so a body that compares in float sees an all-way
+# tie and reports index 0. Only a double comparison finds the true maximum.
+
+def _below_float_vec(n, seed):
+    """Signed entries that all have |x| == 1.0f in float, with the true
+    maximum of |x| away from index 0 (where a float tie would resolve)."""
+    x = below_float(n, seed=seed)
+    k = int(np.argmax(x))
+    if k == 0:
+        x[0], x[n - 1] = x[n - 1], x[0]
+    x[::2] *= -1.0                               # the winner may be negative
+    assert len(set(np.abs(x).astype(np.float32))) == 1 and np.argmax(np.abs(x)) != 0
+    return x
+
+
+@pytest.mark.parametrize("threads", [1, 33, 256])
+@pytest.mark.parametrize("n", [5, 64, 200])
+@pytest.mark.parametrize("op", VARIANTS)
+def test_iamax_double_resolution(bins, op, n, threads):
+    x = _below_float_vec(n, seed=n)
+    result = run_op(bins["iamax"], op, "simple", args=[n, threads], inputs=[x],
+                    dtype="f64", operands="f64")
+    assert int(round(float(np.asarray(result).ravel()[0]))) == int(np.argmax(np.abs(x)))
+
+
+@pytest.mark.parametrize("n", [5, 64, 200])
+def test_iamax_value_double_resolution(bins, n):
+    x = _below_float_vec(n, seed=100 + n)
+    result = run_op(bins["iamax"], "iamax_val", "simple",
+                    args=[n, DEFAULT_THREADS], inputs=[x], dtype="f64", operands="f64")
+    assert int(round(float(np.asarray(result[0]).ravel()[0]))) == int(np.argmax(np.abs(x)))
+    assert float(np.asarray(result[1]).ravel()[0]) == float(np.max(np.abs(x)))
+
+
+@pytest.mark.parametrize("n", [5, 33, 64])
+def test_iamax_warp_double_resolution(bins, n):
+    W = 3
+    stack = np.stack([_below_float_vec(n, seed=200 + n + w) for w in range(W)])
+    result = run_op(bins["iamax"], "iamax_warp", "simple", args=[n, W],
+                    inputs=[np.ascontiguousarray(stack.reshape(-1))],
+                    dtype="f64", operands="f64")
+    got = [int(round(float(v))) for v in np.asarray(result).ravel()]
+    assert got == [int(np.argmax(np.abs(row))) for row in stack]
 
 
 # ─── all-zero vector → index 0 ────────────────────────────────────────────────
