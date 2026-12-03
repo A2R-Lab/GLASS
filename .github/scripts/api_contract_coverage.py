@@ -247,13 +247,34 @@ class Call:
     surface: str
     args: int
     explicit_template_args: int | None
+    # First explicit template argument as written ("float", "double", "T", ...).
+    # Used by precision_coverage.py; never part of the manifest.
+    template_head: str | None = None
+
+    def evidence(self) -> dict:
+        return {k: v for k, v in self.__dict__.items() if k != "template_head"}
 
 
-def extract_calls(paths: list[pathlib.Path], api_names: set[str]) -> list[Call]:
+def first_top_level(contents: str) -> str:
+    depth = 0
+    for pos, char in enumerate(contents):
+        if char in "(<[{": depth += 1
+        elif char in ")>]}": depth -= 1
+        elif char == "," and depth == 0:
+            return contents[:pos].strip()
+    return contents.strip()
+
+
+def extract_calls(paths: list[pathlib.Path], api_names: set[str],
+                  transform=None) -> list[Call]:
+    """`transform(source) -> source` lets a caller rewrite the comment-stripped
+    text before scanning (precision_coverage.py expands name-pasting macros)."""
     calls: list[Call] = []
     name_re = re.compile(r"\b((?:[A-Za-z_]\w*::)*)([a-z_]\w*)\s*")
     for path in paths:
         source = strip_comments_and_literals(path.read_text(errors="ignore"))
+        if transform is not None:
+            source = transform(source)
         aliases = {
             alias: target.rstrip(":") + "::"
             for alias, target in re.findall(
@@ -271,11 +292,13 @@ def extract_calls(paths: list[pathlib.Path], api_names: set[str]) -> list[Call]:
                 continue
             pos = match.end()
             explicit: int | None = None
+            head: str | None = None
             if pos < len(source) and source[pos] == "<":
                 end = balanced_end(source, pos, "<", ">")
                 if end is None:
                     continue
                 explicit = top_level_count(source[pos + 1 : end])
+                head = first_top_level(source[pos + 1 : end]) or None
                 pos = end + 1
                 while pos < len(source) and source[pos].isspace():
                     pos += 1
@@ -292,6 +315,7 @@ def extract_calls(paths: list[pathlib.Path], api_names: set[str]) -> list[Call]:
                     surface=qualifier,
                     args=top_level_count(source[pos + 1 : end]),
                     explicit_template_args=explicit,
+                    template_head=head,
                 )
             )
     return calls
@@ -397,7 +421,7 @@ def main() -> int:
         "contracts": [
             {
                 **contract.__dict__,
-                "evidence": [call.__dict__ for call in covered.get(contract.id, [])],
+                "evidence": [call.evidence() for call in covered.get(contract.id, [])],
             }
             for contract in contracts
         ],

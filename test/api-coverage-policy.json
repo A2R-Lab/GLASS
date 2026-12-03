@@ -52,5 +52,14 @@
     "src/cgrps/l1.cuh:sync": "GroupBarrier implementation member.",
     "glass-defaults.cuh:ideal_sm72": "Generated architecture table implementation.",
     "glass-defaults.cuh:native_sm72": "Generated native-only architecture table implementation."
+  },
+  "double_exempt": {
+    "glass::nvidia::block::gels": "Vendor-backed wrapper with float specializations only: no DEFINE_NVIDIA_* macro emits a double body, so a double call cannot compile.",
+    "glass::nvidia::block::gemm_batched": "Vendor-backed wrapper with float specializations only: no DEFINE_NVIDIA_* macro emits a double body, so a double call cannot compile.",
+    "glass::nvidia::block::geqrf": "Vendor-backed wrapper with float specializations only: no DEFINE_NVIDIA_* macro emits a double body, so a double call cannot compile.",
+    "glass::nvidia::block::gesv_no_pivot": "Vendor-backed wrapper with float specializations only: no DEFINE_NVIDIA_* macro emits a double body, so a double call cannot compile.",
+    "glass::nvidia::block::getrf_no_pivot": "Vendor-backed wrapper with float specializations only: no DEFINE_NVIDIA_* macro emits a double body, so a double call cannot compile.",
+    "glass::nvidia::block::getrs_no_pivot": "Vendor-backed wrapper with float specializations only: no DEFINE_NVIDIA_* macro emits a double body, so a double call cannot compile.",
+    "glass::nvidia::block::potrs": "Vendor-backed wrapper with float specializations only: no DEFINE_NVIDIA_* macro emits a double body, so a double call cannot compile."
   }
 }

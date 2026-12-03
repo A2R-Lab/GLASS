@@ -26,6 +26,22 @@ invariance, and cross-tier agreement are separate required obligations — 22
 declared in ``test/coverage-obligations.json``, each checked for passing
 evidence in the signed receipt by ``coverage_obligations.py``.
 
+Precision
+---------
+
+Every routine is templated on a precision type, and every test of such a
+routine runs in ``float`` and in ``double``. Operand files are ``float32`` in
+both cases and the driver widens them exactly, so the double reference is
+computed in float64 from the same values the device reads, and the double
+result is held to a bound of 1e-10 to 1e-12 relative, which no float
+computation reaches. ``precision_coverage.py`` requires a double call site for
+every documented function whose signature uses the precision type; like the
+overload manifest it is a static check, and the numerical evidence is the
+receipt. Seven vendor-backed routines of ``glass::nvidia::block::`` have float
+bodies only (``potrs``, ``getrf_no_pivot``, ``getrs_no_pivot``,
+``gesv_no_pivot``, ``geqrf``, ``gels`` and ``gemm_batched``); they are listed
+with that reason under ``double_exempt`` in ``test/api-coverage-policy.json``.
+
 Validation classes
 ------------------
 

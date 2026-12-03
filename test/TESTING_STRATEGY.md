@@ -56,6 +56,27 @@ Inverse / Cholesky / solves are undefined for singular or non-SPD inputs and
 condition (e.g. an SPD / invertibility check on the generated input) rather than
 relaxing the tolerance for everyone.
 
+## Principle 5 — Test both precisions, and hold double to a double bound
+
+Every routine is templated on a precision type, and a float-only test leaves
+the double instantiation uncompiled and unchecked. A driver therefore templates
+its kernels and its body on `T` and starts `main` with
+`glass_test_pop_f64(argc, argv)` (`test/cuda/helpers.cuh`): a leading `--f64`
+selects `double`. The test takes `dtype` from `DTYPES` and passes it to
+`run_op` (`test/conftest.py`).
+
+- Operand files stay `float32` in both precisions and the driver widens them
+  exactly. Compute the double reference in float64 from the float32-rounded
+  operands (`f32exact`), so the reference sees the values the device reads.
+- The double tolerance must be far below the float one, typically 1e-10 to
+  1e-12 relative. A routine that narrows to float anywhere inside must fail
+  it. State the reason in a comment when an iterative or ill-conditioned case
+  needs a looser bound.
+- Thread-count invariance checks stay bit-exact in double.
+
+`.github/scripts/precision_coverage.py --require-100` fails when a documented
+precision-templated function has no double call site in a driver.
+
 ## Checklist for adding a primitive + its test
 
 1. Implement it; keep it thread-count invariant (strided loops, barriers between
@@ -65,6 +86,7 @@ relaxing the tolerance for everyone.
    conservatively hash the whole source tree until assigned.
 3. Launch it at ≥3 thread counts including 1 and a multi-warp count.
 4. Compare to a NumPy/SciPy reference with a scale-aware tolerance; test both
-   layouts and `beta = 0` where relevant.
+   layouts and `beta = 0` where relevant. Run it in `float` and in `double`
+   (Principle 5).
 5. If a mismatch appears only above one warp → a `__syncthreads`/accumulation
    race. Fix the kernel; do not mask it.

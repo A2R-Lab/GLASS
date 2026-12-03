@@ -105,8 +105,14 @@ longer builds the entire suite.
 .venv/bin/python -m pytest test/test_l3.py -k gemm -q
 .venv/bin/python .github/scripts/api_contract_coverage.py \
   --check-manifest test/api-contracts.json --require-100
+.venv/bin/python .github/scripts/precision_coverage.py --require-100 --list-gaps
 .venv/bin/python .github/scripts/coverage_obligations.py
 ```
+
+Every test of a precision-templated routine runs in `float` and `double`
+(`DTYPES`, `run_op(..., dtype=)`, the driver's leading `--f64`); see Principle 5
+in `test/TESTING_STRATEGY.md`. A new routine without a double call site fails
+`precision_coverage.py`.
 
 The signed GPU receipt is split into eight shards: `vector`, `dense`, `factor`,
 `tiers`, `solvers`, `robotics`, `mathdx`, and `integration`. During development,
