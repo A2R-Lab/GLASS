@@ -4,7 +4,14 @@
 // numpy, runs the *double* nvidia op, and prints the result at full double precision.
 //
 // Needs cuBLASDx + cuSOLVERDx (compiled by conftest with the MathDx + -dlto flags).
-//   Usage: ./test_nvidia_f64 <posv|gemm|gemv> <N in {8,16,32}>
+//   Usage: ./test_nvidia_f64 <posv|gemm|gemv> <N in {8,16,32}>          (double)
+//          ./test_nvidia_f64 <potrf|trsm>_<f32|f64> <N>                  (N fixed per
+//                                    precision: f32 -> 8, f64 -> 16)
+//          ./test_nvidia_f64 potrs_f32 8
+//          ./test_nvidia_f64 <gesv|lu_solve|geqrf|gels> 8                (float)
+//
+// Float only here: potrs, getrf_no_pivot, getrs_no_pivot, gesv_no_pivot, geqrf,
+// gels. The library has no double specialization for them (float by design).
 //
 // Problem (column-major, matches the numpy side exactly):
 //   M[i+j*N] = ((i + 2j) % 5) * 0.1          (deterministic dense)
@@ -31,6 +38,10 @@ namespace glass { namespace nvidia { namespace block {
     DEFINE_NVIDIA_CHOL_BLOCKDIM(8, 256)
     DEFINE_NVIDIA_TRSM_BLOCKDIM(8, 1, 256)
     DEFINE_NVIDIA_POTRS_BLOCKDIM(8, 1, 256)
+    // double Cholesky family at N=16 (N=8 stays un-DEFINEd in double: the
+    // stub-0 scratch asserts below pin that case).
+    DEFINE_NVIDIA_CHOL_BLOCKDIM_PREC(16, 256, double)
+    DEFINE_NVIDIA_TRSM_BLOCKDIM_PREC(16, 1, 256, double)
     // float LAPACK tail (this is the only cuSOLVERDx-linked TU): the no-pivot
     // LU family + QR/least-squares, one shape each.
     DEFINE_NVIDIA_GETRF(8)
@@ -81,6 +92,23 @@ __global__ void compile_cholesky_family(float* A, float* B) {
     extern __shared__ char s[];
     gnb::potrf<float, 8, 256>(A, s);
     gnb::trsm<float, 8, 1, 256>(1.0f, A, B, s);
+    gnb::potrs<float, 8, 1, 256>(A, B, s);
+}
+
+// Cholesky family, run (not just compiled): BlockDim pinned to 256.
+//   potrf: A -> L (lower triangle).   trsm: factor, then L X = alpha b.
+//   potrs: factor, then L L^T x = b (float, N=8).
+template <typename T, int N> __global__ void k_potrf(T* A) {
+    extern __shared__ char s[]; gnb::potrf<T, N, 256>(A, s);
+}
+template <typename T, int N> __global__ void k_potrf_trsm(T alpha, T* A, T* B) {
+    extern __shared__ char s[];
+    gnb::potrf<T, N, 256>(A, s);
+    gnb::trsm<T, N, 1, 256>(alpha, A, B, s);
+}
+__global__ void k_potrf_potrs(float* A, float* B) {   // potrs: float only
+    extern __shared__ char s[];
+    gnb::potrf<float, 8, 256>(A, s);
     gnb::potrs<float, 8, 1, 256>(A, B, s);
 }
 
@@ -181,12 +209,74 @@ static void run_lapack_tail(const char* op) {
     cudaFree(dA); cudaFree(dB); cudaFree(dtau);
 }
 
+// Cholesky-family driver on the same SPD problem as run<N>: A = M M^T + N I,
+// b = 1 + 0.1 i, built in double and narrowed to T. op: potrf prints the
+// factor buffer (N*N; the lower triangle holds L), trsm and potrs print the
+// solution vector. potrs is float only (run_potrs_f32).
+static const double CHOL_TRSM_ALPHA = 2.0;
+template <typename T, int N> static void run_chol(const char* op) {
+    double hA[N*N], hB[N*N], hb[N];
+    build(N, hA, hB, hb);
+    T tA[N*N], tb[N], hout[N*N];
+    for (int i=0;i<N*N;i++) tA[i] = (T)hA[i];
+    for (int i=0;i<N;i++)   tb[i] = (T)hb[i];
+    T *dA,*db; cudaMalloc(&dA,N*N*sizeof(T)); cudaMalloc(&db,N*sizeof(T));
+    cudaMemcpy(dA,tA,N*N*sizeof(T),cudaMemcpyHostToDevice);
+    cudaMemcpy(db,tb,N*sizeof(T),cudaMemcpyHostToDevice);
+    size_t sm = gnb::potrf_scratch_bytes<T,N,256>();
+    int nt = (int)gnb::potrf_threads<T,N,256>();
+    int nout = N;
+    if (!strcmp(op,"potrf")) {
+        cudaFuncSetAttribute(k_potrf<T,N>,cudaFuncAttributeMaxDynamicSharedMemorySize,(int)sm);
+        k_potrf<T,N><<<1,nt,sm>>>(dA); cudaDeviceSynchronize();
+        cudaMemcpy(hout,dA,N*N*sizeof(T),cudaMemcpyDeviceToHost); nout = N*N;
+    } else { // trsm
+        size_t sm2 = gnb::trsm_scratch_bytes<T,N,1,256>(); if (sm2 > sm) sm = sm2;
+        cudaFuncSetAttribute(k_potrf_trsm<T,N>,cudaFuncAttributeMaxDynamicSharedMemorySize,(int)sm);
+        k_potrf_trsm<T,N><<<1,nt,sm>>>((T)CHOL_TRSM_ALPHA,dA,db); cudaDeviceSynchronize();
+        cudaMemcpy(hout,db,N*sizeof(T),cudaMemcpyDeviceToHost);
+    }
+    if (cudaGetLastError() != cudaSuccess) { printf("LAUNCH_FAIL\n"); return; }
+    for (int i=0;i<nout;i++) printf(sizeof(T) == 8 ? "%.17g " : "%.9g ", (double)hout[i]);
+    printf("\n");
+    cudaFree(dA); cudaFree(db);
+}
+
+// potrs (float, N=8): factor then solve; prints x.
+static void run_potrs_f32() {
+    constexpr int N = 8;
+    double hA[N*N], hB[N*N], hb[N];
+    build(N, hA, hB, hb);
+    float tA[N*N], tb[N], hout[N];
+    for (int i=0;i<N*N;i++) tA[i] = (float)hA[i];
+    for (int i=0;i<N;i++)   tb[i] = (float)hb[i];
+    float *dA,*db; cudaMalloc(&dA,N*N*4); cudaMalloc(&db,N*4);
+    cudaMemcpy(dA,tA,N*N*4,cudaMemcpyHostToDevice);
+    cudaMemcpy(db,tb,N*4,cudaMemcpyHostToDevice);
+    size_t sm = gnb::potrf_scratch_bytes<float,N,256>();
+    size_t sm2 = gnb::potrs_scratch_bytes<float,N,1,256>(); if (sm2 > sm) sm = sm2;
+    int nt = (int)gnb::potrf_threads<float,N,256>();
+    cudaFuncSetAttribute(k_potrf_potrs,cudaFuncAttributeMaxDynamicSharedMemorySize,(int)sm);
+    k_potrf_potrs<<<1,nt,sm>>>(dA,db); cudaDeviceSynchronize();
+    cudaMemcpy(hout,db,N*4,cudaMemcpyDeviceToHost);
+    if (cudaGetLastError() != cudaSuccess) { printf("LAUNCH_FAIL\n"); return; }
+    for (int i=0;i<N;i++) printf("%.9g ", hout[i]);
+    printf("\n");
+    cudaFree(dA); cudaFree(db);
+}
+
 int main(int argc, char** argv) {
-    if (argc < 3) { fprintf(stderr,"usage: %s <posv|gemm|gemv|gesv|lu_solve|geqrf|gels> <N>\n", argv[0]); return 2; }
+    if (argc < 3) { fprintf(stderr,"usage: %s <posv|gemm|gemv|{potrf,trsm}_{f32,f64}|potrs_f32|gesv|lu_solve|geqrf|gels> <N>\n", argv[0]); return 2; }
     const char* op = argv[1]; int N = atoi(argv[2]);
     if (!strcmp(op,"gesv") || !strcmp(op,"lu_solve") || !strcmp(op,"geqrf") || !strcmp(op,"gels")) {
         run_lapack_tail(op); return 0;
     }
+    // Cholesky family: float at N=8, double at N=16 (the DEFINEd shapes).
+    if (!strcmp(op,"potrf_f32")) { run_chol<float, 8>("potrf");   return 0; }
+    if (!strcmp(op,"trsm_f32"))  { run_chol<float, 8>("trsm");    return 0; }
+    if (!strcmp(op,"potrs_f32")) { run_potrs_f32();               return 0; }
+    if (!strcmp(op,"potrf_f64")) { run_chol<double, 16>("potrf"); return 0; }
+    if (!strcmp(op,"trsm_f64"))  { run_chol<double, 16>("trsm");  return 0; }
     if      (N==8)  run<8>(op);
     else if (N==16) run<16>(op);
     else if (N==32) run<32>(op);

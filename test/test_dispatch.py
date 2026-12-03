@@ -23,8 +23,9 @@ from conftest import RUN_TIMEOUT
 import pytest
 
 
-OPS = ["dot_f32", "dot_f64", "gemv_f32", "chol_f32", "trsv_f32", "posv_f32",
-       "eig3_f64", "softmax_f32",
+OPS = ["dot_f32", "dot_f64", "gemv_f32", "gemv_f64", "chol_f32", "chol_f64",
+       "trsv_f32", "trsv_f64", "posv_f32", "posv_f64", "eig3_f32", "eig3_f64",
+       "softmax_f32", "softmax_f64",
        "checker_selftest"]   # the differential checker rejects NaN/Inf/size mismatch
 
 

@@ -1,5 +1,6 @@
 // test_trsv.cu — dispatch glass::trsv / glass::trmv and print the result.
-// Usage: ./test_trsv <trsv|trmv> <threads> <n> <lower> <unit> <trans> <A.bin> <x.bin>
+// Usage: ./test_trsv [--f64] <trsv|trmv> <threads> <n> <lower> <unit> <trans> <A.bin> <x.bin>
+// A leading --f64 selects double (operand files stay float32).
 //   A.bin : n*n floats (column-major triangular matrix)
 //   x.bin : n   floats (rhs for trsv / input vector for trmv)
 //   lower/unit/trans : 0 or 1
@@ -20,22 +21,24 @@ __host__ __device__ constexpr glass::block::Diag     DG(bool unit)  { return uni
 
 
 // ── trsv kernels (templated over the 3 flags) ─────────────────────────────────
-template <bool LOWER, bool UNIT, bool TRANSPOSE>
-__global__ void k_trsv(uint32_t n, const float* A, float* x) {
-    glass::block::trsv<float, FM(LOWER), DG(UNIT), TRANSPOSE>(n, A, x);
+template <typename T, bool LOWER, bool UNIT, bool TRANSPOSE>
+__global__ void k_trsv(uint32_t n, const T* A, T* x) {
+    glass::block::trsv<T, FM(LOWER), DG(UNIT), TRANSPOSE>(n, A, x);
 }
 
 // ── trmv in-place kernels (templated over the 3 flags) ────────────────────────
-template <bool LOWER, bool UNIT, bool TRANSPOSE>
-__global__ void k_trmv(uint32_t n, const float* A, float* x) {
-    extern __shared__ float scratch[];
-    glass::block::trmv<float, FM(LOWER), DG(UNIT), TRANSPOSE>(n, A, x, scratch);
+template <typename T, bool LOWER, bool UNIT, bool TRANSPOSE>
+__global__ void k_trmv(uint32_t n, const T* A, T* x) {
+    extern __shared__ char scratch_raw[];
+    T* scratch = reinterpret_cast<T*>(scratch_raw);
+    glass::block::trmv<T, FM(LOWER), DG(UNIT), TRANSPOSE>(n, A, x, scratch);
 }
 
-int main(int argc, char** argv) {
+template <typename T>
+static int run(int argc, char** argv) {
     if (argc < 9) {
         fprintf(stderr,
-            "Usage: %s <trsv|trmv> <threads> <n> <lower> <unit> <trans> "
+            "Usage: %s [--f64] <trsv|trmv> <threads> <n> <lower> <unit> <trans> "
             "<A.bin> <x.bin>\n", argv[0]);
         return 1;
     }
@@ -48,8 +51,8 @@ int main(int argc, char** argv) {
     const char* A_path = argv[7];
     const char* x_path = argv[8];
 
-    float* dA = read_device_vec(A_path, n * n);
-    float* dx = read_device_vec(x_path, n);
+    T* dA = read_device_vec_as<T>(A_path, n * n);
+    T* dx = read_device_vec_as<T>(x_path, n);
 
     bool is_trmv = (strcmp(op, "trmv") == 0);
 
@@ -57,10 +60,10 @@ int main(int argc, char** argv) {
 #define DISPATCH(L, U, TR)                                                       \
     if (lower == (L) && unit == (U) && trans == (TR)) {                          \
         if (is_trmv)                                                             \
-            k_trmv<(L), (U), (TR)><<<1, threads, n * sizeof(float)>>>(           \
+            k_trmv<T, (L), (U), (TR)><<<1, threads, n * sizeof(T)>>>(            \
                 (uint32_t)n, dA, dx);                                            \
         else                                                                     \
-            k_trsv<(L), (U), (TR)><<<1, threads>>>((uint32_t)n, dA, dx);         \
+            k_trsv<T, (L), (U), (TR)><<<1, threads>>>((uint32_t)n, dA, dx);      \
     }
 
     DISPATCH(0, 0, 0)
@@ -78,6 +81,10 @@ int main(int argc, char** argv) {
         fprintf(stderr, "kernel error: %s\n", cudaGetErrorString(err));
         return 1;
     }
-    print_device_vec(dx, n);
+    print_device_vec_as<T>(dx, n);
     return 0;
+}
+
+int main(int argc, char** argv) {
+    return glass_test_pop_f64(argc, argv) ? run<double>(argc, argv) : run<float>(argc, argv);
 }

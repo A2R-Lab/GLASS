@@ -8,7 +8,11 @@ R-pad), and checks thread-count invariance (1 / 7 / 33 / 256 threads — incl. p
 import numpy as np
 import pytest
 
-from conftest import run_op
+from conftest import run_op, DTYPES
+
+# f64: one 3*BS-term dot per output against the float64 reference of the
+# float32-exact operands (reference() already widens them exactly).
+_TOL = {"f32": dict(rtol=1e-3, atol=1e-3), "f64": dict(rtol=1e-12, atol=1e-13)}
 
 
 def make_banded(BS, NBR, seed):
@@ -32,25 +36,27 @@ def reference(mat, vec, BS, NBR):
     return out
 
 
+@pytest.mark.parametrize("dtype", DTYPES)
 @pytest.mark.parametrize("BS,NBR", [(2, 3), (6, 4)])
 @pytest.mark.parametrize("threads", [1, 7, 33, 256])  # THREAD_SWEEP_CORE
-def test_bdmv(bins, BS, NBR, threads):
+def test_bdmv(bins, BS, NBR, threads, dtype):
     mat, vec = make_banded(BS, NBR, seed=BS * 100 + NBR)
     ref = reference(mat, vec, BS, NBR)
     got = run_op(bins["banded"], "bdmv", "simple",
-                 [BS, NBR, threads], [mat.ravel(), vec])
-    np.testing.assert_allclose(got, ref, rtol=1e-3, atol=1e-3)
+                 [BS, NBR, threads], [mat.ravel(), vec], dtype=dtype)
+    np.testing.assert_allclose(got, ref, **_TOL[dtype])
 
 
+@pytest.mark.parametrize("dtype", DTYPES)
 @pytest.mark.parametrize("BS,NBR", [(2, 3), (6, 4)])
-def test_bdmv_dual(bins, BS, NBR):
+def test_bdmv_dual(bins, BS, NBR, dtype):
     mat, vec = make_banded(BS, NBR, seed=BS * 100 + NBR + 7)
     ref = reference(mat, vec, BS, NBR)
     out = run_op(bins["banded"], "bdmv_dual", "simple",
-                 [BS, NBR, 256], [mat.ravel(), vec])
+                 [BS, NBR, 256], [mat.ravel(), vec], dtype=dtype)
     assert isinstance(out, list) and len(out) == 2
-    np.testing.assert_allclose(out[0], ref, rtol=1e-3, atol=1e-3)
-    np.testing.assert_allclose(out[1], ref, rtol=1e-3, atol=1e-3)
+    np.testing.assert_allclose(out[0], ref, **_TOL[dtype])
+    np.testing.assert_allclose(out[1], ref, **_TOL[dtype])
 
 
 def test_bdmv_asymmetry_guard():

@@ -1,8 +1,9 @@
-// test_syrk.cu — dispatch glass::syrk / glass::syr2k and print float32 C.
+// test_syrk.cu — dispatch glass::syrk / glass::syr2k and print C.
 //
 // Usage:
-//   ./test_syrk <op> <THREADS> <n> <k> <FILL> <TRANSPOSE> <ROW_MAJOR> <alpha> <beta> <A.bin> [<B.bin>] <C.bin>
-//     op        : syrk | syr2k
+//   ./test_syrk [--f64] <op> <THREADS> <n> <k> <FILL> <TRANSPOSE> <ROW_MAJOR> <alpha> <beta> <A.bin> [<B.bin>] <C.bin>
+//     --f64     : run in double (operand files stay float32; alpha/beta parsed as T)
+//     op        : syrk | syr2k | syrk_warp | syr2k_warp (warp: n x k in {4x6, 6x4, 7x6})
 //     THREADS   : block thread count (launched as <<<1, THREADS>>>)
 //     FILL      : 0=Lower 1=Upper 2=Full
 //     TRANSPOSE     : 0 | 1
@@ -21,24 +22,24 @@
 #include "../../glass.cuh"
 
 // ─── syrk kernel (runtime n,k; flags as template params) ─────────────────────
-template <glass::block::FillMode FILL, bool TRANSPOSE, bool ROW_MAJOR>
-__global__ void k_syrk(uint32_t n, uint32_t k, float alpha, float* A, float beta, float* C) {
-    glass::block::syrk<float, FILL, TRANSPOSE, ROW_MAJOR>(n, k, alpha, A, beta, C);
+template <typename T, glass::block::FillMode FILL, bool TRANSPOSE, bool ROW_MAJOR>
+__global__ void k_syrk(uint32_t n, uint32_t k, T alpha, T* A, T beta, T* C) {
+    glass::block::syrk<T, FILL, TRANSPOSE, ROW_MAJOR>(n, k, alpha, A, beta, C);
 }
 
-template <glass::block::FillMode FILL, bool TRANSPOSE, bool ROW_MAJOR>
-__global__ void k_syr2k(uint32_t n, uint32_t k, float alpha, float* A, float* B, float beta, float* C) {
-    glass::block::syr2k<float, FILL, TRANSPOSE, ROW_MAJOR>(n, k, alpha, A, B, beta, C);
+template <typename T, glass::block::FillMode FILL, bool TRANSPOSE, bool ROW_MAJOR>
+__global__ void k_syr2k(uint32_t n, uint32_t k, T alpha, T* A, T* B, T beta, T* C) {
+    glass::block::syr2k<T, FILL, TRANSPOSE, ROW_MAJOR>(n, k, alpha, A, B, beta, C);
 }
 
 // ─── warp forms (compile-time N,K; one 32-lane warp) ─────────────────────────
-template <uint32_t N, uint32_t K, glass::block::FillMode FILL, bool TRANSPOSE, bool ROW_MAJOR>
-__global__ void k_syrk_warp(float alpha, float* A, float beta, float* C) {
-    glass::warp::syrk<float, N, K, FILL, TRANSPOSE, ROW_MAJOR>(alpha, A, beta, C);
+template <typename T, uint32_t N, uint32_t K, glass::block::FillMode FILL, bool TRANSPOSE, bool ROW_MAJOR>
+__global__ void k_syrk_warp(T alpha, T* A, T beta, T* C) {
+    glass::warp::syrk<T, N, K, FILL, TRANSPOSE, ROW_MAJOR>(alpha, A, beta, C);
 }
-template <uint32_t N, uint32_t K, glass::block::FillMode FILL, bool TRANSPOSE, bool ROW_MAJOR>
-__global__ void k_syr2k_warp(float alpha, float* A, float* B, float beta, float* C) {
-    glass::warp::syr2k<float, N, K, FILL, TRANSPOSE, ROW_MAJOR>(alpha, A, B, beta, C);
+template <typename T, uint32_t N, uint32_t K, glass::block::FillMode FILL, bool TRANSPOSE, bool ROW_MAJOR>
+__global__ void k_syr2k_warp(T alpha, T* A, T* B, T beta, T* C) {
+    glass::warp::syr2k<T, N, K, FILL, TRANSPOSE, ROW_MAJOR>(alpha, A, B, beta, C);
 }
 
 // ─── flag dispatch: select template instantiation from runtime ints ──────────
@@ -48,12 +49,12 @@ static glass::block::FillMode fill_of(int f) {
 
 #define SYRK_CASE(FE, TR, RM)                                                       \
     if (fill == FE && trans == (TR) && rowmajor == (RM)) {                         \
-        k_syrk<FE, TR, RM><<<1, THREADS>>>(n, k, alpha, dA, beta, dC);             \
+        k_syrk<T, FE, TR, RM><<<1, THREADS>>>(n, k, alpha, dA, beta, dC);             \
         dispatched = true;                                                         \
     }
 #define SYR2K_CASE(FE, TR, RM)                                                      \
     if (fill == FE && trans == (TR) && rowmajor == (RM)) {                         \
-        k_syr2k<FE, TR, RM><<<1, THREADS>>>(n, k, alpha, dA, dB, beta, dC);        \
+        k_syr2k<T, FE, TR, RM><<<1, THREADS>>>(n, k, alpha, dA, dB, beta, dC);        \
         dispatched = true;                                                         \
     }
 
@@ -67,16 +68,17 @@ static glass::block::FillMode fill_of(int f) {
 
 // warp dispatch: compile-time (N,K) from a fixed set, always one 32-lane warp.
 #define WSHAPES(KER, FE, TR, RM, ...)                                              \
-    if      (n==4 && k==6) KER<4,6,FE,TR,RM><<<1,32>>>(__VA_ARGS__);               \
-    else if (n==6 && k==4) KER<6,4,FE,TR,RM><<<1,32>>>(__VA_ARGS__);               \
-    else if (n==7 && k==6) KER<7,6,FE,TR,RM><<<1,32>>>(__VA_ARGS__);               \
+    if      (n==4 && k==6) KER<T,4,6,FE,TR,RM><<<1,32>>>(__VA_ARGS__);               \
+    else if (n==6 && k==4) KER<T,6,4,FE,TR,RM><<<1,32>>>(__VA_ARGS__);               \
+    else if (n==7 && k==6) KER<T,7,6,FE,TR,RM><<<1,32>>>(__VA_ARGS__);               \
     else { fprintf(stderr,"warp shape n=%u k=%u unsupported (use 4x6,6x4,7x6)\n",n,k); return 1; }
 #define SYRKW_CASE(FE, TR, RM)                                                      \
     if (fill==FE && trans==(TR) && rowmajor==(RM)) { WSHAPES(k_syrk_warp,FE,TR,RM,alpha,dA,beta,dC);  dispatched=true; }
 #define SYR2KW_CASE(FE, TR, RM)                                                     \
     if (fill==FE && trans==(TR) && rowmajor==(RM)) { WSHAPES(k_syr2k_warp,FE,TR,RM,alpha,dA,dB,beta,dC); dispatched=true; }
 
-int main(int argc, char** argv) {
+template <typename T>
+static int run(int argc, char** argv) {
     if (argc < 11) {
         fprintf(stderr,
             "Usage: %s <syrk|syr2k> <THREADS> <n> <k> <FILL> <TRANSPOSE> <ROW_MAJOR> "
@@ -90,28 +92,32 @@ int main(int argc, char** argv) {
     glass::block::FillMode fill  = fill_of(atoi(argv[5]));
     bool trans     = atoi(argv[6]) != 0;
     bool rowmajor  = atoi(argv[7]) != 0;
-    float alpha    = atof(argv[8]);
-    float beta     = atof(argv[9]);
+    T alpha    = (T)atof(argv[8]);
+    T beta     = (T)atof(argv[9]);
 
     bool is2  = (strcmp(op, "syr2k") == 0 || strcmp(op, "syr2k_warp") == 0);
     bool warp = (strstr(op, "_warp") != nullptr);
     bool dispatched = false;
 
     if (!is2) {
-        float* dA = read_device_vec(argv[10], n * k);
-        float* dC = read_device_vec(argv[11], n * n);
+        T* dA = read_device_vec_as<T>(argv[10], n * k);
+        T* dC = read_device_vec_as<T>(argv[11], n * n);
         if (warp) { FOR_ALL_FLAGS(SYRKW_CASE) } else { FOR_ALL_FLAGS(SYRK_CASE) }
         if (!dispatched) { fprintf(stderr, "bad flags\n"); return 1; }
         cudaDeviceSynchronize();
-        print_device_vec(dC, n * n);
+        print_device_vec_as<T>(dC, n * n);
     } else {
-        float* dA = read_device_vec(argv[10], n * k);
-        float* dB = read_device_vec(argv[11], n * k);
-        float* dC = read_device_vec(argv[12], n * n);
+        T* dA = read_device_vec_as<T>(argv[10], n * k);
+        T* dB = read_device_vec_as<T>(argv[11], n * k);
+        T* dC = read_device_vec_as<T>(argv[12], n * n);
         if (warp) { FOR_ALL_FLAGS(SYR2KW_CASE) } else { FOR_ALL_FLAGS(SYR2K_CASE) }
         if (!dispatched) { fprintf(stderr, "bad flags\n"); return 1; }
         cudaDeviceSynchronize();
-        print_device_vec(dC, n * n);
+        print_device_vec_as<T>(dC, n * n);
     }
     return 0;
+}
+
+int main(int argc, char** argv) {
+    return glass_test_pop_f64(argc, argv) ? run<double>(argc, argv) : run<float>(argc, argv);
 }

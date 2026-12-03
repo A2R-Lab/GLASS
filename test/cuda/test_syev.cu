@@ -1,7 +1,9 @@
 // test_syev.cu — glass::syev (cyclic-Jacobi symmetric eigendecomposition) and
 // glass::eig_clamp (eigenvalue clamp + reconstruct) drivers.
 //
-// Ops (argv[2] is the usual run_op version slot, ignored):
+// Ops (argv[2] is the usual run_op version slot, ignored). A leading --f64
+// selects double for syev / syev_ct / eig_clamp (operand files stay float32);
+// eigh / psd_project keep their own positional <dtype> and ignore the switch:
 //   syev      simple <n> <threads> <A.bin>        → W ascending (line 1),
 //                                                    V col-major (line 2)
 //   syev_ct   simple <n> <threads> <A.bin>        → same, compile-time-N overload
@@ -26,20 +28,22 @@
 #include "helpers.cuh"
 #include "../../glass.cuh"
 
-__global__ void k_syev(uint32_t n, const float* A, float* W, float* V) {
-    extern __shared__ float s[];
-    glass::block::syev<float>(n, A, W, V, s);
+template <typename T>
+__global__ void k_syev(uint32_t n, const T* A, T* W, T* V) {
+    extern __shared__ __align__(16) unsigned char s_raw[];
+    glass::block::syev<T>(n, A, W, V, reinterpret_cast<T*>(s_raw));
 }
 
-template <uint32_t N>
-__global__ void k_syev_ct(const float* A, float* W, float* V) {
-    extern __shared__ float s[];
-    glass::block::syev<float, N>(A, W, V, s);
+template <typename T, uint32_t N>
+__global__ void k_syev_ct(const T* A, T* W, T* V) {
+    extern __shared__ __align__(16) unsigned char s_raw[];
+    glass::block::syev<T, N>(A, W, V, reinterpret_cast<T*>(s_raw));
 }
 
-__global__ void k_eig_clamp(uint32_t n, float* A, float eps) {
-    extern __shared__ float s[];
-    glass::block::eig_clamp<float>(n, A, eps, s);
+template <typename T>
+__global__ void k_eig_clamp(uint32_t n, T* A, T eps) {
+    extern __shared__ __align__(16) unsigned char s_raw[];
+    glass::block::eig_clamp<T>(n, A, eps, reinterpret_cast<T*>(s_raw));
 }
 
 #define SYEV_SIZES(F) F(1) F(2) F(3) F(4) F(7) F(12) F(16) F(32)
@@ -122,11 +126,45 @@ static int run_psd_project(int n, int threads, T eps, const char* abin) {
     return 0;
 }
 
+// syev / syev_ct / eig_clamp at precision T (float keeps the historical %.8g
+// output; double prints %.17g).
+template <typename T>
+static int run_syev_ops(const char* op, int n, int threads, int argc, char** argv) {
+    if (strcmp(op, "syev") == 0 || strcmp(op, "syev_ct") == 0) {
+        T* dA = read_device_vec_as<T>(argv[5], n * n);
+        T* dW = alloc_device_vec_as<T>(n);
+        T* dV = alloc_device_vec_as<T>(n * n);
+        int sm = (int)glass::block::syev_scratch_bytes<T>((uint32_t)n);
+        if (strcmp(op, "syev") == 0) {
+            k_syev<T><<<1, threads, sm>>>((uint32_t)n, dA, dW, dV);
+        } else {
+            bool ok = false;
+            #define DN(N_) if (!ok && n == N_) { k_syev_ct<T, N_><<<1, threads, sm>>>(dA, dW, dV); ok = true; }
+            SYEV_SIZES(DN)
+            #undef DN
+            if (!ok) { fprintf(stderr, "syev_ct: unsupported n=%d\n", n); return 2; }
+        }
+        cudaDeviceSynchronize();
+        print_device_vec_as<T>(dW, n);
+        print_device_vec_as<T>(dV, n * n);
+    } else if (strcmp(op, "eig_clamp") == 0) {
+        if (argc < 7) { fprintf(stderr, "eig_clamp needs <eps> <A.bin>\n"); return 1; }
+        T eps = (T)atof(argv[5]);
+        T* dA = read_device_vec_as<T>(argv[6], n * n);
+        int sm = (int)glass::block::eig_clamp_scratch_bytes<T>((uint32_t)n);
+        k_eig_clamp<T><<<1, threads, sm>>>((uint32_t)n, dA, eps);
+        cudaDeviceSynchronize();
+        print_device_vec_as<T>(dA, n * n);
+    }
+    return 0;
+}
+
 int main(int argc, char** argv) {
+    bool f64 = glass_test_pop_f64(argc, argv);
     if (argc < 6) {
         fprintf(stderr,
-            "usage: %s syev|syev_ct <version> <n> <threads> <A.bin>\n"
-            "       %s eig_clamp    <version> <n> <threads> <eps> <A.bin>\n",
+            "usage: %s [--f64] syev|syev_ct <version> <n> <threads> <A.bin>\n"
+            "       %s [--f64] eig_clamp    <version> <n> <threads> <eps> <A.bin>\n",
             argv[0], argv[0]);
         return 1;
     }
@@ -134,31 +172,10 @@ int main(int argc, char** argv) {
     int n       = atoi(argv[3]);
     int threads = atoi(argv[4]);
 
-    if (strcmp(op, "syev") == 0 || strcmp(op, "syev_ct") == 0) {
-        float* dA = read_device_vec(argv[5], n * n);
-        float* dW = alloc_device_vec(n);
-        float* dV = alloc_device_vec(n * n);
-        int sm = (int)glass::block::syev_scratch_bytes<float>((uint32_t)n);
-        if (strcmp(op, "syev") == 0) {
-            k_syev<<<1, threads, sm>>>((uint32_t)n, dA, dW, dV);
-        } else {
-            bool ok = false;
-            #define DN(N_) if (!ok && n == N_) { k_syev_ct<N_><<<1, threads, sm>>>(dA, dW, dV); ok = true; }
-            SYEV_SIZES(DN)
-            #undef DN
-            if (!ok) { fprintf(stderr, "syev_ct: unsupported n=%d\n", n); return 2; }
-        }
-        cudaDeviceSynchronize();
-        print_device_vec(dW, n);
-        print_device_vec(dV, n * n);
-    } else if (strcmp(op, "eig_clamp") == 0) {
-        if (argc < 7) { fprintf(stderr, "eig_clamp needs <eps> <A.bin>\n"); return 1; }
-        float eps = (float)atof(argv[5]);
-        float* dA = read_device_vec(argv[6], n * n);
-        int sm = (int)glass::block::eig_clamp_scratch_bytes<float>((uint32_t)n);
-        k_eig_clamp<<<1, threads, sm>>>((uint32_t)n, dA, eps);
-        cudaDeviceSynchronize();
-        print_device_vec(dA, n * n);
+    if (strcmp(op, "syev") == 0 || strcmp(op, "syev_ct") == 0 || strcmp(op, "eig_clamp") == 0) {
+        int rc = f64 ? run_syev_ops<double>(op, n, threads, argc, argv)
+                     : run_syev_ops<float >(op, n, threads, argc, argv);
+        if (rc) return rc;
     } else if (strcmp(op, "eigh") == 0) {
         if (argc < 7) { fprintf(stderr, "eigh needs <dtype> <A.bin>\n"); return 1; }
         const char* dt = argv[5];

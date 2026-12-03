@@ -14,8 +14,16 @@
 // contract tier (glass::block::) keeps bit-exact thread-count invariance and
 // is tested elsewhere.
 //
-// Usage: ./test_dispatch <op>   ops: dot_f32 dot_f64 gemv_f32 chol_f32
-//                                    trsv_f32 posv_f32 eig3_f64 softmax_f32
+// Every family runs in both precisions (op suffix _f32 / _f64). The double
+// sizes are chosen from the double table (glass-dispatch.cuh): one size per
+// moved double cell and at least one size that stays on the block body. On
+// sm_120 double potrf / posv / softmax have no moved cell, so their _f64 ops
+// pin the block-body alias in double; the printed body names what ran.
+//
+// Usage: ./test_dispatch <op>   ops: dot_f32 dot_f64 gemv_f32 gemv_f64
+//                                    chol_f32 chol_f64 trsv_f32 trsv_f64
+//                                    posv_f32 posv_f64 eig3_f32 eig3_f64
+//                                    softmax_f32 softmax_f64
 // Prints PASS / FAIL per (cell, TB); returns 0 iff all pass.
 
 #include "glass.cuh"
@@ -300,6 +308,7 @@ static void drive_eig3(const char* cell) {
 template <typename T>
 static void drive_softmax() {
     // n=16: the moved f32 cell; n=64: beyond the measured bound -> block body.
+    // (double has no moved softmax cell: both sizes pin the block alias.)
     for (uint32_t n : {16u, 64u}) {
         auto hx = randv<T>(n, 321);
         T *dx, *dout;
@@ -331,13 +340,27 @@ int main(int argc, char** argv) {
     else if (!std::strcmp(op, "dot_f64"))  { drive_dot<double, 8>("dot_n8_f64");
                                              drive_dot<double, 32>("dot_n32_f64"); }
     else if (!std::strcmp(op, "gemv_f32")) { drive_gemv<float, 16>("gemv_n16_f32"); }
+    else if (!std::strcmp(op, "gemv_f64")) { drive_gemv<double, 4>("gemv_n4_f64");
+                                             drive_gemv<double, 8>("gemv_n8_f64");
+                                             drive_gemv<double, 16>("gemv_n16_f64");
+                                             drive_gemv<double, 32>("gemv_n32_f64");
+                                             drive_gemv<double, 64>("gemv_n64_f64"); }
     else if (!std::strcmp(op, "chol_f32")) { drive_chol<float, 4>("chol_n4_f32"); }
+    else if (!std::strcmp(op, "chol_f64")) { drive_chol<double, 4>("chol_n4_f64");
+                                             drive_chol<double, 16>("chol_n16_f64"); }
     else if (!std::strcmp(op, "trsv_f32")) { drive_trsv<float, 4>("trsv_n4_f32");
                                              drive_trsv<float, 16>("trsv_n16_f32"); }
+    else if (!std::strcmp(op, "trsv_f64")) { drive_trsv<double, 4>("trsv_n4_f64");
+                                             drive_trsv<double, 16>("trsv_n16_f64");
+                                             drive_trsv<double, 32>("trsv_n32_f64"); }
     else if (!std::strcmp(op, "posv_f32")) { drive_posv<float, 4>("posv_n4_f32");
                                              drive_posv<float, 32>("posv_n32_f32"); }
+    else if (!std::strcmp(op, "posv_f64")) { drive_posv<double, 4>("posv_n4_f64");
+                                             drive_posv<double, 32>("posv_n32_f64"); }
+    else if (!std::strcmp(op, "eig3_f32")) { drive_eig3<float>("eig3_f32"); }
     else if (!std::strcmp(op, "eig3_f64")) { drive_eig3<double>("eig3_f64"); }
     else if (!std::strcmp(op, "softmax_f32")) { drive_softmax<float>(); }
+    else if (!std::strcmp(op, "softmax_f64")) { drive_softmax<double>(); }
     else if (!std::strcmp(op, "checker_selftest")) { return checker_selftest(); }
     else { std::fprintf(stderr, "unknown op %s\n", op); return 2; }
     CUDA_CHECK(cudaDeviceSynchronize());
