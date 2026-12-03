@@ -55,8 +55,8 @@ Operand files are ``float32`` by default and the driver widens them exactly,
 so the double reference is computed in float64 from the values the device
 reads. Float32 operands cannot expose a routine that narrows a value it only
 moves or compares, because the narrowed value equals the operand. ``copy``,
-``swap``, ``transpose`` and ``iamax`` therefore also run on native float64
-operands that differ only below float resolution (``run_op(...,
+``swap``, ``transpose``, ``laswp``, the row-strided movers, ``store_block``,
+``load_block`` and ``iamax`` therefore also run on native float64 operands that differ only below float resolution (``run_op(...,
 operands="f64")``): the movers must return them exactly and ``iamax`` must
 report a maximum that ties in float.
 
