@@ -22,21 +22,23 @@ import tempfile
 import numpy as np
 import pytest
 
-from conftest import THREAD_SWEEP, make_vec, DTYPES, f32exact
+from conftest import THREAD_SWEEP, make_vec, DTYPES, f32exact, below_float
 
 RTOL, ATOL = 1e-4, 1e-4
 WARP = 32
 
 
-def _write(arr):
+def _write(arr, file_dtype=np.float32):
     f = tempfile.NamedTemporaryFile(suffix=".bin", delete=False)
-    np.asarray(arr, dtype=np.float32).tofile(f)
+    np.asarray(arr, dtype=file_dtype).tofile(f)
     f.close()
     return f.name
 
 
-def _run(bins, args, dtype="f32"):
-    switch = ["--f64"] if dtype == "f64" else []
+def _run(bins, args, dtype="f32", operands="f32"):
+    """operands='f64' (with dtype='f64') passes `--f64x`: the operand files are
+    native float64 (write them with _write(arr, np.float64))."""
+    switch = [] if dtype == "f32" else ["--f64x"] if operands == "f64" else ["--f64"]
     out_dt = np.float64 if dtype == "f64" else np.float32
     cmd = [str(bins["l1_round2"])] + switch + [str(a) for a in args]
     res = subprocess.run(cmd, capture_output=True, text=True, timeout=RUN_TIMEOUT)
@@ -211,3 +213,30 @@ def test_row_strided_warp(bins, op, copy, shape_id, dtype):
         assert np.allclose(got, expected, **(F64_ELEM if dtype == "f64" else dict(rtol=1e-5, atol=1e-5))), f"{op} shape={shape_id}"
     finally:
         os.unlink(Xf); os.unlink(Yf)
+
+
+# Native double operands: every entry of X and Y rounds to 1.0f, so a mover
+# that narrows to float writes a constant and the exact check fails. With
+# alpha = +-1 the copy is a pure move and the axpy sum is exact in double.
+@pytest.mark.parametrize("shape_id", [0, 1, 2])
+@pytest.mark.parametrize("alpha", [1.0, -1.0])
+@pytest.mark.parametrize("op,copy,threads", [
+    ("rscopy", True, 33), ("rscopy", True, 256), ("rsaxpy", False, 33),
+    ("rscopy_warp", True, WARP), ("rsaxpy_warp", False, WARP)])
+def test_row_strided_preserves_double_operands(bins, op, copy, threads, alpha, shape_id):
+    M, N, YRS, XRS = SHAPES[shape_id]
+    X = below_float(XRS * N, seed=30 + shape_id).reshape(XRS, N)
+    Y = below_float(YRS * N, seed=40 + shape_id).reshape(YRS, N) + 2.0 ** -32
+    assert len(set(np.concatenate([X.ravel(), Y.ravel()]).astype(np.float32))) == 1
+    expected = Y.copy()
+    if copy:
+        expected[:M, :N] = alpha * X[:M, :N]
+    else:
+        expected[:M, :N] += alpha * X[:M, :N]
+    Xf = _write(np.asfortranarray(X).ravel(order="F"), np.float64)
+    Yf = _write(np.asfortranarray(Y).ravel(order="F"), np.float64)
+    try:
+        flat = _run(bins, [op, threads, shape_id, alpha, Xf, Yf], "f64", operands="f64")[0]
+    finally:
+        os.unlink(Xf); os.unlink(Yf)
+    assert np.array_equal(flat.reshape((YRS, N), order="F"), expected)

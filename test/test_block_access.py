@@ -17,7 +17,7 @@ import tempfile
 import numpy as np
 import pytest
 
-from conftest import THREAD_SWEEP, DTYPES, f32exact
+from conftest import THREAD_SWEEP, DTYPES, f32exact, below_float
 
 _DT = {"f32": np.float32, "f64": np.float64}
 # These movers do one multiply per entry (no accumulation). The float bounds
@@ -31,15 +31,18 @@ DIMS = [3, 6, 7]
 SLOTS = [0, 1, 2]  # LEFT, MAIN, RIGHT
 
 
-def _write(arr):
+def _write(arr, file_dtype=np.float32):
     f = tempfile.NamedTemporaryFile(suffix=".bin", delete=False)
-    np.asarray(arr, dtype=np.float32).tofile(f)
+    np.asarray(arr, dtype=file_dtype).tofile(f)
     f.close()
     return f.name
 
 
-def _run(bins, args, dtype="f32"):
-    cmd = ([str(bins["block_access"])] + (["--f64"] if dtype == "f64" else [])
+def _run(bins, args, dtype="f32", operands="f32"):
+    """operands='f64' (with dtype='f64') passes `--f64x`: the operand file is
+    native float64 (write it with _write(arr, np.float64))."""
+    switch = [] if dtype == "f32" else ["--f64x"] if operands == "f64" else ["--f64"]
+    cmd = ([str(bins["block_access"])] + switch
            + [str(a) for a in args])
     res = subprocess.run(cmd, capture_output=True, text=True, timeout=RUN_TIMEOUT)
     if res.returncode != 0:
@@ -202,3 +205,32 @@ def test_scale_in_working_precision(bins, op, d, transpose, dtype):
     s = np.float32(scale) if dtype == "f32" else scale
     expected = (_expected_dense if load else _expected_strip)(src, d, slot, transpose, s, dtype)
     assert np.allclose(out, expected, **_CLOSE[dtype]), f"{op} d={d} tr={transpose} {dtype}"
+
+
+# Native double operands: every entry rounds to 1.0f, so a mover that narrows
+# to float writes a constant block and the exact check fails.
+@pytest.mark.parametrize("d", DIMS)
+@pytest.mark.parametrize("slot", SLOTS)
+@pytest.mark.parametrize("transpose", [0, 1])
+@pytest.mark.parametrize("scale", [1.0, -1.0])
+@pytest.mark.parametrize("op", ["store", "load", "store_warp", "load_warp"])
+def test_block_movers_preserve_double_operands(bins, op, d, slot, transpose, scale):
+    load = op.startswith("load")
+    src = below_float(d * 3 * d if load else d * d, seed=300 + d + slot)
+    assert len(set(src.astype(np.float32))) == 1, "operands must collapse in float"
+    # the index map of the module docstring, on the float64 values as given
+    expected = np.zeros(d * d if load else d * 3 * d)
+    for k in range(d * d):
+        x, y = k % d, k // d
+        dense, strip = (x * d + y) if transpose else (y * d + x), y * 3 * d + slot * d + x
+        if load:
+            expected[dense] = scale * src[strip]
+        else:
+            expected[strip] = scale * src[dense]
+    sf = _write(src, np.float64)
+    try:
+        out = _run(bins, [op, WARP if op.endswith("_warp") else 33, d, slot, transpose, scale, sf],
+                   "f64", operands="f64")
+    finally:
+        os.unlink(sf)
+    assert np.array_equal(out, expected)

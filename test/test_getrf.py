@@ -14,7 +14,7 @@ singular matrix, and the laswp forward/reverse round-trip.
 import numpy as np
 import pytest
 import scipy.linalg
-from conftest import run_op, THREAD_SWEEP, make_general, DTYPES, f32exact
+from conftest import run_op, THREAD_SWEEP, make_general, DTYPES, f32exact, below_float
 
 RTOL = 1e-3
 ATOL = 1e-3
@@ -303,3 +303,26 @@ def test_laswp_matrix(bins, th, dtype):
     back = run_op(bins["getrf"], "laswp_mat", "simple",
                   args=[th, n, 1], inputs=[piv.astype(np.float32), out], dtype=dtype)
     assert np.array_equal(back.reshape(n, n, order='F'), A.astype(np.float32))
+
+
+# Native double operands: every entry rounds to 1.0f, so a body that moves the
+# values through float returns a constant vector and the exact check fails.
+@pytest.mark.parametrize("th", [1, 33, 256])
+@pytest.mark.parametrize("reverse", [0, 1])
+def test_laswp_preserves_double_operands(bins, th, reverse):
+    n = 8
+    piv = _valid_ipiv(n, seed=25)
+    assert np.any(piv != np.arange(n)), "the pivots must move something"
+    x = below_float(n, seed=26)
+    A = below_float(n * n, seed=27).reshape(n, n)
+    assert len(set(A.ravel().astype(np.float32))) == 1, "operands must collapse in float"
+
+    def run(op, operand):
+        return run_op(bins["getrf"], op, "simple", args=[th, n, reverse],
+                      inputs=[piv.astype(np.float32), operand],
+                      dtype="f64", operands="f64")
+
+    assert np.array_equal(run("laswp_vec", x),
+                          _apply_swaps(x.reshape(-1, 1), piv, bool(reverse)).ravel())
+    assert np.array_equal(run("laswp_mat", _col(A)).reshape(n, n, order='F'),
+                          _apply_swaps(A, piv, bool(reverse)))
