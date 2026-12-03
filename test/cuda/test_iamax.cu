@@ -1,5 +1,9 @@
 // test_iamax.cu — dispatch GLASS iamax (BLAS i_amax) and print results to stdout.
-// Usage: ./test_iamax <op> <version> <n> <threads> <input.bin>
+// Usage: ./test_iamax [--f64] <op> <version> <n> <threads> <input.bin>
+//
+// A leading --f64 instantiates every kernel in double; the operand file stays
+// float32 (widened exactly). Indices are integers in both precisions; the
+// iamax_val value prints %.8g in float and %.17g in double.
 //
 // ops:
 //   iamax      — glass::iamax            (default, threadIdx-strided + scratch)
@@ -36,31 +40,32 @@ static void print_device_uint(uint32_t* d, int n) {   // host-side dump (see hel
 }
 
 // ─── kernel wrappers ─────────────────────────────────────────────────────────
-__global__ void k_iamax_simple(int n, float* x, uint32_t* out, float* s_temp) {
+template <typename T> __global__ void k_iamax_simple(int n, T* x, uint32_t* out, T* s_temp) {
     glass::block::iamax(static_cast<uint32_t>(n), x, out, s_temp);
 }
-__global__ void k_iamax_lm(int n, float* x, uint32_t* out) {
+template <typename T> __global__ void k_iamax_lm(int n, T* x, uint32_t* out) {
     glass::block::iamax_lowmem(static_cast<uint32_t>(n), x, out);
 }
-__global__ void k_iamax_hs(int n, float* x, uint32_t* out, float* s_temp) {
+template <typename T> __global__ void k_iamax_hs(int n, T* x, uint32_t* out, T* s_temp) {
     glass::block::iamax_fast(static_cast<uint32_t>(n), x, out, s_temp);
 }
-__global__ void k_iamax_val(int n, float* x, uint32_t* out, float* out_val, float* s_temp) {
+template <typename T> __global__ void k_iamax_val(int n, T* x, uint32_t* out, T* out_val, T* s_temp) {
     glass::block::iamax(static_cast<uint32_t>(n), x, out, out_val, s_temp);
 }
 // Warp variant: WARPS independent vectors, one 32-lane warp (threadIdx.y) each.
 // Warp w owns x + w*n; the returned index (broadcast to all lanes) is written by
 // lane 0 to out[w]. Many warps run independently in one block (no shared, no sync).
-__global__ void k_iamax_warp(int n, int W, float* x, uint32_t* out) {
+template <typename T> __global__ void k_iamax_warp(int n, int W, T* x, uint32_t* out) {
     int w = threadIdx.y;
     if (w >= W) return;
-    uint32_t idx = glass::warp::iamax<float>(static_cast<uint32_t>(n), x + w*n);
+    uint32_t idx = glass::warp::iamax<T>(static_cast<uint32_t>(n), x + w*n);
     uint32_t lane = threadIdx.x & 31;
     if (lane == 0) out[w] = idx;
 }
 
 // ─── main ────────────────────────────────────────────────────────────────────
-int main(int argc, char** argv) {
+template <typename T>
+static int run(int argc, char** argv) {
     if (argc < 6) {
         fprintf(stderr, "Usage: %s <op> <version> <n> <threads> <input.bin>\n", argv[0]);
         return 1;
@@ -72,34 +77,35 @@ int main(int argc, char** argv) {
     int threads = atoi(argv[4]);
     const char* infile = argv[5];
 
-    float* dx = read_device_vec(infile, n);
+    T* dx = read_device_vec_as<T>(infile, n);
     uint32_t* d_out;  cudaMalloc(&d_out, sizeof(uint32_t));
     cudaMemset(d_out, 0, sizeof(uint32_t));
-    // Generous scratch: default variant needs ~2*threads floats, hs far less.
-    float* d_scratch = alloc_device_vec(2 * threads + 64);
+    // Generous scratch: default variant needs ~2*threads elements of T, hs far
+    // less (>= glass::block::iamax_scratch_bytes<T>(threads) in both precisions).
+    T* d_scratch = alloc_device_vec_as<T>(2 * threads + 64);
 
     if (strcmp(op, "iamax") == 0) {
-        k_iamax_simple<<<1, threads>>>(n, dx, d_out, d_scratch);
+        k_iamax_simple<T><<<1, threads>>>(n, dx, d_out, d_scratch);
         cudaDeviceSynchronize();
         print_device_uint(d_out, 1);
 
     } else if (strcmp(op, "iamax_lm") == 0) {
-        k_iamax_lm<<<1, threads>>>(n, dx, d_out);
+        k_iamax_lm<T><<<1, threads>>>(n, dx, d_out);
         cudaDeviceSynchronize();
         print_device_uint(d_out, 1);
 
     } else if (strcmp(op, "iamax_hs") == 0) {
-        k_iamax_hs<<<1, threads>>>(n, dx, d_out, d_scratch);
+        k_iamax_hs<T><<<1, threads>>>(n, dx, d_out, d_scratch);
         cudaDeviceSynchronize();
         print_device_uint(d_out, 1);
 
     } else if (strcmp(op, "iamax_val") == 0) {
-        float* d_val; cudaMalloc(&d_val, sizeof(float));
-        cudaMemset(d_val, 0, sizeof(float));
-        k_iamax_val<<<1, threads>>>(n, dx, d_out, d_val, d_scratch);
+        T* d_val; cudaMalloc(&d_val, sizeof(T));
+        cudaMemset(d_val, 0, sizeof(T));
+        k_iamax_val<T><<<1, threads>>>(n, dx, d_out, d_val, d_scratch);
         cudaDeviceSynchronize();
         print_device_uint(d_out, 1);   // line 1: index
-        print_device_vec(d_val, 1);    // line 2: max|x|
+        print_device_vec_as<T>(d_val, 1);    // line 2: max|x|
         cudaFree(d_val);
 
     } else if (strcmp(op, "iamax_warp") == 0) {
@@ -107,10 +113,10 @@ int main(int argc, char** argv) {
         int W = threads;
         cudaFree(dx);
         cudaFree(d_out);
-        dx = read_device_vec(infile, n * W);
+        dx = read_device_vec_as<T>(infile, n * W);
         uint32_t* d_outw; cudaMalloc(&d_outw, sizeof(uint32_t) * W);
         cudaMemset(d_outw, 0, sizeof(uint32_t) * W);
-        k_iamax_warp<<<1, dim3(32, W)>>>(n, W, dx, d_outw);
+        k_iamax_warp<T><<<1, dim3(32, W)>>>(n, W, dx, d_outw);
         cudaDeviceSynchronize();
         print_device_uint(d_outw, W);
         cudaFree(d_outw);
@@ -127,4 +133,8 @@ int main(int argc, char** argv) {
     cudaFree(d_out);
     cudaFree(d_scratch);
     return 0;
+}
+
+int main(int argc, char** argv) {
+    return glass_test_pop_f64(argc, argv) ? run<double>(argc, argv) : run<float>(argc, argv);
 }

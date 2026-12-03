@@ -11,9 +11,16 @@ THREAD_SWEEP byte-identical invariance rule.
 import numpy as np
 import pytest
 
-from conftest import run_op, THREAD_SWEEP, make_spd
+from conftest import run_op, THREAD_SWEEP, make_spd, DTYPES
 
 SIZES = [1, 2, 3, 4, 7, 12, 16, 32]
+
+# f64 scale applied to the float tolerances of syev / eig_clamp below. syev
+# iterates to off(B)_F <= eps_T * ||A||_F, so the double result is good to
+# ~1e-14 relative; the float bounds are 1e-2..1e-3, so 1e-8 puts the double
+# bounds at 1e-10..1e-11, far below what a float eigensolve reaches — a double
+# instantiation that narrows to float anywhere cannot pass.
+_S = {"f32": 1.0, "f64": 1e-8}
 
 
 def make_sym(n, seed=0):
@@ -29,129 +36,144 @@ def make_sym_spectrum(n, eigs, seed=0):
     return (Q @ np.diag(np.asarray(eigs, dtype=np.float64)) @ Q.T).astype(np.float32)
 
 
-def run_syev(bins, n, threads, A, op="syev"):
+def run_syev(bins, n, threads, A, op="syev", dtype="f32"):
     out = run_op(bins["syev"], op, "simple", args=[n, threads],
-                 inputs=[np.asfortranarray(A).ravel(order="F")])
+                 inputs=[np.asfortranarray(A).ravel(order="F")], dtype=dtype)
     W, V = out[0], out[1].reshape(n, n, order="F")
     return W, V
 
 
-def run_eig_clamp(bins, n, threads, A, eps):
+def run_eig_clamp(bins, n, threads, A, eps, dtype="f32"):
     out = run_op(bins["syev"], "eig_clamp", "simple", args=[n, threads, eps],
-                 inputs=[np.asfortranarray(A).ravel(order="F")])
+                 inputs=[np.asfortranarray(A).ravel(order="F")], dtype=dtype)
     return out.reshape(n, n, order="F")
 
 
-def check_eig(A, W, V, rtol=1e-3):
+def check_eig(A, W, V, rtol=1e-3, dtype="f32"):
     """Shared correctness net: ascending order, eigenvalues vs eigh,
     orthogonality of V, and the V diag(W) Vᵀ reconstruction."""
     n = A.shape[0]
+    rtol = rtol * _S[dtype]
     wref = np.linalg.eigvalsh(A.astype(np.float64))
     scale = max(np.abs(wref).max(), 1e-6)
     assert np.all(np.diff(W) >= 0), "eigenvalues not ascending"
     assert np.allclose(W, wref, rtol=rtol, atol=rtol * scale), \
         f"eigenvalues off: {W} vs {wref}"
     V64 = V.astype(np.float64)
-    assert np.allclose(V64.T @ V64, np.eye(n), atol=5e-3), "V not orthogonal"
+    assert np.allclose(V64.T @ V64, np.eye(n), atol=5e-3 * _S[dtype]), "V not orthogonal"
     R = (V64 * W.astype(np.float64)) @ V64.T
     assert np.allclose(R, A, atol=rtol * scale, rtol=rtol), "V W Vᵀ != A"
 
 
+@pytest.mark.parametrize("dtype", DTYPES)
 @pytest.mark.parametrize("n", SIZES)
-def test_syev_vs_numpy(bins, n):
+def test_syev_vs_numpy(bins, n, dtype):
     A = make_sym(n, seed=11 * n + 1)
-    W, V = run_syev(bins, n, 128, A)
-    check_eig(A, W, V)
+    W, V = run_syev(bins, n, 128, A, dtype=dtype)
+    check_eig(A, W, V, dtype=dtype)
 
 
+@pytest.mark.parametrize("dtype", DTYPES)
 @pytest.mark.parametrize("n", SIZES)
-def test_syev_eigenvectors_match_up_to_sign(bins, n):
+def test_syev_eigenvectors_match_up_to_sign(bins, n, dtype):
     # Well-separated spectrum 1..n so the eigh comparison is stable: each GPU
     # column must line up with the reference column up to SIGN, i.e.
     # diag(|V_refᵀ V_gpu|) ≈ 1.
     A = make_sym_spectrum(n, np.arange(1, n + 1), seed=7 * n + 3)
-    W, V = run_syev(bins, n, 128, A)
+    W, V = run_syev(bins, n, 128, A, dtype=dtype)
     wref, vref = np.linalg.eigh(A.astype(np.float64))
-    assert np.allclose(W, wref, rtol=1e-3, atol=1e-3 * n)
+    assert np.allclose(W, wref, rtol=1e-3 * _S[dtype], atol=1e-3 * _S[dtype] * n)
     d = np.abs(np.diag(vref.T @ V.astype(np.float64)))
-    assert np.allclose(d, 1.0, atol=1e-2), f"eigenvector columns misaligned: {d}"
+    assert np.allclose(d, 1.0, atol=1e-2 * _S[dtype]), f"eigenvector columns misaligned: {d}"
 
 
+@pytest.mark.parametrize("dtype", DTYPES)
 @pytest.mark.parametrize("n", SIZES)
-def test_syev_compile_time_overload(bins, n):
+def test_syev_compile_time_overload(bins, n, dtype):
     A = make_sym(n, seed=5 * n + 2)
-    W, V = run_syev(bins, n, 64, A, op="syev_ct")
-    check_eig(A, W, V)
+    W, V = run_syev(bins, n, 64, A, op="syev_ct", dtype=dtype)
+    check_eig(A, W, V, dtype=dtype)
 
 
-def test_syev_repeated_eigenvalues(bins):
+@pytest.mark.parametrize("dtype", DTYPES)
+def test_syev_repeated_eigenvalues(bins, dtype):
     # identity + rank-1: eigenvalues {1 (x n-1), 1 + ||u||²} — a degenerate
     # cluster. Per-column vector match is ill-posed here; the reconstruction +
     # orthogonality net still fully pins correctness.
     n = 12
     u = np.random.default_rng(3).standard_normal(n)
     A = (np.eye(n) + np.outer(u, u)).astype(np.float32)
-    W, V = run_syev(bins, n, 128, A)
-    check_eig(A, W, V)
+    W, V = run_syev(bins, n, 128, A, dtype=dtype)
+    check_eig(A, W, V, dtype=dtype)
     wref = np.sort(np.concatenate([np.ones(n - 1), [1 + u @ u]]))
-    assert np.allclose(W, wref, rtol=1e-3, atol=1e-3)
+    if dtype == "f64":
+        # The analytic spectrum is that of the UNROUNDED matrix; the device
+        # reads the float32-rounded A, whose spectrum differs at ~1e-7.
+        wref = np.linalg.eigvalsh(A.astype(np.float64))
+    assert np.allclose(W, wref, rtol=1e-3 * _S[dtype], atol=1e-3 * _S[dtype])
 
 
-def test_syev_ill_conditioned(bins):
+@pytest.mark.parametrize("dtype", DTYPES)
+def test_syev_ill_conditioned(bins, dtype):
     n = 16
     A = make_spd(n, seed=9, cond=1e6)
-    W, V = run_syev(bins, n, 128, A)
-    check_eig(A, W, V)
+    W, V = run_syev(bins, n, 128, A, dtype=dtype)
+    check_eig(A, W, V, dtype=dtype)
     assert np.all(W > 0), "SPD input must give positive eigenvalues"
 
 
-def test_syev_negative_definite(bins):
+@pytest.mark.parametrize("dtype", DTYPES)
+def test_syev_negative_definite(bins, dtype):
     n = 12
     A = (-make_spd(n, seed=21)).astype(np.float32)
-    W, V = run_syev(bins, n, 128, A)
-    check_eig(A, W, V)
+    W, V = run_syev(bins, n, 128, A, dtype=dtype)
+    check_eig(A, W, V, dtype=dtype)
     assert np.all(W < 0), "negative-definite input must give negative eigenvalues"
 
 
-def test_syev_indefinite(bins):
+@pytest.mark.parametrize("dtype", DTYPES)
+def test_syev_indefinite(bins, dtype):
     n = 16
     eigs = np.linspace(-5.0, 5.0, n)          # mixed signs, well separated
     A = make_sym_spectrum(n, eigs, seed=13)
-    W, V = run_syev(bins, n, 128, A)
-    check_eig(A, W, V)
+    W, V = run_syev(bins, n, 128, A, dtype=dtype)
+    check_eig(A, W, V, dtype=dtype)
     assert (W < 0).sum() == (eigs < 0).sum(), "inertia mismatch"
 
 
+@pytest.mark.parametrize("dtype", DTYPES)
 @pytest.mark.parametrize("n", [4, 12, 16])
-def test_eig_clamp_indefinite_becomes_spd(bins, n):
+def test_eig_clamp_indefinite_becomes_spd(bins, n, dtype):
     eps = 0.05
     A = make_sym(n, seed=17 * n + 5)          # generally indefinite
-    out = run_eig_clamp(bins, n, 128, A, eps)
+    out = run_eig_clamp(bins, n, 128, A, eps, dtype=dtype)
     # exact symmetry by construction (canonical FMA operand order)
     assert np.array_equal(out, out.T), "clamped output not bit-symmetric"
     w_out = np.linalg.eigvalsh(out.astype(np.float64))
-    assert np.all(w_out >= eps - 1e-3), f"not SPD at floor eps: {w_out}"
+    assert np.all(w_out >= eps - 1e-3 * _S[dtype]), f"not SPD at floor eps: {w_out}"
     # equals the numpy-clamped reconstruction
     w, v = np.linalg.eigh(A.astype(np.float64))
     ref = (v * np.maximum(w, eps)) @ v.T
     scale = max(np.abs(w).max(), 1.0)
-    assert np.allclose(out, ref, rtol=1e-2, atol=1e-2 * scale)
+    assert np.allclose(out, ref, rtol=1e-2 * _S[dtype], atol=1e-2 * _S[dtype] * scale)
 
 
-def test_eig_clamp_spd_passthrough(bins):
+@pytest.mark.parametrize("dtype", DTYPES)
+def test_eig_clamp_spd_passthrough(bins, dtype):
     # eigenvalues already above the floor: the clamp must return A (round-off only).
     n = 7
     A = make_spd(n, seed=8)                   # eigenvalues >= n by construction
-    out = run_eig_clamp(bins, n, 64, A, 1e-3)
-    assert np.allclose(out, A, rtol=1e-3, atol=1e-3 * np.abs(A).max())
+    out = run_eig_clamp(bins, n, 64, A, 1e-3, dtype=dtype)
+    assert np.allclose(out, A, rtol=1e-3 * _S[dtype], atol=1e-3 * _S[dtype] * np.abs(A).max())
 
 
+@pytest.mark.parametrize("dtype", DTYPES)
 @pytest.mark.parametrize("n", [7, 16])
-def test_syev_thread_invariance(bins, n):
+def test_syev_thread_invariance(bins, n, dtype):
     A = make_sym(n, seed=100 + n)
     refW = refV = None
     for th in THREAD_SWEEP:
-        W, V = run_syev(bins, n, th, A)
+        W, V = run_syev(bins, n, th, A, dtype=dtype)
         if refW is None:
             refW, refV = W, V
         else:
@@ -159,12 +181,13 @@ def test_syev_thread_invariance(bins, n):
             assert np.array_equal(V, refV), f"V non-invariant at threads={th}"
 
 
-def test_eig_clamp_thread_invariance(bins):
+@pytest.mark.parametrize("dtype", DTYPES)
+def test_eig_clamp_thread_invariance(bins, dtype):
     n = 7
     A = make_sym(n, seed=42)
     ref = None
     for th in THREAD_SWEEP:
-        out = run_eig_clamp(bins, n, th, A, 0.05)
+        out = run_eig_clamp(bins, n, th, A, 0.05, dtype=dtype)
         if ref is None:
             ref = out
         else:

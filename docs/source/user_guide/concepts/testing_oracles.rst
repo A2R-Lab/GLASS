@@ -26,6 +26,45 @@ invariance, and cross-tier agreement are separate required obligations — 22
 declared in ``test/coverage-obligations.json``, each checked for passing
 evidence in the signed receipt by ``coverage_obligations.py``.
 
+Precision
+---------
+
+Every routine is templated on a precision type. The tests of a
+precision-templated routine are parametrized on ``float`` and ``double``, and
+three separate things establish the double side:
+
+- **A static inventory, per function.** ``precision_coverage.py`` requires, for
+  every documented function whose signature uses the precision type, a call
+  site in a test driver that is compiled in double: the call names ``double``,
+  or it sits in a driver template that is instantiated on ``double``. The unit
+  is a function (namespace and name), not an overload and not a test. It shows
+  that the double instantiation is built into a driver. It does not show that
+  a test runs it or that the result is right.
+- **Tolerances and references, per operation.** Each test chooses its own
+  reference and bound. Direct products and solves on well-conditioned inputs
+  are held to 1e-10 to 1e-12 relative. Iterative and ill-conditioned cases are
+  looser and say why: the PCG solution is checked to 1e-9 together with a
+  residual bound, the unpivoted LDLT of an indefinite matrix to 1e-9, and the
+  Lie-group and geometry tests to 1e-6 by default with tighter bounds on
+  individual identities. The class of each reference is listed in the table
+  below.
+- **The receipt, per case.** The signed receipt records which parametrized
+  cases ran and passed on the device.
+
+Operand files are ``float32`` by default and the driver widens them exactly,
+so the double reference is computed in float64 from the values the device
+reads. Float32 operands cannot expose a routine that narrows a value it only
+moves or compares, because the narrowed value equals the operand. ``copy``,
+``swap``, ``transpose`` and ``iamax`` therefore also run on native float64
+operands that differ only below float resolution (``run_op(...,
+operands="f64")``): the movers must return them exactly and ``iamax`` must
+report a maximum that ties in float.
+
+Seven vendor-backed routines of ``glass::nvidia::block::`` have float bodies
+only (``potrs``, ``getrf_no_pivot``, ``getrs_no_pivot``, ``gesv_no_pivot``,
+``geqrf``, ``gels`` and ``gemm_batched``); they are listed with that reason
+under ``double_exempt`` in ``test/api-coverage-policy.json``.
+
 Validation classes
 ------------------
 

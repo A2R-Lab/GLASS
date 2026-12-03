@@ -19,6 +19,16 @@ All notable changes to GLASS will be documented here. The format follows
   the repository's `.venv`. The Xavier lane runs on Python 3.9 and records
   its GPU through the driver API, so the pin moves to pytest-gpu-proof 0.5.1,
   the release that supports both.
+- Double-precision tests across the library. Every test driver takes a
+  leading `--f64` switch, and the tests of precision-templated routines are
+  parametrized on `float` and `double`, each with a double bound chosen for
+  the operation. `copy`, `swap`, `transpose` and `iamax` also run on native
+  float64 operands that differ below float resolution (`--f64x`). A new
+  static gate, `.github/scripts/precision_coverage.py`, requires for every
+  documented function whose signature uses the precision type a call site
+  that a driver compiles in double; it runs in CI and in `release.sh`. Seven
+  vendor-backed routines have float bodies only and are listed, with the
+  reason, under `double_exempt` in `test/api-coverage-policy.json`.
 - A GLASS logo and favicon on the README, the project page and the
   documentation, with Dartmouth Green and River Blue as the site colors.
 - A compile matrix in CI: CUDA 13.2, 12.4 and 11.8 across `sm_70` to

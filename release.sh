@@ -29,6 +29,7 @@ grep -q "^## \[${VER#v}\]\|^## $VER" CHANGELOG.md || { echo "FATAL: CHANGELOG.md
 echo "── coverage gate (100% is the contract) ───────────────"
 .venv/bin/python .github/scripts/api_contract_coverage.py \
     --check-manifest test/api-contracts.json --require-100
+.venv/bin/python .github/scripts/precision_coverage.py --require-100 --list-gaps
 .venv/bin/python .github/scripts/coverage_obligations.py
 
 echo "── full eight-shard GPU receipt (no carry-forward) ────"

@@ -455,9 +455,50 @@ def bin_dispatch(bins):
 
 # ─── run_op helper ────────────────────────────────────────────────────────────
 
-def run_op(binary: pathlib.Path, op: str, version: str, args: list, inputs: list):
+# ─── precision sweep (single source of truth) ─────────────────────────────────
+#
+# Every precision-templated routine is validated in both float and double. A
+# test takes `dtype` from DTYPES and passes it to run_op, which adds the
+# driver's leading `--f64` switch. Operand files stay float32 in both cases:
+# the driver widens them exactly, so compute the reference in float64 from the
+# float32-rounded operands (use f32exact below) and the double result must
+# agree to near machine precision, not to the float tolerance.
+DTYPES = ["f32", "f64"]
+
+
+def f32exact(a):
+    """The float64 array holding exactly the values a driver reads from a
+    float32 operand file. Build float64 references from these."""
+    import numpy as np
+    return np.asarray(a).astype(np.float32).astype(np.float64)
+
+
+def below_float(n, seed=0):
+    """n distinct float64 values in [1, 1 + 2**-30) that all round to 1.0f.
+    Native-double operands (run_op(..., operands='f64')) for routines that
+    move or compare values: a body that narrows to float collapses them."""
+    import numpy as np
+    steps = np.random.default_rng(seed).permutation(n) + 1
+    return 1.0 + steps.astype(np.float64) * 2.0 ** -40
+
+
+def dtype_tol(dtype, f32, f64=1e-10):
+    """Pick a tolerance by precision. The f64 default is far tighter than any
+    float tolerance so a routine that silently narrows to float cannot pass."""
+    return f64 if dtype == "f64" else f32
+
+
+def run_op(binary: pathlib.Path, op: str, version: str, args: list, inputs: list,
+           dtype: str = "f32", operands: str = "f32"):
     """
     Write numpy arrays to tempfiles, invoke the CUDA binary, parse stdout.
+
+    dtype   : 'f32' (default) or 'f64'. 'f64' prepends the driver's `--f64`
+              switch and parses the output as float64.
+    operands: 'f32' (default) writes float32 operand files. 'f64' (with
+              dtype='f64') writes every float64 input as a float64 file and
+              passes `--f64x`, for values that differ below float resolution.
+              Inputs that are not float64 arrays (index lists) stay float32.
 
     Parameters
     ----------
@@ -471,9 +512,12 @@ def run_op(binary: pathlib.Path, op: str, version: str, args: list, inputs: list
 
     tmpfiles = []
     try:
+        if operands not in DTYPES or (operands == "f64" and dtype != "f64"):
+            raise ValueError("operands='f64' needs dtype='f64'")
         for arr in inputs:
             f = tempfile.NamedTemporaryFile(suffix=".bin", delete=False)
-            arr.astype(np.float32).tofile(f)
+            native = operands == "f64" and np.asarray(arr).dtype == np.float64
+            np.asarray(arr).astype(np.float64 if native else np.float32).tofile(f)
             f.close()
             tmpfiles.append(f.name)
 
@@ -481,7 +525,13 @@ def run_op(binary: pathlib.Path, op: str, version: str, args: list, inputs: list
         # kernel launch. Sanitizer diagnostics go to stderr, so parsed stdout
         # stays clean; pair with --error-exitcode so a finding trips returncode.
         prefix = shlex.split(os.environ.get("GLASS_RUN_PREFIX", ""))
-        cmd = prefix + [str(binary), op, version] + [str(a) for a in args] + tmpfiles
+        if dtype not in DTYPES:
+            raise ValueError(f"dtype must be one of {DTYPES}")
+        switch = ([] if dtype == "f32" else
+                  ["--f64x"] if operands == "f64" else ["--f64"])
+        out_dt = np.float64 if dtype == "f64" else np.float32
+        cmd = (prefix + [str(binary)] + switch + [op, version]
+               + [str(a) for a in args] + tmpfiles)
         result = subprocess.run(cmd, capture_output=True, text=True, timeout=RUN_TIMEOUT)
         if result.returncode != 0:
             raise RuntimeError(f"Binary failed:\n{result.stdout}\n{result.stderr}")
@@ -491,9 +541,9 @@ def run_op(binary: pathlib.Path, op: str, version: str, args: list, inputs: list
         lines = [l.strip() for l in result.stdout.strip().split("\n")
                  if l.strip() and not l.lstrip().startswith("=========")]
         if len(lines) == 1:
-            return np.fromstring(lines[0], sep=" ").astype(np.float32)
+            return np.fromstring(lines[0], sep=" ").astype(out_dt)
         else:
-            return [np.fromstring(l, sep=" ").astype(np.float32) for l in lines]
+            return [np.fromstring(l, sep=" ").astype(out_dt) for l in lines]
     finally:
         for f in tmpfiles:
             os.unlink(f)

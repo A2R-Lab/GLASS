@@ -1,5 +1,6 @@
-// test_banded.cu — dispatch glass::bdmv and print float32 results.
-// Usage: ./test_banded <bdmv|bdmv_dual> simple <BS> <NBR> <threads> <mat.bin> <vec.bin>
+// test_banded.cu — dispatch glass::bdmv and print the results.
+// A leading --f64 selects double (operand files stay float32).
+// Usage: ./test_banded [--f64] <bdmv|bdmv_dual> simple <BS> <NBR> <threads> <mat.bin> <vec.bin>
 //   mat.bin : NBR * 3*BS*BS floats ([L|D|R] row-major strips, one per block-row)
 //   vec.bin : (NBR+2)*BS floats (padded; leading/trailing BS pad blocks zeroed)
 // Prints the padded output (one line); bdmv_dual prints two identical lines.
@@ -7,23 +8,22 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <cstdint>
 
 #include "helpers.cuh"
 #include "../../glass.cuh"
 
-#define DEFINE_BDMV(BS, NBR)                                                       \
-    __global__ void k_bdmv_##BS##_##NBR(float* out, float* mat, float* vec) {     \
-        glass::block::bdmv<float, NBR, BS>(out, mat, vec);                        \
-    }                                                                              \
-    __global__ void k_bdmv_dual_##BS##_##NBR(float* o1, float* o2,                \
-                                             float* mat, float* vec) {            \
-        glass::block::bdmv<float, NBR, BS>(o1, o2, mat, vec);                     \
-    }
+template <typename T, uint32_t BS, uint32_t NBR>
+__global__ void k_bdmv(T* out, T* mat, T* vec) {
+    glass::block::bdmv<T, NBR, BS>(out, mat, vec);
+}
+template <typename T, uint32_t BS, uint32_t NBR>
+__global__ void k_bdmv_dual(T* o1, T* o2, T* mat, T* vec) {
+    glass::block::bdmv<T, NBR, BS>(o1, o2, mat, vec);
+}
 
-DEFINE_BDMV(2, 3)
-DEFINE_BDMV(6, 4)
-
-int main(int argc, char** argv) {
+template <typename T>
+static int run(int argc, char** argv) {
     if (argc < 8) {
         fprintf(stderr,
             "Usage: %s <bdmv|bdmv_dual> simple <BS> <NBR> <threads> <mat.bin> <vec.bin>\n",
@@ -41,16 +41,16 @@ int main(int argc, char** argv) {
     int vec_n = (NBR + 2) * BS;
     bool dual = strcmp(op, "bdmv_dual") == 0;
 
-    float* d_mat  = read_device_vec(mat_path, mat_n);
-    float* d_vec  = read_device_vec(vec_path, vec_n);
-    float* d_out  = alloc_device_vec(vec_n);                  // padded, zero-init
-    float* d_out2 = dual ? alloc_device_vec(vec_n) : nullptr;
+    T* d_mat  = read_device_vec_as<T>(mat_path, mat_n);
+    T* d_vec  = read_device_vec_as<T>(vec_path, vec_n);
+    T* d_out  = alloc_device_vec_as<T>(vec_n);                  // padded, zero-init
+    T* d_out2 = dual ? alloc_device_vec_as<T>(vec_n) : nullptr;
 
 #define DISPATCH(BS_, NBR_)                                                        \
     if (BS == BS_ && NBR == NBR_) {                                                \
-        if (dual) k_bdmv_dual_##BS_##_##NBR_<<<1, threads>>>(d_out, d_out2,        \
-                                                             d_mat, d_vec);        \
-        else      k_bdmv_##BS_##_##NBR_<<<1, threads>>>(d_out, d_mat, d_vec);      \
+        if (dual) k_bdmv_dual<T, BS_, NBR_><<<1, threads>>>(d_out, d_out2,         \
+                                                            d_mat, d_vec);         \
+        else      k_bdmv<T, BS_, NBR_><<<1, threads>>>(d_out, d_mat, d_vec);       \
     }
 
     DISPATCH(2, 3)
@@ -58,7 +58,11 @@ int main(int argc, char** argv) {
     else { fprintf(stderr, "unsupported size %d,%d\n", BS, NBR); return 1; }
 
     cudaDeviceSynchronize();
-    print_device_vec(d_out, vec_n);
-    if (dual) print_device_vec(d_out2, vec_n);
+    print_device_vec_as<T>(d_out, vec_n);
+    if (dual) print_device_vec_as<T>(d_out2, vec_n);
     return 0;
+}
+
+int main(int argc, char** argv) {
+    return glass_test_pop_f64(argc, argv) ? run<double>(argc, argv) : run<float>(argc, argv);
 }

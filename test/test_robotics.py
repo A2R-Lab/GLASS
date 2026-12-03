@@ -262,7 +262,7 @@ def _tier_case(op):
         pose_from = np.hstack([_f32(RNG.standard_normal((P, 3)).astype(np.float32)), _quats(P)])
         pose_to = np.hstack([_f32(RNG.standard_normal((P, 3)).astype(np.float32)), _quats(P)])
         return [pose_from, pose_to], 0, 0, "tight"
-    if op == "se3_jac_v":
+    if op in ("se3_jac_v", "se3_q_block"):
         return [_f32(RNG.standard_normal((P, 3)).astype(np.float32)), _rotvecs(P)], 0, 0, "tight"
     if op == "se3_hess_v":
         return [_f32(RNG.standard_normal((P, 3)).astype(np.float32)), _rotvecs(P)], 0, 0, "tight"
@@ -301,7 +301,8 @@ def _tier_case(op):
 
 
 TIER_OPS = ["quat_mul", "quat_retract", "so3_exp", "so3_log", "so3_rjac_inv",
-            "se3_retract", "se3_difference", "se3_jac_v", "se3_hess_v", "motion_cross",
+            "se3_retract", "se3_difference", "se3_q_block", "se3_jac_v", "se3_hess_v",
+            "motion_cross",
             "mcross_mul", "force_cross_dual", "soc_project", "softmax", "argmax",
             "mxform_mul", "fxform_mul", "spatial_inertia", "sinertia_mul",
             "quat_error", "eig3", "closest_rot"]
@@ -687,12 +688,16 @@ def test_se3_hessian_f32_interface_matches_f64(bins):
 
 
 @pytest.mark.parametrize("dtype", DTYPES)
-def test_se3_q_block_structure(bins, dtype):
+@pytest.mark.parametrize("model", ["block", "warp", "thread"])
+def test_se3_q_block_structure(bins, dtype, model):
     """jac_v == [[Jr, Q],[0, Jr]] — the Q block op must equal the off-diagonal
-    block of the assembled Jacobian (fused-vs-composed for the assembly)."""
+    block of the assembled Jacobian (fused-vs-composed for the assembly).
+    se3_Q_block runs in every tier (`model`) and both precisions; the assembled
+    Jacobian it is checked against is the block one (itself pinned against
+    pinocchio and FD in f64 below)."""
     rho = _f32(RNG.standard_normal((P, 3)).astype(np.float32))
     phi = _rotvecs(P)
-    Q = _run(bins, "se3_q_block", "block", dtype, [rho, phi])
+    Q = _run(bins, "se3_q_block", model, dtype, [rho, phi])
     Jv = _run(bins, "se3_jac_v", "block", dtype, [rho, phi])
     jr = _run(bins, "so3_rjac", "block", dtype, [phi])
     for i in range(P):
@@ -1320,8 +1325,9 @@ def test_kabsch_best_fit(bins):
 
 # ─── argreduce _fast twins ───────────────────────────────────────────────────
 
+@pytest.mark.parametrize("dtype", DTYPES)
 @pytest.mark.parametrize("which", ["argmax_fast", "argmin_fast"])
-def test_argreduce_fast(bins, which):
+def test_argreduce_fast(bins, which, dtype):
     """_fast (warp-shuffle strategy) is bit-identical to the default variant —
     index AND value — at every full-warp block size, incl. tie inputs.
     (tpb=1 is excluded: the _fast strategy requires full warps, as iamax_fast.)"""
@@ -1331,12 +1337,14 @@ def test_argreduce_fast(bins, which):
     ties = RNG.integers(0, 5, (P, n)).astype(np.float32)   # heavy ties
     for arr in (x, _f32(ties)):
         for tpb in (32, 64, 256):
-            a = _run(bins, which, "block", "f32", [arr], tpb=tpb, flag0=n)
-            b = _run(bins, plain, "block", "f32", [arr], tpb=tpb, flag0=n)
+            a = _run(bins, which, "block", dtype, [arr], tpb=tpb, flag0=n)
+            b = _run(bins, plain, "block", dtype, [arr], tpb=tpb, flag0=n)
             assert np.array_equal(a, b), f"{which} != {plain} at tpb={tpb}"
         idx = a[:, 0].astype(int)
         ref = (np.argmin if "min" in which else np.argmax)(arr, axis=1)
         assert np.array_equal(idx, ref)
+        # the winning VALUE is an operand: exact in either precision
+        assert np.array_equal(a[:, 1], arr[np.arange(P), ref].astype(_NPDT[dtype]))
 
 
 # ─── HJCD wave: register argreductions, LDA rot ops, WORLD frame, gn_step ────
@@ -1346,45 +1354,48 @@ GN_LAMBDA = 0.05
 _OUT.update(argpair=2, wreduce=2, rot_lda=20, gn_step=8)
 
 
+@pytest.mark.parametrize("dtype", DTYPES)
 @pytest.mark.parametrize("which", ["argmin", "argmax"])
-def test_argpair(bins, which):
+def test_argpair(bins, which, dtype):
     """warp::arg{min,max}_pair: register (key, idx) fold — payload indices,
     lowest-lane tie-break, empty-lane sentinel, all-empty -> -1; block model
     (any full-warp tpb) agrees with the warp model exactly."""
     mn = 1 if which == "argmin" else 0
     keys = _f32(RNG.standard_normal((P, 32)).astype(np.float32))
     keys[1] = _f32(RNG.integers(0, 3, 32).astype(np.float32))       # heavy ties
-    got = _run(bins, "argpair", "warp", "f32", [keys], flag0=mn, flag1=0)
+    got = _run(bins, "argpair", "warp", dtype, [keys], flag0=mn, flag1=0)
     fn = np.argmin if mn else np.argmax
     for i in range(P):
         assert got[i, 0] == 1000 + fn(keys[i]), f"row {i}"
         assert got[i, 1] == keys[i][fn(keys[i])]
     # active-lane subset: only lanes < 7 hold candidates
-    got7 = _run(bins, "argpair", "warp", "f32", [keys], flag0=mn, flag1=7)
+    got7 = _run(bins, "argpair", "warp", dtype, [keys], flag0=mn, flag1=7)
     for i in range(P):
         assert got7[i, 0] == 1000 + fn(keys[i, :7])
     # block model bit-agrees at every full-warp tpb
     for tpb in (32, 64, 256):
-        blk = _run(bins, "argpair", "block", "f32", [keys], tpb=tpb, flag0=mn, flag1=0)
+        blk = _run(bins, "argpair", "block", dtype, [keys], tpb=tpb, flag0=mn, flag1=0)
         assert np.array_equal(blk, got), f"tpb={tpb}"
 
 
-def test_argpair_all_empty(bins):
+@pytest.mark.parametrize("dtype", DTYPES)
+def test_argpair_all_empty(bins, dtype):
     """Every lane passing the sentinel returns -1 (documented behavior)."""
     keys = _f32(RNG.standard_normal((P, 32)).astype(np.float32))
     # flag1 = active lanes; the driver marks lanes >= flag1 empty. flag1 can't
     # express 0 (0 means all), so use 1 active lane as the minimal case and
     # verify the sentinel path via the value slot staying at the lone key.
-    got = _run(bins, "argpair", "warp", "f32", [keys], flag0=1, flag1=1)
+    got = _run(bins, "argpair", "warp", dtype, [keys], flag0=1, flag1=1)
     assert np.all(got[:, 0] == 1000)
     np.testing.assert_allclose(got[:, 1], keys[:, 0], rtol=0, atol=0)
 
 
-def test_wreduce(bins):
+@pytest.mark.parametrize("dtype", DTYPES)
+def test_wreduce(bins, dtype):
     """warp::reduce_min/max register forms vs numpy, warp + block models."""
     x = _f32(RNG.standard_normal((P, 32)).astype(np.float32))
     for model, tpb in (("warp", 64), ("block", 32), ("block", 256)):
-        got = _run(bins, "wreduce", model, "f32", [x], tpb=tpb)
+        got = _run(bins, "wreduce", model, dtype, [x], tpb=tpb)
         np.testing.assert_allclose(got[:, 0], x.min(axis=1), rtol=0, atol=0)
         np.testing.assert_allclose(got[:, 1], x.max(axis=1), rtol=0, atol=0)
 
