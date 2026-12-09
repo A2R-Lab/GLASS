@@ -1,110 +1,117 @@
 Worked Examples
 ===============
 
-Minimal, self-contained **compile-and-run** programs — one concept each. Every
-file is a complete program: a ``__global__`` kernel that calls a GLASS device
-function, plus a ``main`` that allocates device memory, launches **one block**
-(or a batch of blocks for the batched demos), copies the result back, and
-verifies it — examples return non-zero on a numeric mismatch, and the test
-suite compiles and runs every one of them on hardware. The sources live in
-``examples/`` in the repository; ``examples/README.md`` carries the same table
-plus build instructions (keep the two in sync).
+Each file in ``examples/`` is a complete program: a kernel that calls GLASS, and
+a ``main`` that launches it, copies the result back and checks it. An example
+exits non-zero when a check or a CUDA call fails, and the test suite compiles
+and runs every one.
 
-All examples are pure SIMT (no external dependencies) except ``05_nvidia_gemm``,
-which requires MathDx.
-
-.. list-table::
-   :header-rows: 1
-   :widths: 26 56 18
-
-   * - Example
-     - Shows
-     - Backend / deps
-   * - ``01_axpy_simt``
-     - L1 vector op ``axpy`` (``y = αx + y``), runtime size
-     - pure SIMT
-   * - ``02_gemm_conventions``
-     - THE GEMM example: standard-BLAS convention, both size overloads, all
-       four transpose combos, row-major-is-a-transpose (bit-identical), and
-       the ``glass::cgrps::`` spelling
-     - pure SIMT
-   * - ``03_reductions_norms``
-     - ``reduce`` / warp-shuffle ``reduce_fast`` (+ scratch sizing) and the
-       ``nrm2`` family across block + warp tiers
-     - pure SIMT
-   * - ``04_gemm_dispatch``
-     - ``glass::gemm_dispatch`` auto-tiling + the ``glass_gemm_dispatch_smem``
-       host helper
-     - pure SIMT
-   * - ``05_nvidia_gemm``
-     - the cuBLASDx-backed ``glass::nvidia::block::gemm`` path
-     - **requires MathDx**
-   * - ``06_warp_ops``
-     - single-warp ``glass::warp::`` ops (reduce, 4×4 gemm, potrf+trsv),
-       launched ``<<<1,32>>>``
-     - pure SIMT
-   * - ``07_pcg_solve``
-     - block-tridiagonal PCG solve ``glass::pcg`` (``[L|D|R]`` strips)
-     - pure SIMT
-   * - ``08_backend_picker``
-     - ``recommend<>`` driving a warp/block/thread ``posv`` launch
-     - pure SIMT
-   * - ``09_gemm_strided``
-     - GEMM on sub-blocks with explicit leading dims (``gemm_strided``)
-     - pure SIMT
-   * - ``10_ldlt_solve``
-     - symmetric-indefinite ``ldlt`` + ``ldlt_solve``, the ``CHECK`` fail flag
-       and inertia
-     - pure SIMT
-   * - ``11_riccati_gain``
-     - the fused LQR gain ``(R+BᵀPB)⁻¹(BᵀPA)`` in one call
-     - pure SIMT
-   * - ``12_inv``
-     - augmented ``[A|I]`` ``inv``, and ``inv_pivoted`` recovering a zero
-       leading pivot
-     - pure SIMT
-   * - ``13_thread_pack``
-     - the ``glass::thread::`` tier — 32 N=6 SPD solves packed per warp
-     - pure SIMT
-   * - ``14_spatial_dynamics``
-     - Featherstone ``motion_cross_mul``/``force_cross_mul``, fused vs
-       materialize-and-``gemv``
-     - pure SIMT
-   * - ``15_floating_base_retract``
-     - batched ``se3_retract`` per thread; unit-quaternion invariants
-     - pure SIMT
-   * - ``16_mppi_weights``
-     - MPPI weight update = ``softmax`` + ``argmin``, bit-identical across
-       block sizes
-     - pure SIMT
-   * - ``17_cone_projection``
-     - friction-cone AL: ``soc_project`` + the AL value/derivative chain
-     - pure SIMT
-   * - ``18_collision_spheres``
-     - narrow-phase ``transform_sphere`` → ``sphere_box_dist`` →
-       ``smooth_hinge`` (+ gradient)
-     - pure SIMT
-   * - ``19_best_fit_rotation``
-     - batched Wahba/Kabsch via ``thread::closest_rotation``
-     - pure SIMT
-
-Build and run
--------------
+The examples share one small header, ``examples/example_checks.h``, for the
+CUDA status check and a maximum that keeps NaN. It is not part of GLASS. All
+examples are pure SIMT except ``03_nvidia_gemm``, which requires MathDx.
 
 .. code-block:: bash
 
    cd examples
-   make -j ARCH=sm_120                    # auto-detects ARCH if omitted
+   make -j ARCH=sm_120                    # detects ARCH if omitted
    make run                               # runs every built example
-   # 05_nvidia_gemm builds only when MATHDX_ROOT is set
+   # 03_nvidia_gemm builds only when MATHDX_ROOT is set
+
+Start here
+----------
+
+.. list-table::
+   :header-rows: 1
+   :widths: 28 72
+
+   * - Example
+     - Shows
+   * - ``00_quickstart``
+     - the first program: 1000 4×4 ``gemm`` products at block scope and at warp scope, checked exactly against the host
+   * - ``01_vector_ops``
+     - runtime-length ``axpy``, ``reduce``, the warp-shuffle ``reduce_fast`` with ``reduce_fast_scratch_bytes``, and ``nrm2`` at block and warp scope
+   * - ``02_gemm_conventions``
+     - GEMM in full: the BLAS convention on a non-square shape, both size overloads, the four transpose combinations, row-major as a transpose, the ``glass::cgrps::`` spelling, ``gemm_strided`` with leading dimensions, and ``gemm_dispatch`` with its shared-memory helper
+   * - ``03_nvidia_gemm``
+     - the cuBLASDx-backed ``glass::nvidia::block::gemm`` (requires MathDx)
+
+Scopes and launch shape
+-----------------------
+
+.. list-table::
+   :header-rows: 1
+   :widths: 28 72
+
+   * - Example
+     - Shows
+   * - ``04_warp_ops``
+     - one problem per warp: ``warp::reduce``, a 4×4 ``warp::gemm``, and an SPD solve from ``warp::potrf`` and ``warp::trsv``
+   * - ``05_thread_pack``
+     - one problem per thread: 4096 6×6 SPD solves with ``thread::posv``, 64 problems per block
+   * - ``06_backend_picker``
+     - ask ``glass::recommend()`` for an ``execution_plan``, then launch an SPD solve at the scope and packing it names
+
+Solvers
+-------
+
+.. list-table::
+   :header-rows: 1
+   :widths: 28 72
+
+   * - Example
+     - Shows
+   * - ``07_ldlt_solve``
+     - symmetric indefinite solve with ``ldlt`` and ``ldlt_solve``, the ``CHECK`` failure flag, and the inertia
+   * - ``08_general_solve``
+     - general solve with pivoted LU ``gesv`` on matrices with a zero leading pivot, with the ``CHECK`` flag
+   * - ``09_inv``
+     - inverse on the augmented ``[A | I]`` layout with ``inv``, and ``inv_pivoted`` on a zero leading pivot
+   * - ``10_psd_project``
+     - make indefinite Hessians positive definite with ``psd_project``, checked against a closed form
+   * - ``11_pcg_solve``
+     - one block-tridiagonal system solved two ways, iterative ``pcg`` and direct ``bdsv``, and compared
+   * - ``12_riccati_gain``
+     - the LQR gain ``(R + BᵀPB)⁻¹(BᵀPA)`` in one ``riccati_gain`` call
+   * - ``13_gauss_newton_fit``
+     - nonlinear least squares: one warp per problem iterates ``warp::gn_step`` to fit a sphere
+
+Robotics
+--------
+
+.. list-table::
+   :header-rows: 1
+   :widths: 28 72
+
+   * - Example
+     - Shows
+   * - ``14_spatial_dynamics``
+     - one link of recursive Newton-Euler: ``motion_transform_mul``, ``motion_cross_mul``, ``spatial_inertia_mul``, ``force_cross_mul``, ``force_transform_mul``, checked against dense 6×6 matrices in double
+   * - ``15_floating_base_retract``
+     - integrate floating-base poses with ``thread::se3_retract``; the quaternion stays unit
+   * - ``16_pose_error``
+     - goal error between two poses with ``pose_error`` in the local and world frames, ``quat_angle``, ``quat_rotate``, ``quat_retract``
+   * - ``17_cone_projection``
+     - constraint terms: ``soc_project`` and ``al_soc_value`` for a friction cone, ``al_interval_value`` and ``al_interval_grad_hess`` for bounds, and the relaxed log barrier
+   * - ``18_collision_spheres``
+     - sphere collision cost: ``transform_sphere``, ``sphere_box_dist``, ``smooth_hinge``
+   * - ``19_best_fit_rotation``
+     - best-fit rotation between point sets with ``thread::closest_rotation``
+   * - ``20_mppi_weights``
+     - the MPPI weight update with ``softmax`` and ``argmin``, identical across block sizes
 
 Sources
 -------
 
-01_axpy_simt
-~~~~~~~~~~~~
+00_quickstart
+~~~~~~~~~~~~~
 
-.. literalinclude:: ../../../../examples/01_axpy_simt.cu
+.. literalinclude:: ../../../../examples/00_quickstart.cu
+   :language: cuda
+
+01_vector_ops
+~~~~~~~~~~~~~
+
+.. literalinclude:: ../../../../examples/01_vector_ops.cu
    :language: cuda
 
 02_gemm_conventions
@@ -113,70 +120,70 @@ Sources
 .. literalinclude:: ../../../../examples/02_gemm_conventions.cu
    :language: cuda
 
-03_reductions_norms
-~~~~~~~~~~~~~~~~~~~
-
-.. literalinclude:: ../../../../examples/03_reductions_norms.cu
-   :language: cuda
-
-04_gemm_dispatch
-~~~~~~~~~~~~~~~~
-
-.. literalinclude:: ../../../../examples/04_gemm_dispatch.cu
-   :language: cuda
-
-05_nvidia_gemm
+03_nvidia_gemm
 ~~~~~~~~~~~~~~
 
-.. literalinclude:: ../../../../examples/05_nvidia_gemm.cu
+.. literalinclude:: ../../../../examples/03_nvidia_gemm.cu
    :language: cuda
 
-06_warp_ops
+04_warp_ops
 ~~~~~~~~~~~
 
-.. literalinclude:: ../../../../examples/06_warp_ops.cu
+.. literalinclude:: ../../../../examples/04_warp_ops.cu
    :language: cuda
 
-07_pcg_solve
-~~~~~~~~~~~~
-
-.. literalinclude:: ../../../../examples/07_pcg_solve.cu
-   :language: cuda
-
-08_backend_picker
-~~~~~~~~~~~~~~~~~
-
-.. literalinclude:: ../../../../examples/08_backend_picker.cu
-   :language: cuda
-
-09_gemm_strided
-~~~~~~~~~~~~~~~
-
-.. literalinclude:: ../../../../examples/09_gemm_strided.cu
-   :language: cuda
-
-10_ldlt_solve
-~~~~~~~~~~~~~
-
-.. literalinclude:: ../../../../examples/10_ldlt_solve.cu
-   :language: cuda
-
-11_riccati_gain
-~~~~~~~~~~~~~~~
-
-.. literalinclude:: ../../../../examples/11_riccati_gain.cu
-   :language: cuda
-
-12_inv
-~~~~~~
-
-.. literalinclude:: ../../../../examples/12_inv.cu
-   :language: cuda
-
-13_thread_pack
+05_thread_pack
 ~~~~~~~~~~~~~~
 
-.. literalinclude:: ../../../../examples/13_thread_pack.cu
+.. literalinclude:: ../../../../examples/05_thread_pack.cu
+   :language: cuda
+
+06_backend_picker
+~~~~~~~~~~~~~~~~~
+
+.. literalinclude:: ../../../../examples/06_backend_picker.cu
+   :language: cuda
+
+07_ldlt_solve
+~~~~~~~~~~~~~
+
+.. literalinclude:: ../../../../examples/07_ldlt_solve.cu
+   :language: cuda
+
+08_general_solve
+~~~~~~~~~~~~~~~~
+
+.. literalinclude:: ../../../../examples/08_general_solve.cu
+   :language: cuda
+
+09_inv
+~~~~~~
+
+.. literalinclude:: ../../../../examples/09_inv.cu
+   :language: cuda
+
+10_psd_project
+~~~~~~~~~~~~~~
+
+.. literalinclude:: ../../../../examples/10_psd_project.cu
+   :language: cuda
+
+11_pcg_solve
+~~~~~~~~~~~~
+
+.. literalinclude:: ../../../../examples/11_pcg_solve.cu
+   :language: cuda
+
+12_riccati_gain
+~~~~~~~~~~~~~~~
+
+.. literalinclude:: ../../../../examples/12_riccati_gain.cu
+   :language: cuda
+
+13_gauss_newton_fit
+~~~~~~~~~~~~~~~~~~~
+
+.. literalinclude:: ../../../../examples/13_gauss_newton_fit.cu
    :language: cuda
 
 14_spatial_dynamics
@@ -191,10 +198,10 @@ Sources
 .. literalinclude:: ../../../../examples/15_floating_base_retract.cu
    :language: cuda
 
-16_mppi_weights
-~~~~~~~~~~~~~~~
+16_pose_error
+~~~~~~~~~~~~~
 
-.. literalinclude:: ../../../../examples/16_mppi_weights.cu
+.. literalinclude:: ../../../../examples/16_pose_error.cu
    :language: cuda
 
 17_cone_projection
@@ -213,4 +220,10 @@ Sources
 ~~~~~~~~~~~~~~~~~~~~
 
 .. literalinclude:: ../../../../examples/19_best_fit_rotation.cu
+   :language: cuda
+
+20_mppi_weights
+~~~~~~~~~~~~~~~
+
+.. literalinclude:: ../../../../examples/20_mppi_weights.cu
    :language: cuda

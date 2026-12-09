@@ -92,7 +92,7 @@ for existing build systems.
 The shipped tables currently cover sm_120 (RTX 5090), sm_87 (Jetson AGX
 Orin), and sm_72 (Jetson AGX Xavier, native-only). Unmeasured architectures
 use conservative generic choices until ``bench/tune.py`` adds a measured table.
-``examples/08_backend_picker.cu`` is a complete native-only launcher.
+``examples/06_backend_picker.cu`` is a complete native-only launcher.
 
 This launch-level plan is separate from ``glass::dispatch_body()``. The latter
 selects a measured thread-0, warp-0, or full-block implementation *inside* the

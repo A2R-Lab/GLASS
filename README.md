@@ -144,7 +144,15 @@ __global__ void my_kernel(float* A, float* B, float* C, int m, int n, int k) {
 my_kernel<<<num_items, 256>>>(A, B, C, m, n, k);   // one block per data item
 ```
 
-Runnable, self-contained programs (one concept each) live in [`examples/`](examples/). GEMM
+For a complete program that builds, runs and checks its result:
+
+```bash
+git clone https://github.com/A2R-Lab/GLASS.git
+cd GLASS/examples
+nvcc -std=c++17 -arch=sm_75 -I.. 00_quickstart.cu -o quickstart && ./quickstart
+```
+
+Set `-arch` to your GPU. More programs, one concept each, live in [`examples/`](examples/). GEMM
 follows the **standard BLAS convention** — `C` is M×N, contraction K (`A` is M×K, `B` is K×N) —
 with `TRANSPOSE_A` / `TRANSPOSE_B` operand flags and a single `ROW_MAJOR_C` output flag; a
 row-major operand is just a transpose. See [`examples/02_gemm_conventions.cu`](examples/02_gemm_conventions.cu).

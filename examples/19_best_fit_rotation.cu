@@ -22,6 +22,7 @@
 #include <cstdio>
 #include <cmath>
 #include <cuda_runtime.h>
+#include "example_checks.h"
 
 constexpr int P  = 4096;   // independent alignment problems
 constexpr int NC = 8;      // correspondences per problem
@@ -79,12 +80,12 @@ int main() {
             hA[(size_t)p*9 + k] = (float)(Rtrue[p][k] + 5e-3 * frand());
     }
     float *da, *db, *dA, *dR1, *dR2;
-    cudaMalloc(&da, (size_t)P*NC*3*sizeof(float)); cudaMalloc(&db, (size_t)P*NC*3*sizeof(float));
-    cudaMalloc(&dA, (size_t)P*9*sizeof(float));
-    cudaMalloc(&dR1, (size_t)P*9*sizeof(float)); cudaMalloc(&dR2, (size_t)P*9*sizeof(float));
-    cudaMemcpy(da, ha, (size_t)P*NC*3*sizeof(float), cudaMemcpyHostToDevice);
-    cudaMemcpy(db, hb, (size_t)P*NC*3*sizeof(float), cudaMemcpyHostToDevice);
-    cudaMemcpy(dA, hA, (size_t)P*9*sizeof(float), cudaMemcpyHostToDevice);
+    CUDA_OK(cudaMalloc(&da, (size_t)P*NC*3*sizeof(float))); CUDA_OK(cudaMalloc(&db, (size_t)P*NC*3*sizeof(float)));
+    CUDA_OK(cudaMalloc(&dA, (size_t)P*9*sizeof(float)));
+    CUDA_OK(cudaMalloc(&dR1, (size_t)P*9*sizeof(float))); CUDA_OK(cudaMalloc(&dR2, (size_t)P*9*sizeof(float)));
+    CUDA_OK(cudaMemcpy(da, ha, (size_t)P*NC*3*sizeof(float), cudaMemcpyHostToDevice));
+    CUDA_OK(cudaMemcpy(db, hb, (size_t)P*NC*3*sizeof(float), cudaMemcpyHostToDevice));
+    CUDA_OK(cudaMemcpy(dA, hA, (size_t)P*9*sizeof(float), cudaMemcpyHostToDevice));
 
     k_align<<<(P + 127)/128, 128>>>(da, db, dR1);
     k_cleanup<<<(P + 127)/128, 128>>>(dA, dR2);
@@ -92,28 +93,28 @@ int main() {
 
     float *hR1 = (float*)malloc((size_t)P*9*sizeof(float));
     float *hR2 = (float*)malloc((size_t)P*9*sizeof(float));
-    cudaMemcpy(hR1, dR1, (size_t)P*9*sizeof(float), cudaMemcpyDeviceToHost);
-    cudaMemcpy(hR2, dR2, (size_t)P*9*sizeof(float), cudaMemcpyDeviceToHost);
+    CUDA_OK(cudaMemcpy(hR1, dR1, (size_t)P*9*sizeof(float), cudaMemcpyDeviceToHost));
+    CUDA_OK(cudaMemcpy(hR2, dR2, (size_t)P*9*sizeof(float), cudaMemcpyDeviceToHost));
 
     double worst_fit = 0.0, worst_orth = 0.0, worst_det = 0.0, worst_drift = 0.0;
     for (int p = 0; p < P; p++) {
         for (int k = 0; k < 9; k++) {
             double d = fabs((double)hR1[(size_t)p*9 + k] - Rtrue[p][k]);
-            if (d > worst_fit) worst_fit = d;
+            worst_fit = nan_max(worst_fit, d);
             double dd = fabs((double)hR2[(size_t)p*9 + k] - Rtrue[p][k]);
-            if (dd > worst_drift) worst_drift = dd;
+            worst_drift = nan_max(worst_drift, dd);
         }
         const float* R = hR2 + (size_t)p*9;   // orthonormality + det of the cleanup
         double det = (double)R[0]*((double)R[4]*R[8] - (double)R[5]*R[7])
                    - (double)R[3]*((double)R[1]*R[8] - (double)R[2]*R[7])
                    + (double)R[6]*((double)R[1]*R[5] - (double)R[2]*R[4]);
-        if (fabs(det - 1.0) > worst_det) worst_det = fabs(det - 1.0);
+        worst_det = nan_max(worst_det, fabs(det - 1.0));
         for (int i = 0; i < 3; i++)
             for (int j = 0; j < 3; j++) {
                 double dot = 0.0;
                 for (int k = 0; k < 3; k++) dot += (double)R[i*3 + k]*R[j*3 + k];
                 double e = fabs(dot - (i == j ? 1.0 : 0.0));
-                if (e > worst_orth) worst_orth = e;
+                worst_orth = nan_max(worst_orth, e);
             }
     }
     printf("align: worst |R - R_true|     = %.3e  (exact correspondences)\n", worst_fit);

@@ -1,7 +1,7 @@
-// 11_riccati_gain.cu — LQR feedback gain K = (R + BᵀPB)⁻¹ (BᵀPA) in one call.
+// 12_riccati_gain.cu — LQR feedback gain K = (R + BᵀPB)⁻¹ (BᵀPA) in one call.
 //
 // Build (from this examples/ dir):
-//   nvcc -std=c++17 -arch=sm_75 -I.. 11_riccati_gain.cu -o riccati && ./riccati
+//   nvcc -std=c++17 -arch=sm_75 -I.. 12_riccati_gain.cu -o riccati && ./riccati
 //
 // The control-update solve at the heart of an LQR / iLQR backward pass.
 // glass::riccati_gain composes three library primitives in one block:
@@ -12,12 +12,13 @@
 // Scratch is dynamic shared memory sized by the host-callable
 // glass::riccati_scratch_bytes<T, NX, NU>() (BYTES, pass as the launch smem).
 // s_fail reports a non-PD S (an iLQR caller would escalate rho and retry via
-// the REGULARIZE template flag; see 10_ldlt_solve.cu for the CHECK idea).
+// the REGULARIZE template flag; see 07_ldlt_solve.cu for the CHECK idea).
 
 #include "glass.cuh"
 #include <cstdio>
 #include <cmath>
 #include <cuda_runtime.h>
+#include "example_checks.h"
 
 static constexpr int NX = 4, NU = 2;
 
@@ -77,22 +78,22 @@ int main() {
     float ref_K[NU*NX]; ref_gain(P, A, B, R, ref_K);
 
     float *dP, *dA, *dB, *dR, *dK; int *dfail;
-    cudaMalloc(&dP, sizeof(P)); cudaMalloc(&dA, sizeof(A)); cudaMalloc(&dB, sizeof(B));
-    cudaMalloc(&dR, sizeof(R)); cudaMalloc(&dK, sizeof(float)*NU*NX); cudaMalloc(&dfail, sizeof(int));
-    cudaMemcpy(dP, P, sizeof(P), cudaMemcpyHostToDevice);
-    cudaMemcpy(dA, A, sizeof(A), cudaMemcpyHostToDevice);
-    cudaMemcpy(dB, B, sizeof(B), cudaMemcpyHostToDevice);
-    cudaMemcpy(dR, R, sizeof(R), cudaMemcpyHostToDevice);
+    CUDA_OK(cudaMalloc(&dP, sizeof(P))); CUDA_OK(cudaMalloc(&dA, sizeof(A))); CUDA_OK(cudaMalloc(&dB, sizeof(B)));
+    CUDA_OK(cudaMalloc(&dR, sizeof(R))); CUDA_OK(cudaMalloc(&dK, sizeof(float)*NU*NX)); CUDA_OK(cudaMalloc(&dfail, sizeof(int)));
+    CUDA_OK(cudaMemcpy(dP, P, sizeof(P), cudaMemcpyHostToDevice));
+    CUDA_OK(cudaMemcpy(dA, A, sizeof(A), cudaMemcpyHostToDevice));
+    CUDA_OK(cudaMemcpy(dB, B, sizeof(B), cudaMemcpyHostToDevice));
+    CUDA_OK(cudaMemcpy(dR, R, sizeof(R), cudaMemcpyHostToDevice));
 
     const size_t smem = glass::block::riccati_scratch_bytes<float, NX, NU>();   // BYTES
     k_riccati<<<1, 128, smem>>>(dP, dA, dB, dR, dK, dfail);
-    cudaDeviceSynchronize();
+    CUDA_OK(cudaGetLastError()); CUDA_OK(cudaDeviceSynchronize());
 
     float K[NU*NX]; int fail;
-    cudaMemcpy(K, dK, sizeof(K), cudaMemcpyDeviceToHost);
-    cudaMemcpy(&fail, dfail, sizeof(int), cudaMemcpyDeviceToHost);
+    CUDA_OK(cudaMemcpy(K, dK, sizeof(K), cudaMemcpyDeviceToHost));
+    CUDA_OK(cudaMemcpy(&fail, dfail, sizeof(int), cudaMemcpyDeviceToHost));
 
-    float md = 0; for (int i = 0; i < NU*NX; i++) md = fmaxf(md, fabsf(K[i] - ref_K[i]));
+    float md = 0; for (int i = 0; i < NU*NX; i++) md = nan_max(md, fabsf(K[i] - ref_K[i]));
     printf("  riccati_gain (NX=%d, NU=%d, smem=%zu B)  fail=%d  max_err vs CPU = %.2e\n",
            NX, NU, smem, fail, md);
     for (int r = 0; r < NU; r++)

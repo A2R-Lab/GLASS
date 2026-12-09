@@ -1,8 +1,8 @@
-// 12_inv.cu — matrix inversion: the augmented [A | I] convention + the robust
+// 09_inv.cu — matrix inversion: the augmented [A | I] convention + the robust
 // partial-pivoting variant.
 //
 // Build (from this examples/ dir):
-//   nvcc -std=c++17 -arch=sm_75 -I.. 12_inv.cu -o inv && ./inv
+//   nvcc -std=c++17 -arch=sm_75 -I.. 09_inv.cu -o inv && ./inv
 //
 // glass::inv is Gauss-Jordan on an AUGMENTED buffer: you hand it a column-major
 // N x 2N matrix laid out [A | I] (left half A, right half identity) and on
@@ -20,6 +20,7 @@
 #include <cstdio>
 #include <cmath>
 #include <cuda_runtime.h>
+#include "example_checks.h"
 
 static constexpr int N  = 3;   // well-behaved matrix
 static constexpr int NP = 2;   // zero-leading-pivot matrix
@@ -52,7 +53,7 @@ static float inverse_residual(int dim, const float* A, const float* Ainv) {
     for (int c = 0; c < dim; c++)
         for (int r = 0; r < dim; r++) {
             float s = 0; for (int k = 0; k < dim; k++) s += A[r + k*dim] * Ainv[k + c*dim];
-            md = fmaxf(md, fabsf(s - (r == c ? 1.0f : 0.0f)));
+            md = nan_max(md, fabsf(s - (r == c ? 1.0f : 0.0f)));
         }
     return md;
 }
@@ -64,11 +65,11 @@ int main() {
                      2, 0, 5 };    // col 2
     float aug[N*2*N]; make_augmented(N, A, aug);
 
-    float* dAug; cudaMalloc(&dAug, sizeof(aug));
-    cudaMemcpy(dAug, aug, sizeof(aug), cudaMemcpyHostToDevice);
+    float* dAug; CUDA_OK(cudaMalloc(&dAug, sizeof(aug)));
+    CUDA_OK(cudaMemcpy(dAug, aug, sizeof(aug), cudaMemcpyHostToDevice));
     k_inv<<<1, 64>>>(dAug);
-    cudaDeviceSynchronize();
-    cudaMemcpy(aug, dAug, sizeof(aug), cudaMemcpyDeviceToHost);
+    CUDA_OK(cudaGetLastError()); CUDA_OK(cudaDeviceSynchronize());
+    CUDA_OK(cudaMemcpy(aug, dAug, sizeof(aug), cudaMemcpyDeviceToHost));
 
     const float* Ainv = &aug[N*N];                    // right half holds A⁻¹
     float res = inverse_residual(N, A, Ainv);
@@ -83,11 +84,11 @@ int main() {
 
     // plain inv: divides by A[0,0] = 0 -> Inf/NaN contaminate the result.
     make_augmented(NP, Z, augZ);
-    float* dAugZ; cudaMalloc(&dAugZ, sizeof(augZ));
-    cudaMemcpy(dAugZ, augZ, sizeof(augZ), cudaMemcpyHostToDevice);
+    float* dAugZ; CUDA_OK(cudaMalloc(&dAugZ, sizeof(augZ)));
+    CUDA_OK(cudaMemcpy(dAugZ, augZ, sizeof(augZ), cudaMemcpyHostToDevice));
     k_inv_plain_np<<<1, 64>>>(dAugZ);
-    cudaDeviceSynchronize();
-    cudaMemcpy(augZ, dAugZ, sizeof(augZ), cudaMemcpyDeviceToHost);
+    CUDA_OK(cudaGetLastError()); CUDA_OK(cudaDeviceSynchronize());
+    CUDA_OK(cudaMemcpy(augZ, dAugZ, sizeof(augZ), cudaMemcpyDeviceToHost));
     bool nonfinite = false;
     for (int i = 0; i < NP*NP; i++) nonfinite |= !isfinite(augZ[NP*NP + i]);
     printf("  inv (zero pivot)       non-finite result: %s (expected — plain inv mishandles it)\n",
@@ -96,10 +97,10 @@ int main() {
 
     // inv_pivoted: row-swaps the largest |pivot| up first -> exact inverse.
     make_augmented(NP, Z, augZ);
-    cudaMemcpy(dAugZ, augZ, sizeof(augZ), cudaMemcpyHostToDevice);
+    CUDA_OK(cudaMemcpy(dAugZ, augZ, sizeof(augZ), cudaMemcpyHostToDevice));
     k_inv_pivoted_np<<<1, 64>>>(dAugZ);
-    cudaDeviceSynchronize();
-    cudaMemcpy(augZ, dAugZ, sizeof(augZ), cudaMemcpyDeviceToHost);
+    CUDA_OK(cudaGetLastError()); CUDA_OK(cudaDeviceSynchronize());
+    CUDA_OK(cudaMemcpy(augZ, dAugZ, sizeof(augZ), cudaMemcpyDeviceToHost));
     res = inverse_residual(NP, Z, &augZ[NP*NP]);
     printf("  inv_pivoted (same A)   ||A·A⁻¹ - I||_max = %.2e  %s\n",
            res, res < 1e-5f ? "ok" : "FAIL");

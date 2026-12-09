@@ -1,6 +1,6 @@
-// 16_mppi_weights.cu — the path-integral (MPPI) weight update: softmax + argmin.
+// 20_mppi_weights.cu — the path-integral (MPPI) weight update: softmax + argmin.
 //
-// Build: nvcc -std=c++17 -arch=sm_75 -I.. 16_mppi_weights.cu -o mppi_weights && ./mppi_weights
+// Build: nvcc -std=c++17 -arch=sm_75 -I.. 20_mppi_weights.cu -o mppi_weights && ./mppi_weights
 //
 // USE CASE (sampling-based control): an MPPI/CEM controller rolls out N
 // perturbed control sequences, scores each with a cost J_i, and blends them
@@ -21,6 +21,7 @@
 #include <cstdio>
 #include <cmath>
 #include <cuda_runtime.h>
+#include "example_checks.h"
 
 constexpr int NROLL = 480;      // rollouts per controller
 constexpr float LAMBDA = 3.0f;  // temperature
@@ -37,24 +38,24 @@ int main() {
         hJ[i] = 5.f + 3.f*sinf(0.1f*i) + (float)((i*2654435761u >> 7) % 1000)/500.f;
     float *dJ, *dw64, *dw256;
     unsigned int* dbest;
-    cudaMalloc(&dJ, sizeof(hJ));
-    cudaMalloc(&dw64, sizeof(hJ));
-    cudaMalloc(&dw256, sizeof(hJ));
-    cudaMalloc(&dbest, sizeof(unsigned int));
-    cudaMemcpy(dJ, hJ, sizeof(hJ), cudaMemcpyHostToDevice);
+    CUDA_OK(cudaMalloc(&dJ, sizeof(hJ)));
+    CUDA_OK(cudaMalloc(&dw64, sizeof(hJ)));
+    CUDA_OK(cudaMalloc(&dw256, sizeof(hJ)));
+    CUDA_OK(cudaMalloc(&dbest, sizeof(unsigned int)));
+    CUDA_OK(cudaMemcpy(dJ, hJ, sizeof(hJ), cudaMemcpyHostToDevice));
 
     size_t smem = glass::block::softmax_scratch_bytes<float>(NROLL);
     size_t arg_smem = glass::block::argreduce_scratch_bytes<float>(256);
     if (arg_smem > smem) smem = arg_smem;   // the kernel reuses one buffer for both ops
     k_weights<<<1, 64,  smem>>>(dJ, dw64,  dbest);
     k_weights<<<1, 256, smem>>>(dJ, dw256, dbest);
-    cudaDeviceSynchronize();
+    CUDA_OK(cudaGetLastError()); CUDA_OK(cudaDeviceSynchronize());
 
     static float w64[NROLL], w256[NROLL];
     unsigned int best;
-    cudaMemcpy(w64, dw64, sizeof(w64), cudaMemcpyDeviceToHost);
-    cudaMemcpy(w256, dw256, sizeof(w256), cudaMemcpyDeviceToHost);
-    cudaMemcpy(&best, dbest, sizeof(best), cudaMemcpyDeviceToHost);
+    CUDA_OK(cudaMemcpy(w64, dw64, sizeof(w64), cudaMemcpyDeviceToHost));
+    CUDA_OK(cudaMemcpy(w256, dw256, sizeof(w256), cudaMemcpyDeviceToHost));
+    CUDA_OK(cudaMemcpy(&best, dbest, sizeof(best), cudaMemcpyDeviceToHost));
 
     // host reference (double): the exact MPPI weights
     double m = hJ[0];
@@ -70,7 +71,7 @@ int main() {
     bool bitinv = true;
     for (int i = 0; i < NROLL; i++) {
         sum += w64[i];
-        maxerr = fmaxf(maxerr, fabsf(w64[i] - (float)(wref[i]/Z)));
+        maxerr = nan_max(maxerr, fabsf(w64[i] - (float)(wref[i]/Z)));
         bitinv = bitinv && (w64[i] == w256[i]);
     }
     printf("Σw = %.6f   max |w - ref| = %.3g   best = %u (ref %d)   "

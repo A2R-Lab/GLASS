@@ -1,7 +1,7 @@
-// 13_thread_pack.cu — the glass::thread:: tier: 32 low-DOF SPD solves packed per warp.
+// 05_thread_pack.cu — the glass::thread:: tier: 32 low-DOF SPD solves packed per warp.
 //
 // Build (from this examples/ dir, pure SIMT — no MathDx needed):
-//   nvcc -std=c++17 -arch=sm_75 -I.. 13_thread_pack.cu -o thread_pack && ./thread_pack
+//   nvcc -std=c++17 -arch=sm_75 -I.. 05_thread_pack.cu -o thread_pack && ./thread_pack
 //
 // The low-DOF corner: at N=6 a warp-per-problem factor leaves ~26 of 32 lanes idle
 // on the serial pivot steps. glass::thread:: flips the mapping — ONE problem per
@@ -11,14 +11,14 @@
 // past it the thread-local arrays spill and the tier's premise is gone).
 //
 // The kernel is the caller's: it stages each problem global -> thread-local
-// registers, runs the op on its own arrays, and writes back. Launch shape comes
-// from glass::recommend() (see glass-defaults.cuh).
+// registers, runs the op on its own arrays, and writes back. This example
+// explicitly chooses thread scope; 06_backend_picker shows how to ask for a plan.
 
 #include "glass.cuh"
-#include "glass-defaults.cuh"
 #include <cstdio>
 #include <cmath>
 #include <cuda_runtime.h>
+#include "example_checks.h"
 
 constexpr int N = 6;        // per-problem size: a 6-DOF arm's normal equations
 constexpr int P = 4096;     // independent problems
@@ -49,16 +49,14 @@ int main() {
     }
 
     float *dA, *db, *dx;
-    cudaMalloc(&dA, sizeof(hA)); cudaMalloc(&db, sizeof(hb)); cudaMalloc(&dx, sizeof(hb));
-    cudaMemcpy(dA, hA, sizeof(hA), cudaMemcpyHostToDevice);
-    cudaMemcpy(db, hb, sizeof(hb), cudaMemcpyHostToDevice);
+    CUDA_OK(cudaMalloc(&dA, sizeof(hA))); CUDA_OK(cudaMalloc(&db, sizeof(hb))); CUDA_OK(cudaMalloc(&dx, sizeof(hb)));
+    CUDA_OK(cudaMemcpy(dA, hA, sizeof(hA), cudaMemcpyHostToDevice));
+    CUDA_OK(cudaMemcpy(db, hb, sizeof(hb), cudaMemcpyHostToDevice));
 
-    // One problem per thread; the plan carries its packing (N=6 -> 64).
-    constexpr auto plan = glass::recommend<glass::op::posv, float, N>();
-    static_assert(plan.execution_scope == glass::scope::thread);
-    constexpr uint32_t TPB = plan.block_threads;
+    constexpr uint32_t TPB = 64;   // two warps, 64 independent problems per block
     k_thread_posv<<<(P + TPB - 1) / TPB, TPB>>>(dA, db, dx, P);
-    cudaMemcpy(hx, dx, sizeof(hx), cudaMemcpyDeviceToHost);
+    CUDA_OK(cudaGetLastError()); CUDA_OK(cudaDeviceSynchronize());
+    CUDA_OK(cudaMemcpy(hx, dx, sizeof(hx), cudaMemcpyDeviceToHost));
 
     // Verify every problem: ||A x - b||_inf against the untouched host copies.
     float worst = 0.f;
@@ -66,7 +64,7 @@ int main() {
         for (int r = 0; r < N; r++) {
             float s = 0.f;
             for (int c = 0; c < N; c++) s += hA[p * N * N + r + c * N] * hx[p * N + c];
-            worst = fmaxf(worst, fabsf(s - hb[p * N + r]));
+            worst = nan_max(worst, fabsf(s - hb[p * N + r]));
         }
     }
     printf("thread-packed posv: %d problems of N=%d at TPB=%u, worst |Ax-b| = %.2e -> %s\n",

@@ -1,7 +1,7 @@
-// 05_nvidia_gemm.cu — cuBLASDx GEMM via glass::nvidia::block (REQUIRES MathDx).
+// 03_nvidia_gemm.cu — cuBLASDx GEMM via glass::nvidia::block (REQUIRES MathDx).
 //
-// This is the ONLY example that needs NVIDIA MathDx (cuBLASDx). The pure-SIMT
-// examples 01-05 build with plain nvcc; this one does not.
+// This is the ONLY example that needs NVIDIA MathDx (cuBLASDx). The other
+// examples build with plain nvcc; this one does not.
 //
 // Build (from this examples/ dir), with MATHDX_ROOT pointing at your MathDx
 // install (see ../bench/INSTALL.md):
@@ -11,7 +11,7 @@
 //        --expt-relaxed-constexpr -Xptxas -O1 \
 //        -I$MATHDX_ROOT/include \
 //        -I$MATHDX_ROOT/external/cutlass/include \
-//        05_nvidia_gemm.cu -o nvidia_gemm && ./nvidia_gemm
+//        03_nvidia_gemm.cu -o nvidia_gemm && ./nvidia_gemm
 //
 // Notes:
 //   * -DGLASS_BENCH_CUBLASDX force-includes <cublasdx.hpp> from glass-nvidia.cuh.
@@ -24,6 +24,7 @@
 #include "glass-nvidia.cuh"
 #include <cstdio>
 #include <cuda_runtime.h>
+#include "example_checks.h"
 
 constexpr int M = 16, N = 16, K = 16;
 
@@ -44,22 +45,26 @@ int main() {
     for (int i = 0; i < N * K; ++i) hB[i] = static_cast<float>(i);
 
     float *dA, *dB, *dC;
-    cudaMalloc(&dA, sizeof(hA));
-    cudaMalloc(&dB, sizeof(hB));
-    cudaMalloc(&dC, sizeof(hC));
-    cudaMemcpy(dA, hA, sizeof(hA), cudaMemcpyHostToDevice);
-    cudaMemcpy(dB, hB, sizeof(hB), cudaMemcpyHostToDevice);
+    CUDA_OK(cudaMalloc(&dA, sizeof(hA)));
+    CUDA_OK(cudaMalloc(&dB, sizeof(hB)));
+    CUDA_OK(cudaMalloc(&dC, sizeof(hC)));
+    CUDA_OK(cudaMemcpy(dA, hA, sizeof(hA), cudaMemcpyHostToDevice));
+    CUDA_OK(cudaMemcpy(dB, hB, sizeof(hB), cudaMemcpyHostToDevice));
 
     // Launch with the EXACT thread count + smem cuBLASDx picked.
     nvidia_gemm<<<1, THREADS, SMEM>>>(dA, dB, dC);
-    cudaDeviceSynchronize();
+    CUDA_OK(cudaGetLastError()); CUDA_OK(cudaDeviceSynchronize());
 
-    cudaMemcpy(hC, dC, sizeof(hC), cudaMemcpyDeviceToHost);
+    CUDA_OK(cudaMemcpy(hC, dC, sizeof(hC), cudaMemcpyDeviceToHost));
     printf("glass::nvidia::block::gemm  C = I*B  (threads=%u smem=%zu)\n",
            (unsigned)THREADS, (size_t)SMEM);
     printf("C[0]=%.0f C[17]=%.0f C[255]=%.0f (expect 0 17 255)\n",
            hC[0], hC[17], hC[255]);
 
+    bool ok = true;
+    for (int i = 0; i < M * K; ++i) ok = ok && (hC[i] == hB[i]);   // C = I*B exactly
+    printf("%s\n", ok ? "OK" : "FAIL");
+
     cudaFree(dA); cudaFree(dB); cudaFree(dC);
-    return 0;
+    return ok ? 0 : 1;
 }

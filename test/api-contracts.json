@@ -149,8 +149,8 @@
       "minimum_explicit_template_args": 0,
       "evidence": [
         {
-          "file": "examples/16_mppi_weights.cu",
-          "line": 31,
+          "file": "examples/20_mppi_weights.cu",
+          "line": 32,
           "name": "argmin",
           "surface": "glass::block::",
           "args": 4,
@@ -2745,8 +2745,8 @@
       "minimum_explicit_template_args": 2,
       "evidence": [
         {
-          "file": "examples/03_reductions_norms.cu",
-          "line": 32,
+          "file": "examples/01_vector_ops.cu",
+          "line": 35,
           "name": "nrm2_fast",
           "surface": "glass::block::",
           "args": 2,
@@ -2899,8 +2899,8 @@
       "minimum_explicit_template_args": 0,
       "evidence": [
         {
-          "file": "examples/03_reductions_norms.cu",
-          "line": 24,
+          "file": "examples/01_vector_ops.cu",
+          "line": 27,
           "name": "reduce",
           "surface": "glass::block::",
           "args": 2,
@@ -8378,7 +8378,7 @@
       "evidence": [
         {
           "file": "examples/19_best_fit_rotation.cu",
-          "line": 42,
+          "line": 43,
           "name": "closest_rotation",
           "surface": "glass::thread::",
           "args": 2,
@@ -9478,7 +9478,7 @@
       "evidence": [
         {
           "file": "examples/15_floating_base_retract.cu",
-          "line": 50,
+          "line": 51,
           "name": "quat_retract",
           "surface": "glass::thread::",
           "args": 3,
@@ -9786,7 +9786,7 @@
       "evidence": [
         {
           "file": "examples/15_floating_base_retract.cu",
-          "line": 39,
+          "line": 40,
           "name": "se3_retract",
           "surface": "glass::thread::",
           "args": 4,
@@ -10512,7 +10512,7 @@
       "evidence": [
         {
           "file": "examples/17_cone_projection.cu",
-          "line": 37,
+          "line": 44,
           "name": "soc_project",
           "surface": "glass::thread::",
           "args": 3,
@@ -10864,7 +10864,7 @@
       "evidence": [
         {
           "file": "examples/14_spatial_dynamics.cu",
-          "line": 43,
+          "line": 72,
           "name": "motion_cross",
           "surface": "glass::block::",
           "args": 2,
@@ -10908,7 +10908,7 @@
       "evidence": [
         {
           "file": "examples/14_spatial_dynamics.cu",
-          "line": 44,
+          "line": 73,
           "name": "force_cross",
           "surface": "glass::block::",
           "args": 2,
@@ -14727,6 +14727,6 @@
     "covered": 669,
     "total": 669,
     "percent": 100.0,
-    "ambiguous_calls": 40
+    "ambiguous_calls": 45
   }
 }

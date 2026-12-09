@@ -1,7 +1,7 @@
-// 08_backend_picker.cu — choosing an execution plan with glass-defaults.cuh.
+// 06_backend_picker.cu — choosing an execution plan with glass-defaults.cuh.
 //
 // Build (from this examples/ dir, pure SIMT — no MathDx needed):
-//   nvcc -std=c++17 -arch=sm_75 -I.. 08_backend_picker.cu -o picker && ./picker
+//   nvcc -std=c++17 -arch=sm_75 -I.. 06_backend_picker.cu -o picker && ./picker
 //
 // recommend() exposes the measured native/NVIDIA and thread/warp/block ladder
 // as one constexpr plan. The choice is host-/codegen-side because scopes need
@@ -9,8 +9,10 @@
 
 #include "glass.cuh"
 #include "glass-defaults.cuh"
+#include <cmath>
 #include <cstdio>
 #include <cuda_runtime.h>
+#include "example_checks.h"
 
 using glass::op;
 static const char* name(glass::execution_plan p) {
@@ -52,12 +54,11 @@ static void solve_dispatch(float* dA, float* db) {
         printf(" (TB=%u)\n", plan.block_threads);
         k_block_posv<N><<<1, plan.block_threads>>>(dA, db);
     }
-    cudaDeviceSynchronize();
 }
 
 int main() {
     // 1) Show what the picker chooses across ops/sizes (all compile-time constants).
-    printf("execution plans (T=float, this build's SM, native-only):\n");
+    printf("execution plans (T=float, GLASS_TARGET_SM=%u, native-only):\n", unsigned(GLASS_TARGET_SM));
     printf("  dot   N=8  : %s\n", name(glass::recommend<op::dot, float, 8>()));
     printf("  dot   N=64 : %s\n", name(glass::recommend<op::dot, float, 64>()));
     printf("  posv  N=8  : %s\n", name(glass::recommend<op::posv, float, 8>()));
@@ -76,16 +77,18 @@ int main() {
         hA[i+j*N] = m + (i==j ? (float)N : 0.0f);
     }
     for (int i=0;i<N;i++) hb[i] = 1.0f + 0.1f*i;
-    float *dA,*db; cudaMalloc(&dA,N*N*4); cudaMalloc(&db,N*4);
-    cudaMemcpy(dA,hA,N*N*4,cudaMemcpyHostToDevice); cudaMemcpy(db,hb,N*4,cudaMemcpyHostToDevice);
+    float *dA,*db; CUDA_OK(cudaMalloc(&dA,N*N*4)); CUDA_OK(cudaMalloc(&db,N*4));
+    CUDA_OK(cudaMemcpy(dA,hA,N*N*4,cudaMemcpyHostToDevice)); CUDA_OK(cudaMemcpy(db,hb,N*4,cudaMemcpyHostToDevice));
 
     printf("\ndispatch a real solve:\n");
     solve_dispatch<N>(dA, db);
+    CUDA_OK(cudaGetLastError());        // the launch itself
+    CUDA_OK(cudaDeviceSynchronize());   // its execution
 
-    float hx[N]; cudaMemcpy(hx,db,N*4,cudaMemcpyDeviceToHost);
-    float res=0; for (int i=0;i<N;i++){ float Ax=0; for (int j=0;j<N;j++) Ax+=hA[i+j*N]*hx[j]; float r=Ax-hb[i]; res = r<0?(res<-r?res:-r):(res<r?r:res); }
+    float hx[N]; CUDA_OK(cudaMemcpy(hx,db,N*4,cudaMemcpyDeviceToHost));
+    float res=0; for (int i=0;i<N;i++){ float Ax=0; for (int j=0;j<N;j++) Ax+=hA[i+j*N]*hx[j]; res = nan_max(res, fabsf(Ax-hb[i])); }
     printf("  residual ||A x - b||_inf = %.2e  -> %s\n", res, res < 1e-3f ? "OK" : "FAIL");
 
     cudaFree(dA); cudaFree(db);
-    return 0;
+    return res < 1e-3f ? 0 : 1;
 }

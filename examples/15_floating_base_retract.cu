@@ -23,6 +23,7 @@
 #include <cstdio>
 #include <cmath>
 #include <cuda_runtime.h>
+#include "example_checks.h"
 
 constexpr int P = 4096;
 constexpr int K = 200;
@@ -66,29 +67,29 @@ int main() {
         }
     }
     float *d0, *dr, *dw, *dout, *dq1;
-    cudaMalloc(&d0, sizeof(h0)); cudaMalloc(&dr, sizeof(hr)); cudaMalloc(&dw, sizeof(hw));
-    cudaMalloc(&dout, sizeof(h0)); cudaMalloc(&dq1, P*4*sizeof(float));
-    cudaMemcpy(d0, h0, sizeof(h0), cudaMemcpyHostToDevice);
-    cudaMemcpy(dr, hr, sizeof(hr), cudaMemcpyHostToDevice);
-    cudaMemcpy(dw, hw, sizeof(hw), cudaMemcpyHostToDevice);
+    CUDA_OK(cudaMalloc(&d0, sizeof(h0))); CUDA_OK(cudaMalloc(&dr, sizeof(hr))); CUDA_OK(cudaMalloc(&dw, sizeof(hw)));
+    CUDA_OK(cudaMalloc(&dout, sizeof(h0))); CUDA_OK(cudaMalloc(&dq1, P*4*sizeof(float)));
+    CUDA_OK(cudaMemcpy(d0, h0, sizeof(h0), cudaMemcpyHostToDevice));
+    CUDA_OK(cudaMemcpy(dr, hr, sizeof(hr), cudaMemcpyHostToDevice));
+    CUDA_OK(cudaMemcpy(dw, hw, sizeof(hw), cudaMemcpyHostToDevice));
 
     k_integrate<<<(P + 255)/256, 256>>>(d0, dr, dw, dout);
     k_one_shot<<<(P + 255)/256, 256>>>(d0, dw, dq1);
-    cudaDeviceSynchronize();
+    CUDA_OK(cudaGetLastError()); CUDA_OK(cudaDeviceSynchronize());
 
     static float out[P*7], q1[P*4];
-    cudaMemcpy(out, dout, sizeof(out), cudaMemcpyDeviceToHost);
-    cudaMemcpy(q1, dq1, sizeof(q1), cudaMemcpyDeviceToHost);
+    CUDA_OK(cudaMemcpy(out, dout, sizeof(out), cudaMemcpyDeviceToHost));
+    CUDA_OK(cudaMemcpy(q1, dq1, sizeof(q1), cudaMemcpyDeviceToHost));
 
     float max_norm_err = 0.f, max_sub_err = 0.f;
     for (int p = 0; p < P; p++) {
         float n = 0;
         for (int i = 0; i < 4; i++) n += out[7*p + 3 + i]*out[7*p + 3 + i];
-        max_norm_err = fmaxf(max_norm_err, fabsf(sqrtf(n) - 1.f));
+        max_norm_err = nan_max(max_norm_err, fabsf(sqrtf(n) - 1.f));
         // one-parameter subgroup: K small steps == one K·(ω dt) retract (sign-free)
         float dot = 0;
         for (int i = 0; i < 4; i++) dot += out[7*p + 3 + i]*q1[4*p + i];
-        max_sub_err = fmaxf(max_sub_err, fabsf(fabsf(dot) - 1.f));
+        max_sub_err = nan_max(max_sub_err, fabsf(fabsf(dot) - 1.f));
     }
     printf("unit-norm drift after %d steps: %.3g   subgroup gap: %.3g  ->  %s\n",
            K, max_norm_err, max_sub_err,
