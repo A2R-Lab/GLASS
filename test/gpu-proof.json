@@ -42,37 +42,35 @@
   "mode": "local",
   "repo": {
     "branch": "examples/verify",
-    "commit_sha": "e202fb88d052fc6cb1611e5d08aecc0944455914",
+    "commit_sha": "eaed5e810c8af4c4943c87de6bd5e07326ff6b4d",
     "dirty": false,
     "github_username": "plancherb1",
     "remote_url": "git@github.com:A2R-Lab/GLASS.git"
   },
   "schema_version": "3",
   "session": {
-    "ended_at": "2026-12-09T06:24:06Z",
+    "ended_at": "2026-12-09T15:43:37Z",
     "node_ids": [
       "test/test_examples.py::test_simt_example[00_quickstart.cu]",
-      "test/test_examples.py::test_simt_example[01_axpy_simt.cu]",
+      "test/test_examples.py::test_simt_example[01_vector_ops.cu]",
       "test/test_examples.py::test_simt_example[02_gemm_conventions.cu]",
-      "test/test_examples.py::test_simt_example[03_reductions_norms.cu]",
-      "test/test_examples.py::test_simt_example[04_gemm_dispatch.cu]",
-      "test/test_examples.py::test_simt_example[06_warp_ops.cu]",
-      "test/test_examples.py::test_simt_example[07_pcg_solve.cu]",
-      "test/test_examples.py::test_simt_example[08_backend_picker.cu]",
-      "test/test_examples.py::test_simt_example[09_gemm_strided.cu]",
-      "test/test_examples.py::test_simt_example[10_ldlt_solve.cu]",
-      "test/test_examples.py::test_simt_example[11_riccati_gain.cu]",
-      "test/test_examples.py::test_simt_example[12_inv.cu]",
-      "test/test_examples.py::test_simt_example[13_thread_pack.cu]",
+      "test/test_examples.py::test_simt_example[04_warp_ops.cu]",
+      "test/test_examples.py::test_simt_example[05_thread_pack.cu]",
+      "test/test_examples.py::test_simt_example[06_backend_picker.cu]",
+      "test/test_examples.py::test_simt_example[07_ldlt_solve.cu]",
+      "test/test_examples.py::test_simt_example[08_general_solve.cu]",
+      "test/test_examples.py::test_simt_example[09_inv.cu]",
+      "test/test_examples.py::test_simt_example[10_psd_project.cu]",
+      "test/test_examples.py::test_simt_example[11_pcg_solve.cu]",
+      "test/test_examples.py::test_simt_example[12_riccati_gain.cu]",
+      "test/test_examples.py::test_simt_example[13_gauss_newton_fit.cu]",
       "test/test_examples.py::test_simt_example[14_spatial_dynamics.cu]",
       "test/test_examples.py::test_simt_example[15_floating_base_retract.cu]",
-      "test/test_examples.py::test_simt_example[16_mppi_weights.cu]",
+      "test/test_examples.py::test_simt_example[16_pose_error.cu]",
       "test/test_examples.py::test_simt_example[17_cone_projection.cu]",
       "test/test_examples.py::test_simt_example[18_collision_spheres.cu]",
       "test/test_examples.py::test_simt_example[19_best_fit_rotation.cu]",
-      "test/test_examples.py::test_simt_example[20_psd_project.cu]",
-      "test/test_examples.py::test_simt_example[21_general_solve.cu]",
-      "test/test_examples.py::test_simt_example[22_gauss_newton_fit.cu]",
+      "test/test_examples.py::test_simt_example[20_mppi_weights.cu]",
       "test/test_examples.py::test_nvidia_example",
       "test/test_trailing_sync.py::test_trailing_sync_surface[l1_dot]",
       "test/test_trailing_sync.py::test_trailing_sync_surface[l1_warp_f32]",
@@ -9361,20 +9359,20 @@
     ],
     "shards": [
       {
-        "ended_at": "2026-12-09T06:24:06Z",
-        "node_count": 477,
+        "ended_at": "2026-12-09T15:43:37Z",
+        "node_count": 475,
         "signer": "plancherb1",
         "source": "integration.json",
-        "started_at": "2026-12-09T06:09:00Z"
+        "started_at": "2026-12-09T15:32:29Z"
       }
     ],
-    "started_at": "2026-12-09T06:09:00Z"
+    "started_at": "2026-12-09T15:32:29Z"
   },
   "shards": [
     {
       "carried": null,
       "dirty": false,
-      "ended_at": "2026-12-09T06:24:06Z",
+      "ended_at": "2026-12-09T15:43:37Z",
       "environment": {
         "gpu_info": {
           "cuda_visible_devices": null,
@@ -9398,12 +9396,12 @@
       },
       "fingerprint": {
         "algorithm": "sha256-manifest-v2",
-        "digest": "3d8e6ee7ff9fe9493333921c57fd58805d59c1dfa5fe084083f0aafc65e1dc20",
+        "digest": "84725778b868304b94d27b78f067e943a08bf0aac276e75ed6ef13bba633540b",
         "excluded_paths": [
           "gpu-proof.json"
         ],
         "extra_paths": [],
-        "file_count": 133,
+        "file_count": 131,
         "included_paths": [
           "examples",
           "glass-cgrps.cuh",
@@ -9427,27 +9425,25 @@
       "name": "integration",
       "node_ids": [
         "test/test_examples.py::test_simt_example[00_quickstart.cu]",
-        "test/test_examples.py::test_simt_example[01_axpy_simt.cu]",
+        "test/test_examples.py::test_simt_example[01_vector_ops.cu]",
         "test/test_examples.py::test_simt_example[02_gemm_conventions.cu]",
-        "test/test_examples.py::test_simt_example[03_reductions_norms.cu]",
-        "test/test_examples.py::test_simt_example[04_gemm_dispatch.cu]",
-        "test/test_examples.py::test_simt_example[06_warp_ops.cu]",
-        "test/test_examples.py::test_simt_example[07_pcg_solve.cu]",
-        "test/test_examples.py::test_simt_example[08_backend_picker.cu]",
-        "test/test_examples.py::test_simt_example[09_gemm_strided.cu]",
-        "test/test_examples.py::test_simt_example[10_ldlt_solve.cu]",
-        "test/test_examples.py::test_simt_example[11_riccati_gain.cu]",
-        "test/test_examples.py::test_simt_example[12_inv.cu]",
-        "test/test_examples.py::test_simt_example[13_thread_pack.cu]",
+        "test/test_examples.py::test_simt_example[04_warp_ops.cu]",
+        "test/test_examples.py::test_simt_example[05_thread_pack.cu]",
+        "test/test_examples.py::test_simt_example[06_backend_picker.cu]",
+        "test/test_examples.py::test_simt_example[07_ldlt_solve.cu]",
+        "test/test_examples.py::test_simt_example[08_general_solve.cu]",
+        "test/test_examples.py::test_simt_example[09_inv.cu]",
+        "test/test_examples.py::test_simt_example[10_psd_project.cu]",
+        "test/test_examples.py::test_simt_example[11_pcg_solve.cu]",
+        "test/test_examples.py::test_simt_example[12_riccati_gain.cu]",
+        "test/test_examples.py::test_simt_example[13_gauss_newton_fit.cu]",
         "test/test_examples.py::test_simt_example[14_spatial_dynamics.cu]",
         "test/test_examples.py::test_simt_example[15_floating_base_retract.cu]",
-        "test/test_examples.py::test_simt_example[16_mppi_weights.cu]",
+        "test/test_examples.py::test_simt_example[16_pose_error.cu]",
         "test/test_examples.py::test_simt_example[17_cone_projection.cu]",
         "test/test_examples.py::test_simt_example[18_collision_spheres.cu]",
         "test/test_examples.py::test_simt_example[19_best_fit_rotation.cu]",
-        "test/test_examples.py::test_simt_example[20_psd_project.cu]",
-        "test/test_examples.py::test_simt_example[21_general_solve.cu]",
-        "test/test_examples.py::test_simt_example[22_gauss_newton_fit.cu]",
+        "test/test_examples.py::test_simt_example[20_mppi_weights.cu]",
         "test/test_examples.py::test_nvidia_example",
         "test/test_trailing_sync.py::test_trailing_sync_surface[l1_dot]",
         "test/test_trailing_sync.py::test_trailing_sync_surface[l1_warp_f32]",
@@ -9904,14 +9900,14 @@
         "test/test_select.py::test_selected_operand_thread_gemm[f64-1]",
         "test/test_select.py::test_selected_operand_thread_gemm[f64-2]"
       ],
-      "started_at": "2026-12-09T06:09:00Z"
+      "started_at": "2026-12-09T15:32:29Z"
     },
     {
       "carried": {
         "from": "_last_green.json",
-        "original_commit_sha": "532da3663fdd71d6fa7fd5a86e7b7ddcf45ad492",
+        "original_commit_sha": "e202fb88d052fc6cb1611e5d08aecc0944455914",
         "original_dirty": false,
-        "original_ended_at": "2026-12-09T05:01:23Z",
+        "original_ended_at": "2026-12-09T06:24:06Z",
         "original_signer": "plancherb1"
       },
       "dirty": false,
@@ -10888,9 +10884,9 @@
     {
       "carried": {
         "from": "_last_green.json",
-        "original_commit_sha": "532da3663fdd71d6fa7fd5a86e7b7ddcf45ad492",
+        "original_commit_sha": "e202fb88d052fc6cb1611e5d08aecc0944455914",
         "original_dirty": false,
-        "original_ended_at": "2026-12-09T05:01:23Z",
+        "original_ended_at": "2026-12-09T06:24:06Z",
         "original_signer": "plancherb1"
       },
       "dirty": false,
@@ -14899,9 +14895,9 @@
     {
       "carried": {
         "from": "_last_green.json",
-        "original_commit_sha": "532da3663fdd71d6fa7fd5a86e7b7ddcf45ad492",
+        "original_commit_sha": "e202fb88d052fc6cb1611e5d08aecc0944455914",
         "original_dirty": false,
-        "original_ended_at": "2026-12-09T05:01:23Z",
+        "original_ended_at": "2026-12-09T06:24:06Z",
         "original_signer": "plancherb1"
       },
       "dirty": false,
@@ -16486,9 +16482,9 @@
     {
       "carried": {
         "from": "_last_green.json",
-        "original_commit_sha": "532da3663fdd71d6fa7fd5a86e7b7ddcf45ad492",
+        "original_commit_sha": "e202fb88d052fc6cb1611e5d08aecc0944455914",
         "original_dirty": false,
-        "original_ended_at": "2026-12-09T05:01:23Z",
+        "original_ended_at": "2026-12-09T06:24:06Z",
         "original_signer": "plancherb1"
       },
       "dirty": false,
@@ -18489,9 +18485,9 @@
     {
       "carried": {
         "from": "_last_green.json",
-        "original_commit_sha": "532da3663fdd71d6fa7fd5a86e7b7ddcf45ad492",
+        "original_commit_sha": "e202fb88d052fc6cb1611e5d08aecc0944455914",
         "original_dirty": false,
-        "original_ended_at": "2026-12-09T05:01:23Z",
+        "original_ended_at": "2026-12-09T06:24:06Z",
         "original_signer": "plancherb1"
       },
       "dirty": false,
@@ -18661,9 +18657,9 @@
     {
       "carried": {
         "from": "_last_green.json",
-        "original_commit_sha": "532da3663fdd71d6fa7fd5a86e7b7ddcf45ad492",
+        "original_commit_sha": "e202fb88d052fc6cb1611e5d08aecc0944455914",
         "original_dirty": false,
-        "original_ended_at": "2026-12-09T05:01:23Z",
+        "original_ended_at": "2026-12-09T06:24:06Z",
         "original_signer": "plancherb1"
       },
       "dirty": false,
@@ -18951,9 +18947,9 @@
     {
       "carried": {
         "from": "_last_green.json",
-        "original_commit_sha": "532da3663fdd71d6fa7fd5a86e7b7ddcf45ad492",
+        "original_commit_sha": "e202fb88d052fc6cb1611e5d08aecc0944455914",
         "original_dirty": false,
-        "original_ended_at": "2026-12-09T05:01:23Z",
+        "original_ended_at": "2026-12-09T06:24:06Z",
         "original_signer": "plancherb1"
       },
       "dirty": false,
@@ -19240,7 +19236,7 @@
     }
   ],
   "signature": {
-    "value": "xuVBc0iohQw1ty3GwkCGfkYutCNxQndj3MLUgtwjA8lOroCuRr6rB5o6LWyFR6k1MLGsdjQOIL8aeieKagrSDA=="
+    "value": "Y38ArMafgfYSjZh0a18HW8oLGdE6907AMYdZF+KEQ19Ze3w6WyfBh4Buom7l+grE5BV6DU4N7uXhVf0HLxEGBw=="
   },
   "signer": {
     "algorithm": "ed25519",
@@ -19251,3339 +19247,3325 @@
   "tests": [
     {
       "checks": [],
-      "duration_s": 2.0007,
+      "duration_s": 1.1603,
       "node_id": "test/test_examples.py::test_simt_example[00_quickstart.cu]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 1.0031,
-      "node_id": "test/test_examples.py::test_simt_example[01_axpy_simt.cu]",
+      "duration_s": 0.9978,
+      "node_id": "test/test_examples.py::test_simt_example[01_vector_ops.cu]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 3.3061,
+      "duration_s": 2.3351,
       "node_id": "test/test_examples.py::test_simt_example[02_gemm_conventions.cu]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 1.0303,
-      "node_id": "test/test_examples.py::test_simt_example[03_reductions_norms.cu]",
+      "duration_s": 1.0252,
+      "node_id": "test/test_examples.py::test_simt_example[04_warp_ops.cu]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 1.9128,
-      "node_id": "test/test_examples.py::test_simt_example[04_gemm_dispatch.cu]",
+      "duration_s": 1.0366,
+      "node_id": "test/test_examples.py::test_simt_example[05_thread_pack.cu]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 1.1603,
-      "node_id": "test/test_examples.py::test_simt_example[06_warp_ops.cu]",
+      "duration_s": 1.1913,
+      "node_id": "test/test_examples.py::test_simt_example[06_backend_picker.cu]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 1.7485,
-      "node_id": "test/test_examples.py::test_simt_example[07_pcg_solve.cu]",
+      "duration_s": 1.0549,
+      "node_id": "test/test_examples.py::test_simt_example[07_ldlt_solve.cu]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.2572,
-      "node_id": "test/test_examples.py::test_simt_example[08_backend_picker.cu]",
+      "duration_s": 0.9933,
+      "node_id": "test/test_examples.py::test_simt_example[08_general_solve.cu]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 1.6685,
-      "node_id": "test/test_examples.py::test_simt_example[09_gemm_strided.cu]",
+      "duration_s": 1.0474,
+      "node_id": "test/test_examples.py::test_simt_example[09_inv.cu]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 1.4983,
-      "node_id": "test/test_examples.py::test_simt_example[10_ldlt_solve.cu]",
+      "duration_s": 0.969,
+      "node_id": "test/test_examples.py::test_simt_example[10_psd_project.cu]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 1.979,
-      "node_id": "test/test_examples.py::test_simt_example[11_riccati_gain.cu]",
+      "duration_s": 1.1689,
+      "node_id": "test/test_examples.py::test_simt_example[11_pcg_solve.cu]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 1.6253,
-      "node_id": "test/test_examples.py::test_simt_example[12_inv.cu]",
+      "duration_s": 0.9973,
+      "node_id": "test/test_examples.py::test_simt_example[12_riccati_gain.cu]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 1.9839,
-      "node_id": "test/test_examples.py::test_simt_example[13_thread_pack.cu]",
+      "duration_s": 1.0494,
+      "node_id": "test/test_examples.py::test_simt_example[13_gauss_newton_fit.cu]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 1.4621,
+      "duration_s": 1.1283,
       "node_id": "test/test_examples.py::test_simt_example[14_spatial_dynamics.cu]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 1.3165,
+      "duration_s": 0.9979,
       "node_id": "test/test_examples.py::test_simt_example[15_floating_base_retract.cu]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 1.9091,
-      "node_id": "test/test_examples.py::test_simt_example[16_mppi_weights.cu]",
+      "duration_s": 1.0085,
+      "node_id": "test/test_examples.py::test_simt_example[16_pose_error.cu]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 1.3321,
+      "duration_s": 1.0465,
       "node_id": "test/test_examples.py::test_simt_example[17_cone_projection.cu]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.9845,
+      "duration_s": 0.9572,
       "node_id": "test/test_examples.py::test_simt_example[18_collision_spheres.cu]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 1.8925,
+      "duration_s": 1.1591,
       "node_id": "test/test_examples.py::test_simt_example[19_best_fit_rotation.cu]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 1.0012,
-      "node_id": "test/test_examples.py::test_simt_example[20_psd_project.cu]",
+      "duration_s": 1.0425,
+      "node_id": "test/test_examples.py::test_simt_example[20_mppi_weights.cu]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 1.2692,
-      "node_id": "test/test_examples.py::test_simt_example[21_general_solve.cu]",
-      "outcome": "passed",
-      "phase": "call"
-    },
-    {
-      "checks": [],
-      "duration_s": 1.1156,
-      "node_id": "test/test_examples.py::test_simt_example[22_gauss_newton_fit.cu]",
-      "outcome": "passed",
-      "phase": "call"
-    },
-    {
-      "checks": [],
-      "duration_s": 30.1358,
+      "duration_s": 20.3985,
       "node_id": "test/test_examples.py::test_nvidia_example",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.3161,
+      "duration_s": 0.2941,
       "node_id": "test/test_trailing_sync.py::test_trailing_sync_surface[l1_dot]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.3084,
+      "duration_s": 0.2882,
       "node_id": "test/test_trailing_sync.py::test_trailing_sync_surface[l1_warp_f32]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.3004,
+      "duration_s": 0.2402,
       "node_id": "test/test_trailing_sync.py::test_trailing_sync_surface[l1_warp_f64]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.3174,
+      "duration_s": 0.2899,
       "node_id": "test/test_trailing_sync.py::test_trailing_sync_surface[l3_simt_batched]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.3885,
+      "duration_s": 0.2933,
       "node_id": "test/test_trailing_sync.py::test_trailing_sync_surface[l3_simt_strided_batched]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.4236,
+      "duration_s": 0.2827,
       "node_id": "test/test_trailing_sync.py::test_trailing_sync_surface[l3_factor_solve]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.0041,
+      "duration_s": 0.0024,
       "node_id": "test/test_trailing_sync.py::test_trailing_sync_surface[checker_selftest]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.331,
+      "duration_s": 0.2909,
       "node_id": "test/test_trailing_sync.py::test_trailing_sync_cublasdx_gemm",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.6066,
+      "duration_s": 2.1469,
       "node_id": "test/test_restrict.py::test_restricted_callers[3-32-trsv_ct]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.5395,
+      "duration_s": 2.0962,
       "node_id": "test/test_restrict.py::test_restricted_callers[3-32-trsv_rt]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.4763,
+      "duration_s": 2.0338,
       "node_id": "test/test_restrict.py::test_restricted_callers[3-32-trsm]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.8147,
+      "duration_s": 2.0881,
       "node_id": "test/test_restrict.py::test_restricted_callers[3-32-potrf]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.8389,
+      "duration_s": 1.9303,
       "node_id": "test/test_restrict.py::test_restricted_callers[3-32-potrs_1]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 3.0896,
+      "duration_s": 2.0317,
       "node_id": "test/test_restrict.py::test_restricted_callers[3-32-posv_1]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.6715,
+      "duration_s": 2.0982,
       "node_id": "test/test_restrict.py::test_restricted_callers[3-32-potrs_2]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.5242,
+      "duration_s": 2.0498,
       "node_id": "test/test_restrict.py::test_restricted_callers[3-32-posv_2]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.9718,
+      "duration_s": 1.9919,
       "node_id": "test/test_restrict.py::test_restricted_callers[3-32-inv]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.6719,
+      "duration_s": 1.9274,
       "node_id": "test/test_restrict.py::test_restricted_callers[3-32-gesv]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.8275,
+      "duration_s": 1.9253,
       "node_id": "test/test_restrict.py::test_restricted_callers[3-32-ldlt_solve]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.9277,
+      "duration_s": 1.871,
       "node_id": "test/test_restrict.py::test_restricted_callers[3-32-reduce]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.985,
+      "duration_s": 1.9886,
       "node_id": "test/test_restrict.py::test_restricted_callers[3-32-nrm2]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.5338,
+      "duration_s": 2.0881,
       "node_id": "test/test_restrict.py::test_restricted_callers[3-32-softmax]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.6281,
+      "duration_s": 1.9823,
       "node_id": "test/test_restrict.py::test_restricted_callers[3-32-cgrps_potrf]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.6894,
+      "duration_s": 2.0444,
       "node_id": "test/test_restrict.py::test_restricted_callers[3-32-cgrps_trsm]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.3657,
+      "duration_s": 0.3153,
       "node_id": "test/test_restrict.py::test_restricted_callers[3-32-warp_trsv]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.4549,
+      "duration_s": 0.2671,
       "node_id": "test/test_restrict.py::test_restricted_callers[3-32-warp_potrf]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.7231,
+      "duration_s": 1.8776,
       "node_id": "test/test_restrict.py::test_restricted_callers[3-32-logsumexp]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.8422,
+      "duration_s": 1.9894,
       "node_id": "test/test_restrict.py::test_restricted_callers[3-32-vector_norm]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 1.6711,
+      "duration_s": 1.4051,
       "node_id": "test/test_restrict.py::test_restricted_callers[3-32-prefix_inclusive]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.7364,
+      "duration_s": 2.0889,
       "node_id": "test/test_restrict.py::test_restricted_callers[3-32-cgrps_reduce]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.7775,
+      "duration_s": 2.2062,
       "node_id": "test/test_restrict.py::test_restricted_callers[3-32-potrf_ct]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.5104,
+      "duration_s": 2.0523,
       "node_id": "test/test_restrict.py::test_restricted_callers[3-32-inv_pivoted]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.9066,
+      "duration_s": 2.05,
       "node_id": "test/test_restrict.py::test_restricted_callers[3-32-ldlt_pivot_solve]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.925,
+      "duration_s": 2.1559,
       "node_id": "test/test_restrict.py::test_restricted_callers[3-32-trsm_1]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.9896,
+      "duration_s": 2.0014,
       "node_id": "test/test_restrict.py::test_restricted_callers[3-32-potrs_multi1]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.5732,
+      "duration_s": 2.1587,
       "node_id": "test/test_restrict.py::test_restricted_callers[3-32-posv_multi1]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.9072,
+      "duration_s": 1.9914,
       "node_id": "test/test_restrict.py::test_restricted_callers[3-32-bare_softmax]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.5098,
+      "duration_s": 0.3134,
       "node_id": "test/test_restrict.py::test_restricted_callers[3-32-warp_softmax]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 3.4252,
+      "duration_s": 2.1338,
       "node_id": "test/test_restrict.py::test_restricted_callers[3-32-syev]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.9366,
+      "duration_s": 1.9708,
       "node_id": "test/test_restrict.py::test_restricted_callers[3-32-trsv_flags_0]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.9574,
+      "duration_s": 2.0573,
       "node_id": "test/test_restrict.py::test_restricted_callers[3-32-trsv_flags_1]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.7659,
+      "duration_s": 2.0558,
       "node_id": "test/test_restrict.py::test_restricted_callers[3-32-trsv_flags_2]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.8638,
+      "duration_s": 2.0584,
       "node_id": "test/test_restrict.py::test_restricted_callers[3-32-trsv_flags_3]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.4722,
+      "duration_s": 2.051,
       "node_id": "test/test_restrict.py::test_restricted_callers[3-32-trsv_flags_4]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.6654,
+      "duration_s": 2.1399,
       "node_id": "test/test_restrict.py::test_restricted_callers[3-32-trsv_flags_5]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.7203,
+      "duration_s": 2.1403,
       "node_id": "test/test_restrict.py::test_restricted_callers[3-32-trsv_flags_6]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.7491,
+      "duration_s": 1.9938,
       "node_id": "test/test_restrict.py::test_restricted_callers[3-32-trsv_flags_7]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.5084,
+      "duration_s": 1.9883,
       "node_id": "test/test_restrict.py::test_restricted_callers[3-32-trsv_no_tail]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.5165,
+      "duration_s": 1.9868,
       "node_id": "test/test_restrict.py::test_restricted_callers[3-32-softmax_no_tail]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.9245,
+      "duration_s": 1.9791,
       "node_id": "test/test_restrict.py::test_restricted_callers[3-32-reduce_fast]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 1.2865,
+      "duration_s": 0.9337,
       "node_id": "test/test_restrict.py::test_restricted_callers[3-32-argmin]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.6649,
+      "duration_s": 2.1506,
       "node_id": "test/test_restrict.py::test_restricted_callers[3-64-trsv_ct]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.4643,
+      "duration_s": 1.8779,
       "node_id": "test/test_restrict.py::test_restricted_callers[3-64-trsv_rt]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 3.3405,
+      "duration_s": 2.0367,
       "node_id": "test/test_restrict.py::test_restricted_callers[3-64-trsm]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.6825,
+      "duration_s": 1.8882,
       "node_id": "test/test_restrict.py::test_restricted_callers[3-64-potrf]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.3061,
+      "duration_s": 1.9811,
       "node_id": "test/test_restrict.py::test_restricted_callers[3-64-potrs_1]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.6154,
+      "duration_s": 2.0447,
       "node_id": "test/test_restrict.py::test_restricted_callers[3-64-posv_1]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.9675,
+      "duration_s": 2.042,
       "node_id": "test/test_restrict.py::test_restricted_callers[3-64-potrs_2]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.9071,
+      "duration_s": 2.0465,
       "node_id": "test/test_restrict.py::test_restricted_callers[3-64-posv_2]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.5855,
+      "duration_s": 1.9589,
       "node_id": "test/test_restrict.py::test_restricted_callers[3-64-inv]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.8135,
+      "duration_s": 1.903,
       "node_id": "test/test_restrict.py::test_restricted_callers[3-64-gesv]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.8424,
+      "duration_s": 1.9924,
       "node_id": "test/test_restrict.py::test_restricted_callers[3-64-ldlt_solve]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 3.006,
+      "duration_s": 1.9932,
       "node_id": "test/test_restrict.py::test_restricted_callers[3-64-reduce]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.7314,
+      "duration_s": 1.8896,
       "node_id": "test/test_restrict.py::test_restricted_callers[3-64-nrm2]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.6736,
+      "duration_s": 1.9342,
       "node_id": "test/test_restrict.py::test_restricted_callers[3-64-softmax]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.7813,
+      "duration_s": 1.8833,
       "node_id": "test/test_restrict.py::test_restricted_callers[3-64-cgrps_potrf]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.6773,
+      "duration_s": 1.8402,
       "node_id": "test/test_restrict.py::test_restricted_callers[3-64-cgrps_trsm]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.4253,
+      "duration_s": 0.307,
       "node_id": "test/test_restrict.py::test_restricted_callers[3-64-warp_trsv]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.3323,
+      "duration_s": 0.3077,
       "node_id": "test/test_restrict.py::test_restricted_callers[3-64-warp_potrf]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.6809,
+      "duration_s": 1.8882,
       "node_id": "test/test_restrict.py::test_restricted_callers[3-64-logsumexp]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.6049,
+      "duration_s": 1.8362,
       "node_id": "test/test_restrict.py::test_restricted_callers[3-64-vector_norm]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.2237,
+      "duration_s": 1.2784,
       "node_id": "test/test_restrict.py::test_restricted_callers[3-64-prefix_inclusive]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.7082,
+      "duration_s": 1.8861,
       "node_id": "test/test_restrict.py::test_restricted_callers[3-64-cgrps_reduce]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.6528,
+      "duration_s": 1.8871,
       "node_id": "test/test_restrict.py::test_restricted_callers[3-64-potrf_ct]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.615,
+      "duration_s": 1.7853,
       "node_id": "test/test_restrict.py::test_restricted_callers[3-64-inv_pivoted]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.6013,
+      "duration_s": 1.9844,
       "node_id": "test/test_restrict.py::test_restricted_callers[3-64-ldlt_pivot_solve]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.8209,
+      "duration_s": 1.946,
       "node_id": "test/test_restrict.py::test_restricted_callers[3-64-trsm_1]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.9542,
+      "duration_s": 1.8368,
       "node_id": "test/test_restrict.py::test_restricted_callers[3-64-potrs_multi1]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 3.0183,
+      "duration_s": 1.8879,
       "node_id": "test/test_restrict.py::test_restricted_callers[3-64-posv_multi1]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.4941,
+      "duration_s": 2.0683,
       "node_id": "test/test_restrict.py::test_restricted_callers[3-64-bare_softmax]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.3303,
+      "duration_s": 0.3097,
       "node_id": "test/test_restrict.py::test_restricted_callers[3-64-warp_softmax]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.7076,
+      "duration_s": 2.0568,
       "node_id": "test/test_restrict.py::test_restricted_callers[3-64-syev]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 3.0315,
+      "duration_s": 1.8516,
       "node_id": "test/test_restrict.py::test_restricted_callers[3-64-trsv_flags_0]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.8429,
+      "duration_s": 2.0515,
       "node_id": "test/test_restrict.py::test_restricted_callers[3-64-trsv_flags_1]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 3.4595,
+      "duration_s": 2.0485,
       "node_id": "test/test_restrict.py::test_restricted_callers[3-64-trsv_flags_2]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.7065,
+      "duration_s": 2.0645,
       "node_id": "test/test_restrict.py::test_restricted_callers[3-64-trsv_flags_3]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.3762,
+      "duration_s": 2.0473,
       "node_id": "test/test_restrict.py::test_restricted_callers[3-64-trsv_flags_4]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.5872,
+      "duration_s": 2.0513,
       "node_id": "test/test_restrict.py::test_restricted_callers[3-64-trsv_flags_5]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.5713,
+      "duration_s": 2.05,
       "node_id": "test/test_restrict.py::test_restricted_callers[3-64-trsv_flags_6]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.5665,
+      "duration_s": 2.0405,
       "node_id": "test/test_restrict.py::test_restricted_callers[3-64-trsv_flags_7]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.8516,
+      "duration_s": 1.9445,
       "node_id": "test/test_restrict.py::test_restricted_callers[3-64-trsv_no_tail]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.4314,
+      "duration_s": 1.8927,
       "node_id": "test/test_restrict.py::test_restricted_callers[3-64-softmax_no_tail]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 3.3084,
+      "duration_s": 1.7893,
       "node_id": "test/test_restrict.py::test_restricted_callers[3-64-reduce_fast]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 1.0997,
+      "duration_s": 0.8182,
       "node_id": "test/test_restrict.py::test_restricted_callers[3-64-argmin]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.97,
+      "duration_s": 2.0484,
       "node_id": "test/test_restrict.py::test_restricted_callers[7-32-trsv_ct]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 3.2165,
+      "duration_s": 2.0941,
       "node_id": "test/test_restrict.py::test_restricted_callers[7-32-trsv_rt]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.8425,
+      "duration_s": 2.1459,
       "node_id": "test/test_restrict.py::test_restricted_callers[7-32-trsm]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.982,
+      "duration_s": 1.9938,
       "node_id": "test/test_restrict.py::test_restricted_callers[7-32-potrf]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.8328,
+      "duration_s": 1.9994,
       "node_id": "test/test_restrict.py::test_restricted_callers[7-32-potrs_1]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.8854,
+      "duration_s": 1.9512,
       "node_id": "test/test_restrict.py::test_restricted_callers[7-32-posv_1]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.9681,
+      "duration_s": 2.098,
       "node_id": "test/test_restrict.py::test_restricted_callers[7-32-potrs_2]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.3872,
+      "duration_s": 1.8978,
       "node_id": "test/test_restrict.py::test_restricted_callers[7-32-posv_2]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.3344,
+      "duration_s": 2.0424,
       "node_id": "test/test_restrict.py::test_restricted_callers[7-32-inv]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 3.0152,
+      "duration_s": 1.8918,
       "node_id": "test/test_restrict.py::test_restricted_callers[7-32-gesv]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.5815,
+      "duration_s": 1.9973,
       "node_id": "test/test_restrict.py::test_restricted_callers[7-32-ldlt_solve]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.7107,
+      "duration_s": 1.866,
       "node_id": "test/test_restrict.py::test_restricted_callers[7-32-reduce]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.7695,
+      "duration_s": 1.9493,
       "node_id": "test/test_restrict.py::test_restricted_callers[7-32-nrm2]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.4931,
+      "duration_s": 1.8907,
       "node_id": "test/test_restrict.py::test_restricted_callers[7-32-softmax]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.72,
+      "duration_s": 1.8357,
       "node_id": "test/test_restrict.py::test_restricted_callers[7-32-cgrps_potrf]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.9535,
+      "duration_s": 1.9428,
       "node_id": "test/test_restrict.py::test_restricted_callers[7-32-cgrps_trsm]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.3945,
+      "duration_s": 0.3055,
       "node_id": "test/test_restrict.py::test_restricted_callers[7-32-warp_trsv]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.3705,
+      "duration_s": 0.2544,
       "node_id": "test/test_restrict.py::test_restricted_callers[7-32-warp_potrf]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 3.1084,
+      "duration_s": 2.0431,
       "node_id": "test/test_restrict.py::test_restricted_callers[7-32-logsumexp]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 3.0303,
+      "duration_s": 1.9429,
       "node_id": "test/test_restrict.py::test_restricted_callers[7-32-vector_norm]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.1747,
+      "duration_s": 1.4312,
       "node_id": "test/test_restrict.py::test_restricted_callers[7-32-prefix_inclusive]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.7284,
+      "duration_s": 1.9074,
       "node_id": "test/test_restrict.py::test_restricted_callers[7-32-cgrps_reduce]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.6212,
+      "duration_s": 2.0894,
       "node_id": "test/test_restrict.py::test_restricted_callers[7-32-potrf_ct]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.8768,
+      "duration_s": 1.9917,
       "node_id": "test/test_restrict.py::test_restricted_callers[7-32-inv_pivoted]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.849,
+      "duration_s": 1.946,
       "node_id": "test/test_restrict.py::test_restricted_callers[7-32-ldlt_pivot_solve]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.9524,
+      "duration_s": 1.9408,
       "node_id": "test/test_restrict.py::test_restricted_callers[7-32-trsm_1]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.9152,
+      "duration_s": 2.0302,
       "node_id": "test/test_restrict.py::test_restricted_callers[7-32-potrs_multi1]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.4204,
+      "duration_s": 2.1347,
       "node_id": "test/test_restrict.py::test_restricted_callers[7-32-posv_multi1]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.8055,
+      "duration_s": 2.0968,
       "node_id": "test/test_restrict.py::test_restricted_callers[7-32-bare_softmax]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.4444,
+      "duration_s": 0.3056,
       "node_id": "test/test_restrict.py::test_restricted_callers[7-32-warp_softmax]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.5267,
+      "duration_s": 2.0336,
       "node_id": "test/test_restrict.py::test_restricted_callers[7-32-syev]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.9363,
+      "duration_s": 1.8883,
       "node_id": "test/test_restrict.py::test_restricted_callers[7-32-trsv_flags_0]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.5161,
+      "duration_s": 1.9873,
       "node_id": "test/test_restrict.py::test_restricted_callers[7-32-trsv_flags_1]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.9027,
+      "duration_s": 2.0871,
       "node_id": "test/test_restrict.py::test_restricted_callers[7-32-trsv_flags_2]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 3.0224,
+      "duration_s": 1.9368,
       "node_id": "test/test_restrict.py::test_restricted_callers[7-32-trsv_flags_3]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.6512,
+      "duration_s": 1.8836,
       "node_id": "test/test_restrict.py::test_restricted_callers[7-32-trsv_flags_4]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 3.2524,
+      "duration_s": 1.9335,
       "node_id": "test/test_restrict.py::test_restricted_callers[7-32-trsv_flags_5]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.9092,
+      "duration_s": 1.936,
       "node_id": "test/test_restrict.py::test_restricted_callers[7-32-trsv_flags_6]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.8019,
+      "duration_s": 2.0396,
       "node_id": "test/test_restrict.py::test_restricted_callers[7-32-trsv_flags_7]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.6689,
+      "duration_s": 1.8908,
       "node_id": "test/test_restrict.py::test_restricted_callers[7-32-trsv_no_tail]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.3115,
+      "duration_s": 1.9904,
       "node_id": "test/test_restrict.py::test_restricted_callers[7-32-softmax_no_tail]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.3799,
+      "duration_s": 1.8924,
       "node_id": "test/test_restrict.py::test_restricted_callers[7-32-reduce_fast]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.3971,
+      "duration_s": 1.8367,
       "node_id": "test/test_restrict.py::test_restricted_callers[7-32-argmin]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.3543,
+      "duration_s": 1.7863,
       "node_id": "test/test_restrict.py::test_restricted_callers[7-64-trsv_ct]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.5193,
+      "duration_s": 1.836,
       "node_id": "test/test_restrict.py::test_restricted_callers[7-64-trsv_rt]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.5531,
+      "duration_s": 1.7902,
       "node_id": "test/test_restrict.py::test_restricted_callers[7-64-trsm]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.3277,
+      "duration_s": 1.8377,
       "node_id": "test/test_restrict.py::test_restricted_callers[7-64-potrf]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.4985,
+      "duration_s": 1.9863,
       "node_id": "test/test_restrict.py::test_restricted_callers[7-64-potrs_1]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.636,
+      "duration_s": 1.8465,
       "node_id": "test/test_restrict.py::test_restricted_callers[7-64-posv_1]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.5624,
+      "duration_s": 1.8483,
       "node_id": "test/test_restrict.py::test_restricted_callers[7-64-potrs_2]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.3764,
+      "duration_s": 1.8447,
       "node_id": "test/test_restrict.py::test_restricted_callers[7-64-posv_2]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.4305,
+      "duration_s": 1.8942,
       "node_id": "test/test_restrict.py::test_restricted_callers[7-64-inv]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.425,
+      "duration_s": 2.0752,
       "node_id": "test/test_restrict.py::test_restricted_callers[7-64-gesv]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.4935,
+      "duration_s": 1.8371,
       "node_id": "test/test_restrict.py::test_restricted_callers[7-64-ldlt_solve]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.457,
+      "duration_s": 1.8395,
       "node_id": "test/test_restrict.py::test_restricted_callers[7-64-reduce]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.4675,
+      "duration_s": 1.84,
       "node_id": "test/test_restrict.py::test_restricted_callers[7-64-nrm2]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.3312,
+      "duration_s": 1.9427,
       "node_id": "test/test_restrict.py::test_restricted_callers[7-64-softmax]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.4484,
+      "duration_s": 1.9452,
       "node_id": "test/test_restrict.py::test_restricted_callers[7-64-cgrps_potrf]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.5282,
+      "duration_s": 1.9394,
       "node_id": "test/test_restrict.py::test_restricted_callers[7-64-cgrps_trsm]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.3661,
+      "duration_s": 0.2581,
       "node_id": "test/test_restrict.py::test_restricted_callers[7-64-warp_trsv]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.3313,
+      "duration_s": 0.3057,
       "node_id": "test/test_restrict.py::test_restricted_callers[7-64-warp_potrf]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.4285,
+      "duration_s": 1.9954,
       "node_id": "test/test_restrict.py::test_restricted_callers[7-64-logsumexp]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.5174,
+      "duration_s": 1.7814,
       "node_id": "test/test_restrict.py::test_restricted_callers[7-64-vector_norm]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 1.816,
+      "duration_s": 1.474,
       "node_id": "test/test_restrict.py::test_restricted_callers[7-64-prefix_inclusive]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.5915,
+      "duration_s": 2.0308,
       "node_id": "test/test_restrict.py::test_restricted_callers[7-64-cgrps_reduce]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.4673,
+      "duration_s": 1.8283,
       "node_id": "test/test_restrict.py::test_restricted_callers[7-64-potrf_ct]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.5183,
+      "duration_s": 1.9313,
       "node_id": "test/test_restrict.py::test_restricted_callers[7-64-inv_pivoted]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.4129,
+      "duration_s": 1.8296,
       "node_id": "test/test_restrict.py::test_restricted_callers[7-64-ldlt_pivot_solve]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.5415,
+      "duration_s": 1.774,
       "node_id": "test/test_restrict.py::test_restricted_callers[7-64-trsm_1]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.5305,
+      "duration_s": 1.9784,
       "node_id": "test/test_restrict.py::test_restricted_callers[7-64-potrs_multi1]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.8254,
+      "duration_s": 1.7799,
       "node_id": "test/test_restrict.py::test_restricted_callers[7-64-posv_multi1]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.5812,
+      "duration_s": 1.8841,
       "node_id": "test/test_restrict.py::test_restricted_callers[7-64-bare_softmax]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.343,
+      "duration_s": 0.2556,
       "node_id": "test/test_restrict.py::test_restricted_callers[7-64-warp_softmax]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 3.1061,
+      "duration_s": 1.7823,
       "node_id": "test/test_restrict.py::test_restricted_callers[7-64-syev]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 3.0089,
+      "duration_s": 1.9811,
       "node_id": "test/test_restrict.py::test_restricted_callers[7-64-trsv_flags_0]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.6744,
+      "duration_s": 1.9861,
       "node_id": "test/test_restrict.py::test_restricted_callers[7-64-trsv_flags_1]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.6368,
+      "duration_s": 1.8874,
       "node_id": "test/test_restrict.py::test_restricted_callers[7-64-trsv_flags_2]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 3.2708,
+      "duration_s": 1.8851,
       "node_id": "test/test_restrict.py::test_restricted_callers[7-64-trsv_flags_3]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.9397,
+      "duration_s": 2.0087,
       "node_id": "test/test_restrict.py::test_restricted_callers[7-64-trsv_flags_4]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.8944,
+      "duration_s": 1.8914,
       "node_id": "test/test_restrict.py::test_restricted_callers[7-64-trsv_flags_5]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.903,
+      "duration_s": 1.8972,
       "node_id": "test/test_restrict.py::test_restricted_callers[7-64-trsv_flags_6]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 3.0244,
+      "duration_s": 1.7865,
       "node_id": "test/test_restrict.py::test_restricted_callers[7-64-trsv_flags_7]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.6809,
+      "duration_s": 1.9914,
       "node_id": "test/test_restrict.py::test_restricted_callers[7-64-trsv_no_tail]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.311,
+      "duration_s": 1.9406,
       "node_id": "test/test_restrict.py::test_restricted_callers[7-64-softmax_no_tail]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.5634,
+      "duration_s": 1.9901,
       "node_id": "test/test_restrict.py::test_restricted_callers[7-64-reduce_fast]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 3.1254,
+      "duration_s": 1.9291,
       "node_id": "test/test_restrict.py::test_restricted_callers[7-64-argmin]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.7867,
+      "duration_s": 1.9484,
       "node_id": "test/test_restrict.py::test_restricted_callers[17-32-trsv_ct]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.609,
+      "duration_s": 1.896,
       "node_id": "test/test_restrict.py::test_restricted_callers[17-32-trsv_rt]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.8414,
+      "duration_s": 2.0079,
       "node_id": "test/test_restrict.py::test_restricted_callers[17-32-trsm]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.1977,
+      "duration_s": 1.8516,
       "node_id": "test/test_restrict.py::test_restricted_callers[17-32-potrf]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.4592,
+      "duration_s": 1.8426,
       "node_id": "test/test_restrict.py::test_restricted_callers[17-32-potrs_1]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.4952,
+      "duration_s": 1.8405,
       "node_id": "test/test_restrict.py::test_restricted_callers[17-32-posv_1]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.7947,
+      "duration_s": 1.8362,
       "node_id": "test/test_restrict.py::test_restricted_callers[17-32-potrs_2]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.5205,
+      "duration_s": 1.9318,
       "node_id": "test/test_restrict.py::test_restricted_callers[17-32-posv_2]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.5949,
+      "duration_s": 1.8402,
       "node_id": "test/test_restrict.py::test_restricted_callers[17-32-inv]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.6507,
+      "duration_s": 1.787,
       "node_id": "test/test_restrict.py::test_restricted_callers[17-32-gesv]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 3.1592,
+      "duration_s": 2.092,
       "node_id": "test/test_restrict.py::test_restricted_callers[17-32-ldlt_solve]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.5332,
+      "duration_s": 1.945,
       "node_id": "test/test_restrict.py::test_restricted_callers[17-32-reduce]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.7436,
+      "duration_s": 1.9404,
       "node_id": "test/test_restrict.py::test_restricted_callers[17-32-nrm2]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.9805,
+      "duration_s": 1.8345,
       "node_id": "test/test_restrict.py::test_restricted_callers[17-32-softmax]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.6422,
+      "duration_s": 1.8855,
       "node_id": "test/test_restrict.py::test_restricted_callers[17-32-cgrps_potrf]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.7674,
+      "duration_s": 1.9419,
       "node_id": "test/test_restrict.py::test_restricted_callers[17-32-cgrps_trsm]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.5047,
+      "duration_s": 0.3052,
       "node_id": "test/test_restrict.py::test_restricted_callers[17-32-warp_trsv]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.3399,
+      "duration_s": 0.3062,
       "node_id": "test/test_restrict.py::test_restricted_callers[17-32-warp_potrf]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.5975,
+      "duration_s": 1.9037,
       "node_id": "test/test_restrict.py::test_restricted_callers[17-32-logsumexp]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.6654,
+      "duration_s": 1.8872,
       "node_id": "test/test_restrict.py::test_restricted_callers[17-32-vector_norm]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 1.6269,
+      "duration_s": 1.0723,
       "node_id": "test/test_restrict.py::test_restricted_callers[17-32-prefix_inclusive]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.84,
+      "duration_s": 1.8934,
       "node_id": "test/test_restrict.py::test_restricted_callers[17-32-cgrps_reduce]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.7544,
+      "duration_s": 1.9415,
       "node_id": "test/test_restrict.py::test_restricted_callers[17-32-potrf_ct]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.4861,
+      "duration_s": 1.9938,
       "node_id": "test/test_restrict.py::test_restricted_callers[17-32-inv_pivoted]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.6044,
+      "duration_s": 1.9481,
       "node_id": "test/test_restrict.py::test_restricted_callers[17-32-ldlt_pivot_solve]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.5265,
+      "duration_s": 1.9462,
       "node_id": "test/test_restrict.py::test_restricted_callers[17-32-trsm_1]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.6476,
+      "duration_s": 1.8945,
       "node_id": "test/test_restrict.py::test_restricted_callers[17-32-potrs_multi1]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.6898,
+      "duration_s": 1.8974,
       "node_id": "test/test_restrict.py::test_restricted_callers[17-32-posv_multi1]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.9826,
+      "duration_s": 1.8945,
       "node_id": "test/test_restrict.py::test_restricted_callers[17-32-bare_softmax]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.4364,
+      "duration_s": 0.2584,
       "node_id": "test/test_restrict.py::test_restricted_callers[17-32-warp_softmax]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.9292,
+      "duration_s": 2.0016,
       "node_id": "test/test_restrict.py::test_restricted_callers[17-32-syev]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.5699,
+      "duration_s": 1.9993,
       "node_id": "test/test_restrict.py::test_restricted_callers[17-32-trsv_flags_0]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.8997,
+      "duration_s": 1.9978,
       "node_id": "test/test_restrict.py::test_restricted_callers[17-32-trsv_flags_1]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 3.2067,
+      "duration_s": 1.9531,
       "node_id": "test/test_restrict.py::test_restricted_callers[17-32-trsv_flags_2]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.6933,
+      "duration_s": 1.9484,
       "node_id": "test/test_restrict.py::test_restricted_callers[17-32-trsv_flags_3]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.7368,
+      "duration_s": 1.85,
       "node_id": "test/test_restrict.py::test_restricted_callers[17-32-trsv_flags_4]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.7301,
+      "duration_s": 1.954,
       "node_id": "test/test_restrict.py::test_restricted_callers[17-32-trsv_flags_5]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.7733,
+      "duration_s": 2.101,
       "node_id": "test/test_restrict.py::test_restricted_callers[17-32-trsv_flags_6]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.5135,
+      "duration_s": 1.8897,
       "node_id": "test/test_restrict.py::test_restricted_callers[17-32-trsv_flags_7]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.6403,
+      "duration_s": 1.8907,
       "node_id": "test/test_restrict.py::test_restricted_callers[17-32-trsv_no_tail]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.5443,
+      "duration_s": 2.1026,
       "node_id": "test/test_restrict.py::test_restricted_callers[17-32-softmax_no_tail]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 3.3147,
+      "duration_s": 2.021,
       "node_id": "test/test_restrict.py::test_restricted_callers[17-32-reduce_fast]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.9703,
+      "duration_s": 1.9943,
       "node_id": "test/test_restrict.py::test_restricted_callers[17-32-argmin]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.8379,
+      "duration_s": 1.9866,
       "node_id": "test/test_restrict.py::test_restricted_callers[17-64-trsv_ct]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 3.2683,
+      "duration_s": 1.9923,
       "node_id": "test/test_restrict.py::test_restricted_callers[17-64-trsv_rt]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.7413,
+      "duration_s": 1.9953,
       "node_id": "test/test_restrict.py::test_restricted_callers[17-64-trsm]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 3.4018,
+      "duration_s": 1.993,
       "node_id": "test/test_restrict.py::test_restricted_callers[17-64-potrf]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.6973,
+      "duration_s": 1.9438,
       "node_id": "test/test_restrict.py::test_restricted_callers[17-64-potrs_1]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.6673,
+      "duration_s": 1.9926,
       "node_id": "test/test_restrict.py::test_restricted_callers[17-64-posv_1]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.9298,
+      "duration_s": 1.842,
       "node_id": "test/test_restrict.py::test_restricted_callers[17-64-potrs_2]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.54,
+      "duration_s": 1.8927,
       "node_id": "test/test_restrict.py::test_restricted_callers[17-64-posv_2]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.7412,
+      "duration_s": 1.8385,
       "node_id": "test/test_restrict.py::test_restricted_callers[17-64-inv]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.3955,
+      "duration_s": 1.9433,
       "node_id": "test/test_restrict.py::test_restricted_callers[17-64-gesv]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 3.4807,
+      "duration_s": 1.9571,
       "node_id": "test/test_restrict.py::test_restricted_callers[17-64-ldlt_solve]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.7759,
+      "duration_s": 1.8944,
       "node_id": "test/test_restrict.py::test_restricted_callers[17-64-reduce]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.7071,
+      "duration_s": 1.9855,
       "node_id": "test/test_restrict.py::test_restricted_callers[17-64-nrm2]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.8794,
+      "duration_s": 1.8778,
       "node_id": "test/test_restrict.py::test_restricted_callers[17-64-softmax]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.7718,
+      "duration_s": 2.096,
       "node_id": "test/test_restrict.py::test_restricted_callers[17-64-cgrps_potrf]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.7805,
+      "duration_s": 1.8396,
       "node_id": "test/test_restrict.py::test_restricted_callers[17-64-cgrps_trsm]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.3384,
+      "duration_s": 0.3046,
       "node_id": "test/test_restrict.py::test_restricted_callers[17-64-warp_trsv]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.3311,
+      "duration_s": 0.2538,
       "node_id": "test/test_restrict.py::test_restricted_callers[17-64-warp_potrf]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.6549,
+      "duration_s": 1.9845,
       "node_id": "test/test_restrict.py::test_restricted_callers[17-64-logsumexp]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.8668,
+      "duration_s": 1.9413,
       "node_id": "test/test_restrict.py::test_restricted_callers[17-64-vector_norm]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 1.8828,
+      "duration_s": 1.1203,
       "node_id": "test/test_restrict.py::test_restricted_callers[17-64-prefix_inclusive]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 3.2287,
+      "duration_s": 1.8308,
       "node_id": "test/test_restrict.py::test_restricted_callers[17-64-cgrps_reduce]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.7415,
+      "duration_s": 1.8277,
       "node_id": "test/test_restrict.py::test_restricted_callers[17-64-potrf_ct]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.7511,
+      "duration_s": 1.8331,
       "node_id": "test/test_restrict.py::test_restricted_callers[17-64-inv_pivoted]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.7676,
+      "duration_s": 1.9787,
       "node_id": "test/test_restrict.py::test_restricted_callers[17-64-ldlt_pivot_solve]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.8806,
+      "duration_s": 1.9326,
       "node_id": "test/test_restrict.py::test_restricted_callers[17-64-trsm_1]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.9224,
+      "duration_s": 1.7836,
       "node_id": "test/test_restrict.py::test_restricted_callers[17-64-potrs_multi1]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.7508,
+      "duration_s": 1.8292,
       "node_id": "test/test_restrict.py::test_restricted_callers[17-64-posv_multi1]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 1.6592,
+      "duration_s": 1.9884,
       "node_id": "test/test_restrict.py::test_restricted_callers[17-64-bare_softmax]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.2888,
+      "duration_s": 0.2559,
       "node_id": "test/test_restrict.py::test_restricted_callers[17-64-warp_softmax]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.8471,
+      "duration_s": 2.1004,
       "node_id": "test/test_restrict.py::test_restricted_callers[17-64-syev]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.6208,
+      "duration_s": 1.8348,
       "node_id": "test/test_restrict.py::test_restricted_callers[17-64-trsv_flags_0]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.9386,
+      "duration_s": 1.8375,
       "node_id": "test/test_restrict.py::test_restricted_callers[17-64-trsv_flags_1]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.6394,
+      "duration_s": 1.7807,
       "node_id": "test/test_restrict.py::test_restricted_callers[17-64-trsv_flags_2]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.8292,
+      "duration_s": 1.8943,
       "node_id": "test/test_restrict.py::test_restricted_callers[17-64-trsv_flags_3]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.9465,
+      "duration_s": 1.8905,
       "node_id": "test/test_restrict.py::test_restricted_callers[17-64-trsv_flags_4]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.3002,
+      "duration_s": 1.888,
       "node_id": "test/test_restrict.py::test_restricted_callers[17-64-trsv_flags_5]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 3.1942,
+      "duration_s": 1.8372,
       "node_id": "test/test_restrict.py::test_restricted_callers[17-64-trsv_flags_6]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 3.2197,
+      "duration_s": 1.9042,
       "node_id": "test/test_restrict.py::test_restricted_callers[17-64-trsv_flags_7]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.9406,
+      "duration_s": 1.8863,
       "node_id": "test/test_restrict.py::test_restricted_callers[17-64-trsv_no_tail]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.5582,
+      "duration_s": 1.8871,
       "node_id": "test/test_restrict.py::test_restricted_callers[17-64-softmax_no_tail]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.2806,
+      "duration_s": 1.9389,
       "node_id": "test/test_restrict.py::test_restricted_callers[17-64-reduce_fast]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.3113,
+      "duration_s": 1.83,
       "node_id": "test/test_restrict.py::test_restricted_callers[17-64-argmin]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.6441,
+      "duration_s": 0.6086,
       "node_id": "test/test_restrict.py::test_restricted_memory_and_geometry[True-False-32-trsv_ct]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.5882,
+      "duration_s": 0.5089,
       "node_id": "test/test_restrict.py::test_restricted_memory_and_geometry[True-False-32-trsv_rt]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.6385,
+      "duration_s": 0.51,
       "node_id": "test/test_restrict.py::test_restricted_memory_and_geometry[True-False-32-potrs_1]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.6377,
+      "duration_s": 0.5611,
       "node_id": "test/test_restrict.py::test_restricted_memory_and_geometry[True-False-32-posv_1]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.5867,
+      "duration_s": 0.5781,
       "node_id": "test/test_restrict.py::test_restricted_memory_and_geometry[True-False-32-softmax]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.6871,
+      "duration_s": 0.5087,
       "node_id": "test/test_restrict.py::test_restricted_memory_and_geometry[True-False-32-logsumexp]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.5928,
+      "duration_s": 0.5105,
       "node_id": "test/test_restrict.py::test_restricted_memory_and_geometry[True-False-32-inv_pivoted]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.6544,
+      "duration_s": 0.5073,
       "node_id": "test/test_restrict.py::test_restricted_memory_and_geometry[True-False-32-ldlt_pivot_solve]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.5859,
+      "duration_s": 0.6124,
       "node_id": "test/test_restrict.py::test_restricted_memory_and_geometry[True-False-32-bare_softmax]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.638,
+      "duration_s": 0.6118,
       "node_id": "test/test_restrict.py::test_restricted_memory_and_geometry[True-False-32-syev]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.6333,
+      "duration_s": 0.5612,
       "node_id": "test/test_restrict.py::test_restricted_memory_and_geometry[True-False-32-reduce_fast]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.6887,
+      "duration_s": 0.5122,
       "node_id": "test/test_restrict.py::test_restricted_memory_and_geometry[True-False-32-argmin]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.6382,
+      "duration_s": 0.5124,
       "node_id": "test/test_restrict.py::test_restricted_memory_and_geometry[True-False-64-trsv_ct]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.6355,
+      "duration_s": 0.6086,
       "node_id": "test/test_restrict.py::test_restricted_memory_and_geometry[True-False-64-trsv_rt]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.6375,
+      "duration_s": 0.5604,
       "node_id": "test/test_restrict.py::test_restricted_memory_and_geometry[True-False-64-potrs_1]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.6046,
+      "duration_s": 0.5591,
       "node_id": "test/test_restrict.py::test_restricted_memory_and_geometry[True-False-64-posv_1]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.5826,
+      "duration_s": 0.5588,
       "node_id": "test/test_restrict.py::test_restricted_memory_and_geometry[True-False-64-softmax]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.5838,
+      "duration_s": 0.5622,
       "node_id": "test/test_restrict.py::test_restricted_memory_and_geometry[True-False-64-logsumexp]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.6345,
+      "duration_s": 0.5082,
       "node_id": "test/test_restrict.py::test_restricted_memory_and_geometry[True-False-64-inv_pivoted]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.6363,
+      "duration_s": 0.5099,
       "node_id": "test/test_restrict.py::test_restricted_memory_and_geometry[True-False-64-ldlt_pivot_solve]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.6931,
+      "duration_s": 0.507,
       "node_id": "test/test_restrict.py::test_restricted_memory_and_geometry[True-False-64-bare_softmax]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.6007,
+      "duration_s": 0.5592,
       "node_id": "test/test_restrict.py::test_restricted_memory_and_geometry[True-False-64-syev]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.6438,
+      "duration_s": 0.5586,
       "node_id": "test/test_restrict.py::test_restricted_memory_and_geometry[True-False-64-reduce_fast]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.5967,
+      "duration_s": 0.5575,
       "node_id": "test/test_restrict.py::test_restricted_memory_and_geometry[True-False-64-argmin]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.64,
+      "duration_s": 0.509,
       "node_id": "test/test_restrict.py::test_restricted_memory_and_geometry[False-True-32-trsv_ct]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.6496,
+      "duration_s": 0.5616,
       "node_id": "test/test_restrict.py::test_restricted_memory_and_geometry[False-True-32-trsv_rt]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.6884,
+      "duration_s": 0.5605,
       "node_id": "test/test_restrict.py::test_restricted_memory_and_geometry[False-True-32-potrs_1]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.5894,
+      "duration_s": 0.5586,
       "node_id": "test/test_restrict.py::test_restricted_memory_and_geometry[False-True-32-posv_1]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.6849,
+      "duration_s": 0.5101,
       "node_id": "test/test_restrict.py::test_restricted_memory_and_geometry[False-True-32-softmax]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.6395,
+      "duration_s": 0.5586,
       "node_id": "test/test_restrict.py::test_restricted_memory_and_geometry[False-True-32-logsumexp]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.6957,
+      "duration_s": 0.5093,
       "node_id": "test/test_restrict.py::test_restricted_memory_and_geometry[False-True-32-inv_pivoted]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.6499,
+      "duration_s": 0.5601,
       "node_id": "test/test_restrict.py::test_restricted_memory_and_geometry[False-True-32-ldlt_pivot_solve]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.5849,
+      "duration_s": 0.5628,
       "node_id": "test/test_restrict.py::test_restricted_memory_and_geometry[False-True-32-bare_softmax]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.588,
+      "duration_s": 0.5588,
       "node_id": "test/test_restrict.py::test_restricted_memory_and_geometry[False-True-32-syev]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.6927,
+      "duration_s": 0.5067,
       "node_id": "test/test_restrict.py::test_restricted_memory_and_geometry[False-True-32-reduce_fast]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.643,
+      "duration_s": 0.5598,
       "node_id": "test/test_restrict.py::test_restricted_memory_and_geometry[False-True-32-argmin]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.689,
+      "duration_s": 0.607,
       "node_id": "test/test_restrict.py::test_restricted_memory_and_geometry[False-True-64-trsv_ct]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.5875,
+      "duration_s": 0.51,
       "node_id": "test/test_restrict.py::test_restricted_memory_and_geometry[False-True-64-trsv_rt]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.6471,
+      "duration_s": 0.5072,
       "node_id": "test/test_restrict.py::test_restricted_memory_and_geometry[False-True-64-potrs_1]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.6388,
+      "duration_s": 0.5071,
       "node_id": "test/test_restrict.py::test_restricted_memory_and_geometry[False-True-64-posv_1]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.5877,
+      "duration_s": 0.6083,
       "node_id": "test/test_restrict.py::test_restricted_memory_and_geometry[False-True-64-softmax]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.6383,
+      "duration_s": 0.6115,
       "node_id": "test/test_restrict.py::test_restricted_memory_and_geometry[False-True-64-logsumexp]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.6485,
+      "duration_s": 0.5091,
       "node_id": "test/test_restrict.py::test_restricted_memory_and_geometry[False-True-64-inv_pivoted]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.6441,
+      "duration_s": 0.5572,
       "node_id": "test/test_restrict.py::test_restricted_memory_and_geometry[False-True-64-ldlt_pivot_solve]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.5888,
+      "duration_s": 0.5616,
       "node_id": "test/test_restrict.py::test_restricted_memory_and_geometry[False-True-64-bare_softmax]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.5942,
+      "duration_s": 0.6094,
       "node_id": "test/test_restrict.py::test_restricted_memory_and_geometry[False-True-64-syev]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.5962,
+      "duration_s": 0.6072,
       "node_id": "test/test_restrict.py::test_restricted_memory_and_geometry[False-True-64-reduce_fast]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.6378,
+      "duration_s": 0.5597,
       "node_id": "test/test_restrict.py::test_restricted_memory_and_geometry[False-True-64-argmin]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.6908,
+      "duration_s": 0.5583,
       "node_id": "test/test_restrict.py::test_restricted_memory_and_geometry[True-True-32-trsv_ct]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.6981,
+      "duration_s": 0.6015,
       "node_id": "test/test_restrict.py::test_restricted_memory_and_geometry[True-True-32-trsv_rt]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.6383,
+      "duration_s": 0.5583,
       "node_id": "test/test_restrict.py::test_restricted_memory_and_geometry[True-True-32-potrs_1]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.6946,
+      "duration_s": 0.5598,
       "node_id": "test/test_restrict.py::test_restricted_memory_and_geometry[True-True-32-posv_1]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.6441,
+      "duration_s": 0.6084,
       "node_id": "test/test_restrict.py::test_restricted_memory_and_geometry[True-True-32-softmax]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.6924,
+      "duration_s": 0.5602,
       "node_id": "test/test_restrict.py::test_restricted_memory_and_geometry[True-True-32-logsumexp]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.6441,
+      "duration_s": 0.5594,
       "node_id": "test/test_restrict.py::test_restricted_memory_and_geometry[True-True-32-inv_pivoted]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.6394,
+      "duration_s": 0.5083,
       "node_id": "test/test_restrict.py::test_restricted_memory_and_geometry[True-True-32-ldlt_pivot_solve]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.6865,
+      "duration_s": 0.5576,
       "node_id": "test/test_restrict.py::test_restricted_memory_and_geometry[True-True-32-bare_softmax]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.6838,
+      "duration_s": 0.5093,
       "node_id": "test/test_restrict.py::test_restricted_memory_and_geometry[True-True-32-syev]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.6831,
+      "duration_s": 0.6005,
       "node_id": "test/test_restrict.py::test_restricted_memory_and_geometry[True-True-32-reduce_fast]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.6846,
+      "duration_s": 0.5102,
       "node_id": "test/test_restrict.py::test_restricted_memory_and_geometry[True-True-32-argmin]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.7075,
+      "duration_s": 0.5593,
       "node_id": "test/test_restrict.py::test_restricted_memory_and_geometry[True-True-64-trsv_ct]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.6493,
+      "duration_s": 0.5607,
       "node_id": "test/test_restrict.py::test_restricted_memory_and_geometry[True-True-64-trsv_rt]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.6501,
+      "duration_s": 0.5093,
       "node_id": "test/test_restrict.py::test_restricted_memory_and_geometry[True-True-64-potrs_1]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.7186,
+      "duration_s": 0.5086,
       "node_id": "test/test_restrict.py::test_restricted_memory_and_geometry[True-True-64-posv_1]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.6904,
+      "duration_s": 0.5107,
       "node_id": "test/test_restrict.py::test_restricted_memory_and_geometry[True-True-64-softmax]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.6485,
+      "duration_s": 0.508,
       "node_id": "test/test_restrict.py::test_restricted_memory_and_geometry[True-True-64-logsumexp]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.6859,
+      "duration_s": 0.5593,
       "node_id": "test/test_restrict.py::test_restricted_memory_and_geometry[True-True-64-inv_pivoted]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.6403,
+      "duration_s": 0.5101,
       "node_id": "test/test_restrict.py::test_restricted_memory_and_geometry[True-True-64-ldlt_pivot_solve]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.6943,
+      "duration_s": 0.5596,
       "node_id": "test/test_restrict.py::test_restricted_memory_and_geometry[True-True-64-bare_softmax]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.6409,
+      "duration_s": 0.5602,
       "node_id": "test/test_restrict.py::test_restricted_memory_and_geometry[True-True-64-syev]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.5876,
+      "duration_s": 0.5558,
       "node_id": "test/test_restrict.py::test_restricted_memory_and_geometry[True-True-64-reduce_fast]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.6453,
+      "duration_s": 0.5089,
       "node_id": "test/test_restrict.py::test_restricted_memory_and_geometry[True-True-64-argmin]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 1.5746,
+      "duration_s": 1.2694,
       "node_id": "test/test_restrict.py::test_restricted_pivots_and_shift[32-softmax]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 1.5776,
+      "duration_s": 1.3241,
       "node_id": "test/test_restrict.py::test_restricted_pivots_and_shift[32-logsumexp]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 1.5725,
+      "duration_s": 1.4753,
       "node_id": "test/test_restrict.py::test_restricted_pivots_and_shift[32-inv_pivoted]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 1.5202,
+      "duration_s": 1.3199,
       "node_id": "test/test_restrict.py::test_restricted_pivots_and_shift[32-ldlt_pivot_solve]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 1.582,
+      "duration_s": 1.2686,
       "node_id": "test/test_restrict.py::test_restricted_pivots_and_shift[32-syev]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 1.5214,
+      "duration_s": 1.3766,
       "node_id": "test/test_restrict.py::test_restricted_pivots_and_shift[32-softmax_no_tail]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 1.467,
+      "duration_s": 1.3225,
       "node_id": "test/test_restrict.py::test_restricted_pivots_and_shift[64-softmax]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 1.6219,
+      "duration_s": 1.3271,
       "node_id": "test/test_restrict.py::test_restricted_pivots_and_shift[64-logsumexp]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 1.684,
+      "duration_s": 1.3746,
       "node_id": "test/test_restrict.py::test_restricted_pivots_and_shift[64-inv_pivoted]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 1.622,
+      "duration_s": 1.3754,
       "node_id": "test/test_restrict.py::test_restricted_pivots_and_shift[64-ldlt_pivot_solve]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 1.5728,
+      "duration_s": 1.2879,
       "node_id": "test/test_restrict.py::test_restricted_pivots_and_shift[64-syev]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 1.6243,
+      "duration_s": 1.3196,
       "node_id": "test/test_restrict.py::test_restricted_pivots_and_shift[64-softmax_no_tail]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 1.3846,
+      "duration_s": 1.0963,
       "node_id": "test/test_restrict.py::test_restricted_callers_jit[32-trsv_ct]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 1.3164,
+      "duration_s": 1.0407,
       "node_id": "test/test_restrict.py::test_restricted_callers_jit[32-trsv_rt]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 1.4253,
+      "duration_s": 1.1423,
       "node_id": "test/test_restrict.py::test_restricted_callers_jit[32-trsm]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 1.314,
+      "duration_s": 1.0946,
       "node_id": "test/test_restrict.py::test_restricted_callers_jit[32-potrf]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 1.3692,
+      "duration_s": 1.0893,
       "node_id": "test/test_restrict.py::test_restricted_callers_jit[32-potrs_1]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 1.2672,
+      "duration_s": 1.0897,
       "node_id": "test/test_restrict.py::test_restricted_callers_jit[32-posv_1]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 1.3735,
+      "duration_s": 1.1395,
       "node_id": "test/test_restrict.py::test_restricted_callers_jit[32-potrs_2]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 1.3134,
+      "duration_s": 1.095,
       "node_id": "test/test_restrict.py::test_restricted_callers_jit[32-posv_2]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 1.3147,
+      "duration_s": 1.0906,
       "node_id": "test/test_restrict.py::test_restricted_callers_jit[32-inv]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 1.3717,
+      "duration_s": 1.1894,
       "node_id": "test/test_restrict.py::test_restricted_callers_jit[32-gesv]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 1.4136,
+      "duration_s": 1.0915,
       "node_id": "test/test_restrict.py::test_restricted_callers_jit[32-ldlt_solve]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 1.4172,
+      "duration_s": 1.1374,
       "node_id": "test/test_restrict.py::test_restricted_callers_jit[32-reduce]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 1.3107,
+      "duration_s": 1.1434,
       "node_id": "test/test_restrict.py::test_restricted_callers_jit[32-nrm2]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 1.2766,
+      "duration_s": 1.0461,
       "node_id": "test/test_restrict.py::test_restricted_callers_jit[32-softmax]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 1.2196,
+      "duration_s": 1.1406,
       "node_id": "test/test_restrict.py::test_restricted_callers_jit[32-cgrps_potrf]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 1.3696,
+      "duration_s": 1.0983,
       "node_id": "test/test_restrict.py::test_restricted_callers_jit[32-cgrps_trsm]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.6605,
+      "duration_s": 0.5253,
       "node_id": "test/test_restrict.py::test_restricted_callers_jit[32-warp_trsv]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.6621,
+      "duration_s": 0.5243,
       "node_id": "test/test_restrict.py::test_restricted_callers_jit[32-warp_potrf]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 1.3287,
+      "duration_s": 1.0946,
       "node_id": "test/test_restrict.py::test_restricted_callers_jit[32-logsumexp]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 1.2838,
+      "duration_s": 1.1426,
       "node_id": "test/test_restrict.py::test_restricted_callers_jit[32-vector_norm]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.6078,
+      "duration_s": 0.5189,
       "node_id": "test/test_restrict.py::test_restricted_callers_jit[32-prefix_inclusive]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 1.2739,
+      "duration_s": 1.141,
       "node_id": "test/test_restrict.py::test_restricted_callers_jit[32-cgrps_reduce]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 1.3207,
+      "duration_s": 1.1409,
       "node_id": "test/test_restrict.py::test_restricted_callers_jit[32-potrf_ct]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 1.2754,
+      "duration_s": 1.0867,
       "node_id": "test/test_restrict.py::test_restricted_callers_jit[32-inv_pivoted]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 1.2203,
+      "duration_s": 1.0901,
       "node_id": "test/test_restrict.py::test_restricted_callers_jit[32-ldlt_pivot_solve]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 1.3742,
+      "duration_s": 1.0887,
       "node_id": "test/test_restrict.py::test_restricted_callers_jit[32-trsm_1]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 1.2768,
+      "duration_s": 1.0387,
       "node_id": "test/test_restrict.py::test_restricted_callers_jit[32-potrs_multi1]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 1.2787,
+      "duration_s": 1.0903,
       "node_id": "test/test_restrict.py::test_restricted_callers_jit[32-posv_multi1]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 1.3673,
+      "duration_s": 1.0398,
       "node_id": "test/test_restrict.py::test_restricted_callers_jit[32-bare_softmax]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.6576,
+      "duration_s": 0.5707,
       "node_id": "test/test_restrict.py::test_restricted_callers_jit[32-warp_softmax]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 1.2277,
+      "duration_s": 1.0397,
       "node_id": "test/test_restrict.py::test_restricted_callers_jit[32-syev]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 1.3653,
+      "duration_s": 1.1378,
       "node_id": "test/test_restrict.py::test_restricted_callers_jit[32-trsv_flags_0]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 1.3571,
+      "duration_s": 1.209,
       "node_id": "test/test_restrict.py::test_restricted_callers_jit[32-trsv_flags_1]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 1.3302,
+      "duration_s": 1.0396,
       "node_id": "test/test_restrict.py::test_restricted_callers_jit[32-trsv_flags_2]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 1.3708,
+      "duration_s": 1.1392,
       "node_id": "test/test_restrict.py::test_restricted_callers_jit[32-trsv_flags_3]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 1.2967,
+      "duration_s": 1.091,
       "node_id": "test/test_restrict.py::test_restricted_callers_jit[32-trsv_flags_4]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 1.3229,
+      "duration_s": 1.1885,
       "node_id": "test/test_restrict.py::test_restricted_callers_jit[32-trsv_flags_5]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 1.3265,
+      "duration_s": 1.1386,
       "node_id": "test/test_restrict.py::test_restricted_callers_jit[32-trsv_flags_6]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 1.3645,
+      "duration_s": 1.041,
       "node_id": "test/test_restrict.py::test_restricted_callers_jit[32-trsv_flags_7]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 1.2567,
+      "duration_s": 1.0389,
       "node_id": "test/test_restrict.py::test_restricted_callers_jit[32-trsv_no_tail]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 1.2552,
+      "duration_s": 1.0891,
       "node_id": "test/test_restrict.py::test_restricted_callers_jit[32-softmax_no_tail]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 1.2552,
+      "duration_s": 1.1383,
       "node_id": "test/test_restrict.py::test_restricted_callers_jit[32-reduce_fast]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 1.0086,
+      "duration_s": 0.8306,
       "node_id": "test/test_restrict.py::test_restricted_callers_jit[32-argmin]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 1.3562,
+      "duration_s": 1.0872,
       "node_id": "test/test_restrict.py::test_restricted_callers_jit[64-trsv_ct]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 1.4717,
+      "duration_s": 1.0872,
       "node_id": "test/test_restrict.py::test_restricted_callers_jit[64-trsv_rt]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 1.4443,
+      "duration_s": 1.0864,
       "node_id": "test/test_restrict.py::test_restricted_callers_jit[64-trsm]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 1.4295,
+      "duration_s": 1.0372,
       "node_id": "test/test_restrict.py::test_restricted_callers_jit[64-potrf]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 1.3143,
+      "duration_s": 1.1413,
       "node_id": "test/test_restrict.py::test_restricted_callers_jit[64-potrs_1]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 1.3631,
+      "duration_s": 1.1438,
       "node_id": "test/test_restrict.py::test_restricted_callers_jit[64-posv_1]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 1.2074,
+      "duration_s": 1.0898,
       "node_id": "test/test_restrict.py::test_restricted_callers_jit[64-potrs_2]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 1.3045,
+      "duration_s": 1.0931,
       "node_id": "test/test_restrict.py::test_restricted_callers_jit[64-posv_2]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 1.3042,
+      "duration_s": 1.1592,
       "node_id": "test/test_restrict.py::test_restricted_callers_jit[64-inv]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 1.3541,
+      "duration_s": 1.0908,
       "node_id": "test/test_restrict.py::test_restricted_callers_jit[64-gesv]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 1.3557,
+      "duration_s": 1.2415,
       "node_id": "test/test_restrict.py::test_restricted_callers_jit[64-ldlt_solve]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 1.3078,
+      "duration_s": 1.1928,
       "node_id": "test/test_restrict.py::test_restricted_callers_jit[64-reduce]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 1.2581,
+      "duration_s": 1.0422,
       "node_id": "test/test_restrict.py::test_restricted_callers_jit[64-nrm2]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 1.3144,
+      "duration_s": 1.2013,
       "node_id": "test/test_restrict.py::test_restricted_callers_jit[64-softmax]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 1.259,
+      "duration_s": 1.0985,
       "node_id": "test/test_restrict.py::test_restricted_callers_jit[64-cgrps_potrf]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 1.2574,
+      "duration_s": 1.0914,
       "node_id": "test/test_restrict.py::test_restricted_callers_jit[64-cgrps_trsm]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.6607,
+      "duration_s": 0.5677,
       "node_id": "test/test_restrict.py::test_restricted_callers_jit[64-warp_trsv]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.6563,
+      "duration_s": 0.5207,
       "node_id": "test/test_restrict.py::test_restricted_callers_jit[64-warp_potrf]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 1.2111,
+      "duration_s": 1.191,
       "node_id": "test/test_restrict.py::test_restricted_callers_jit[64-logsumexp]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 1.2131,
+      "duration_s": 1.0413,
       "node_id": "test/test_restrict.py::test_restricted_callers_jit[64-vector_norm]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.6539,
+      "duration_s": 0.5192,
       "node_id": "test/test_restrict.py::test_restricted_callers_jit[64-prefix_inclusive]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 1.257,
+      "duration_s": 1.0365,
       "node_id": "test/test_restrict.py::test_restricted_callers_jit[64-cgrps_reduce]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 1.3153,
+      "duration_s": 1.1426,
       "node_id": "test/test_restrict.py::test_restricted_callers_jit[64-potrf_ct]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 1.252,
+      "duration_s": 1.1415,
       "node_id": "test/test_restrict.py::test_restricted_callers_jit[64-inv_pivoted]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 1.3077,
+      "duration_s": 1.0393,
       "node_id": "test/test_restrict.py::test_restricted_callers_jit[64-ldlt_pivot_solve]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 1.3721,
+      "duration_s": 1.1406,
       "node_id": "test/test_restrict.py::test_restricted_callers_jit[64-trsm_1]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 1.2566,
+      "duration_s": 1.1905,
       "node_id": "test/test_restrict.py::test_restricted_callers_jit[64-potrs_multi1]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 1.2624,
+      "duration_s": 1.0894,
       "node_id": "test/test_restrict.py::test_restricted_callers_jit[64-posv_multi1]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 1.3162,
+      "duration_s": 1.0885,
       "node_id": "test/test_restrict.py::test_restricted_callers_jit[64-bare_softmax]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.6546,
+      "duration_s": 0.52,
       "node_id": "test/test_restrict.py::test_restricted_callers_jit[64-warp_softmax]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 1.2584,
+      "duration_s": 1.0905,
       "node_id": "test/test_restrict.py::test_restricted_callers_jit[64-syev]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 1.2543,
+      "duration_s": 1.0886,
       "node_id": "test/test_restrict.py::test_restricted_callers_jit[64-trsv_flags_0]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 1.3539,
+      "duration_s": 1.1895,
       "node_id": "test/test_restrict.py::test_restricted_callers_jit[64-trsv_flags_1]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 1.3774,
+      "duration_s": 1.0874,
       "node_id": "test/test_restrict.py::test_restricted_callers_jit[64-trsv_flags_2]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 1.2655,
+      "duration_s": 1.0393,
       "node_id": "test/test_restrict.py::test_restricted_callers_jit[64-trsv_flags_3]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 1.287,
+      "duration_s": 1.0366,
       "node_id": "test/test_restrict.py::test_restricted_callers_jit[64-trsv_flags_4]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 1.2591,
+      "duration_s": 1.0901,
       "node_id": "test/test_restrict.py::test_restricted_callers_jit[64-trsv_flags_5]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 1.4751,
+      "duration_s": 1.1917,
       "node_id": "test/test_restrict.py::test_restricted_callers_jit[64-trsv_flags_6]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 1.3613,
+      "duration_s": 1.1418,
       "node_id": "test/test_restrict.py::test_restricted_callers_jit[64-trsv_flags_7]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 1.2661,
+      "duration_s": 1.1413,
       "node_id": "test/test_restrict.py::test_restricted_callers_jit[64-trsv_no_tail]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 1.2701,
+      "duration_s": 1.2397,
       "node_id": "test/test_restrict.py::test_restricted_callers_jit[64-softmax_no_tail]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 1.3816,
+      "duration_s": 1.1357,
       "node_id": "test/test_restrict.py::test_restricted_callers_jit[64-reduce_fast]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.9129,
+      "duration_s": 0.9274,
       "node_id": "test/test_restrict.py::test_restricted_callers_jit[64-argmin]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.6534,
+      "duration_s": 0.5685,
       "node_id": "test/test_restrict.py::test_restricted_pivots_and_shift_jit[32-softmax]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.6554,
+      "duration_s": 0.6199,
       "node_id": "test/test_restrict.py::test_restricted_pivots_and_shift_jit[32-logsumexp]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.6572,
+      "duration_s": 0.6184,
       "node_id": "test/test_restrict.py::test_restricted_pivots_and_shift_jit[32-inv_pivoted]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.6564,
+      "duration_s": 0.5693,
       "node_id": "test/test_restrict.py::test_restricted_pivots_and_shift_jit[32-ldlt_pivot_solve]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.6554,
+      "duration_s": 0.5665,
       "node_id": "test/test_restrict.py::test_restricted_pivots_and_shift_jit[32-syev]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.6039,
+      "duration_s": 0.5169,
       "node_id": "test/test_restrict.py::test_restricted_pivots_and_shift_jit[32-softmax_no_tail]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.6073,
+      "duration_s": 0.5689,
       "node_id": "test/test_restrict.py::test_restricted_pivots_and_shift_jit[64-softmax]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.6029,
+      "duration_s": 0.5162,
       "node_id": "test/test_restrict.py::test_restricted_pivots_and_shift_jit[64-logsumexp]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.6076,
+      "duration_s": 0.5721,
       "node_id": "test/test_restrict.py::test_restricted_pivots_and_shift_jit[64-inv_pivoted]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.6021,
+      "duration_s": 0.5681,
       "node_id": "test/test_restrict.py::test_restricted_pivots_and_shift_jit[64-ldlt_pivot_solve]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.7046,
+      "duration_s": 0.5669,
       "node_id": "test/test_restrict.py::test_restricted_pivots_and_shift_jit[64-syev]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.6236,
+      "duration_s": 0.6207,
       "node_id": "test/test_restrict.py::test_restricted_pivots_and_shift_jit[64-softmax_no_tail]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.333,
+      "duration_s": 0.2407,
       "node_id": "test/test_select.py::test_selected_operand_thread_gemm[f32-0]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.3212,
+      "duration_s": 0.282,
       "node_id": "test/test_select.py::test_selected_operand_thread_gemm[f32-1]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.2699,
+      "duration_s": 0.2306,
       "node_id": "test/test_select.py::test_selected_operand_thread_gemm[f32-2]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.2717,
+      "duration_s": 0.23,
       "node_id": "test/test_select.py::test_selected_operand_thread_gemm[f64-0]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.2727,
+      "duration_s": 0.2783,
       "node_id": "test/test_select.py::test_selected_operand_thread_gemm[f64-1]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.321,
+      "duration_s": 0.2806,
       "node_id": "test/test_select.py::test_selected_operand_thread_gemm[f64-2]",
       "outcome": "passed",
       "phase": "call"
