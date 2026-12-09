@@ -11,14 +11,30 @@ from pathlib import Path
 from urllib.parse import quote
 
 
+def redirect_script(target):
+    """The incoming query is kept. A fragment in the target wins over the
+    incoming one, which named a section of the page that no longer exists."""
+    base, mark, fragment = target.partition("#")
+    if mark:
+        return f"location.replace({json.dumps(base)} + location.search + {json.dumps(mark + fragment)});"
+    return f"location.replace({json.dumps(target)} + location.search + location.hash);"
+
+
 def redirect_page(target):
     escaped = html.escape(target, quote=True)
     return f'''<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GLASS documentation has moved</title><link rel="canonical" href="{escaped}">
-<script>location.replace({json.dumps(target)} + location.search + location.hash);</script>
+<script>{redirect_script(target)}</script>
 </head><body><p>The GLASS documentation has moved. <a href="{escaped}">Continue to this page</a>.</p></body></html>
 '''
+
+
+# Removed pages keep their published URLs. Targets are relative to the site root.
+REMOVED = {
+    "user_guide/tutorials/paper_results.html": "index.html#results",
+    "user_guide/concepts/tuning_history.html": "docs/user_guide/concepts/tuning.html",
+}
 
 
 def assemble(sphinx, landing, output):
@@ -36,6 +52,12 @@ def assemble(sphinx, landing, output):
         prefix = "../" * (len(relative.parts) - 1)
         target = prefix + "docs/" + quote(relative.as_posix(), safe="/")
         (output / relative).write_text(redirect_page(target))
+    for relative, target in REMOVED.items():
+        relative = Path(relative)
+        up = "../" * (len(relative.parts) - 1)
+        # /docs/<page> goes to the new target; /<page> goes to /docs/<page> as above.
+        (output / "docs" / relative).write_text(redirect_page(up + "../" + target))
+        (output / relative).write_text(redirect_page(up + "docs/" + relative.as_posix()))
     shutil.copytree(landing, output / "landing", ignore=shutil.ignore_patterns("README.md", "index.html"))
     shutil.copyfile(landing / "index.html", output / "index.html")
     (output / ".nojekyll").touch()

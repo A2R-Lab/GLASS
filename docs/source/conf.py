@@ -11,7 +11,6 @@
 project = "GLASS"
 copyright = "2024, A2R Lab"
 author = "A2R Lab"
-release = "1.0.0"
 
 # -- General configuration ---------------------------------------------------
 

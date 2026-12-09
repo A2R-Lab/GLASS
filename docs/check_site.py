@@ -7,6 +7,8 @@ from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
+from build_site import REMOVED, redirect_script
+
 
 class Links(HTMLParser):
     def __init__(self):
@@ -57,6 +59,24 @@ def check(root):
             errors.append(f"Legacy redirect target mismatch: {rel}")
         if "location.search + location.hash" not in legacy.read_text():
             errors.append(f"Legacy query/fragment preservation missing: {rel}")
+    # Removed pages: the /docs/ copy must carry the redirect for its mapped
+    # target, with the incoming query kept and the mapped fragment preferred.
+    assert redirect_script("a.html#results") == \
+        'location.replace("a.html" + location.search + "#results");'
+    assert redirect_script("a.html") == \
+        'location.replace("a.html" + location.search + location.hash);'
+    for rel, target in REMOVED.items():
+        up = "../" * len(Path(rel).parts)
+        page = root / "docs" / rel
+        if not page.is_file() or redirect_script(up + target) not in page.read_text():
+            errors.append(f"Removed-page redirect missing or wrong: {rel}")
+        if not (root / rel).is_file():
+            errors.append(f"Removed-page legacy redirect missing: {rel}")
+        page, _, fragment = target.partition("#")
+        dest = Links()
+        dest.feed((root / page).read_text() if (root / page).is_file() else "")
+        if not (root / page).is_file() or (fragment and fragment not in dest.ids):
+            errors.append(f"Removed-page redirect destination missing: {target}")
     paper = root / "docs" / "_static" / "paper"
     manifest = json.loads((paper / "provenance.json").read_text())
     for stem, record in manifest["figures"].items():

@@ -112,8 +112,7 @@ Measured defaults
 execution plans for operations included in the tuning ladder. Measurements are not a
 promise that interfaces have identical coverage or reduction order. See
 :doc:`user_guide/concepts/tuning` for the selection policy and
-:doc:`user_guide/tutorials/sweep_results` for dated, configuration-specific
-results.
+:doc:`user_guide/tutorials/sweep_results` for the measured ladders.
 
 .. grid:: 2
    :gutter: 3
@@ -155,9 +154,8 @@ Paper results
 -------------
 
 The release evaluates GLASS on Jetson AGX Orin, Jetson AGX Xavier, and RTX 5090.
-See :doc:`user_guide/tutorials/paper_results` for the current measurements,
-comparison populations, and release figures. The dated
-:doc:`user_guide/tutorials/sweep_results` archive preserves earlier measurements.
+The `GLASS project page <https://a2r-lab.org/GLASS/#results>`_ collects the
+measurements, comparison populations and figures.
 
 .. toctree::
    :hidden:

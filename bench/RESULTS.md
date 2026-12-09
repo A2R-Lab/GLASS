@@ -5,8 +5,9 @@ One file, one section per sweep leg. The blocks between
 every timed run of that leg; the surrounding prose is curated. Division of
 labor (2026-08-11 consolidation):
 
-- **Analysis & narrative** → the docs site
-  (`docs/source/user_guide/tutorials/sweep_results.rst`).
+- **Ladder figures** → the docs site
+  (`docs/source/user_guide/tutorials/sweep_results.rst`). The paper's
+  comparisons are on the project page.
 - **Raw captures** → archived externally with the paper materials — nothing
   raw is tracked here.
 - **Shipped decisions** → `glass-defaults.cuh` (ladder/blas2/rect tables),

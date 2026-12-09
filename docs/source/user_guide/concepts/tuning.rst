@@ -121,8 +121,8 @@ the current sm_120 and sm_87 tables select NVIDIA thread for some small
 ``potrf``/``trsv``/``posv`` cells, NVIDIA block elsewhere, and native tiers in
 the remaining bands. (The sm_72 Xavier table is native-only by construction —
 its CUDA 11.4 toolchain predates the device-callable MathDx libraries.) See
-:doc:`../tutorials/sweep_results` and
-``bench/RESULTS.md`` for the dated per-op × per-precision results.
+:doc:`../tutorials/sweep_results` for the ladder figures and
+``bench/RESULTS.md`` for the per-op × per-precision tables.
 
 In-place solver timing uses a separate authoritative ladder. The general
 ladder's back-to-back launches are suitable for non-destructive operations,
@@ -202,9 +202,8 @@ thermal configuration.
 
 The complete offline tuning campaigns took 5.5 hours on Orin, 9 hours on
 Xavier, and 2 hours on RTX 5090. Retune for a new architecture and toolchain
-configuration. For the older power measurements and tuning history, see
-:doc:`tuning_history`; for the release comparisons, see
-:doc:`../tutorials/paper_results`.
+configuration. The release comparisons are on the `GLASS project page
+<https://a2r-lab.org/GLASS/#results>`_.
 
 Why bother?
 -----------
