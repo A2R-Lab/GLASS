@@ -11,11 +11,10 @@
 // past it the thread-local arrays spill and the tier's premise is gone).
 //
 // The kernel is the caller's: it stages each problem global -> thread-local
-// registers, runs the op on its own arrays, and writes back. Launch shape comes
-// from glass::recommend() (see glass-defaults.cuh).
+// registers, runs the op on its own arrays, and writes back. This example
+// explicitly chooses thread scope; 06_backend_picker shows how to ask for a plan.
 
 #include "glass.cuh"
-#include "glass-defaults.cuh"
 #include <cstdio>
 #include <cmath>
 #include <cuda_runtime.h>
@@ -54,10 +53,7 @@ int main() {
     CUDA_OK(cudaMemcpy(dA, hA, sizeof(hA), cudaMemcpyHostToDevice));
     CUDA_OK(cudaMemcpy(db, hb, sizeof(hb), cudaMemcpyHostToDevice));
 
-    // One problem per thread; the plan carries its packing (N=6 -> 64).
-    constexpr auto plan = glass::recommend<glass::op::posv, float, N>();
-    static_assert(plan.execution_scope == glass::scope::thread);
-    constexpr uint32_t TPB = plan.block_threads;
+    constexpr uint32_t TPB = 64;   // two warps, 64 independent problems per block
     k_thread_posv<<<(P + TPB - 1) / TPB, TPB>>>(dA, db, dx, P);
     CUDA_OK(cudaGetLastError()); CUDA_OK(cudaDeviceSynchronize());
     CUDA_OK(cudaMemcpy(hx, dx, sizeof(hx), cudaMemcpyDeviceToHost));

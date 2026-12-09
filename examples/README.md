@@ -26,7 +26,7 @@ same list with the sources; change both together.
 | File | Shows |
 |------|-------|
 | [`04_warp_ops.cu`](04_warp_ops.cu) | one problem per warp: `warp::reduce`, a 4×4 `warp::gemm`, and an SPD solve from `warp::potrf` and `warp::trsv` |
-| [`05_thread_pack.cu`](05_thread_pack.cu) | one problem per thread: 4096 6×6 SPD solves with `thread::posv`, launch shape from `recommend()` |
+| [`05_thread_pack.cu`](05_thread_pack.cu) | one problem per thread: 4096 6×6 SPD solves with `thread::posv`, 64 problems per block |
 | [`06_backend_picker.cu`](06_backend_picker.cu) | ask `glass::recommend()` for an `execution_plan`, then launch an SPD solve at the scope and packing it names |
 
 ## Solvers
