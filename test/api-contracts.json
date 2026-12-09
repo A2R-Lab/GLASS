@@ -149,7 +149,7 @@
       "minimum_explicit_template_args": 0,
       "evidence": [
         {
-          "file": "examples/16_mppi_weights.cu",
+          "file": "examples/20_mppi_weights.cu",
           "line": 32,
           "name": "argmin",
           "surface": "glass::block::",
@@ -2745,7 +2745,7 @@
       "minimum_explicit_template_args": 2,
       "evidence": [
         {
-          "file": "examples/03_reductions_norms.cu",
+          "file": "examples/01_vector_ops.cu",
           "line": 33,
           "name": "nrm2_fast",
           "surface": "glass::block::",
@@ -2899,7 +2899,7 @@
       "minimum_explicit_template_args": 0,
       "evidence": [
         {
-          "file": "examples/03_reductions_norms.cu",
+          "file": "examples/01_vector_ops.cu",
           "line": 25,
           "name": "reduce",
           "surface": "glass::block::",

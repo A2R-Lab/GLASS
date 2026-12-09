@@ -1,8 +1,7 @@
-// 02_gemm_conventions.cu — THE single-block GEMM example: the standard-BLAS
-// convention, both size overloads, all four transpose combos, why row-major
-// needs no flag, and the cooperative-groups spelling of the same call.
-// (Merged from the former 02_gemm / 04_cgrps / 10_gemm_basics /
-// 11_rowmajor_is_transpose examples, 2026-08-11.)
+// 02_gemm_conventions.cu — GEMM inside one block: the standard BLAS convention,
+// both size overloads, all four transpose combinations, why row-major needs no
+// flag, the cooperative-groups spelling, sub-blocks with a leading dimension,
+// and the tiled path that uses shared memory.
 //
 // Build (from this examples/ dir):
 //   nvcc -std=c++17 -arch=sm_75 -I.. 02_gemm_conventions.cu -o gemm && ./gemm
@@ -58,6 +57,26 @@ __global__ void run_cgrps(const float* A, const float* B, float* C) {
     //       cooperative_groups::this_thread_block());
     //   glass::cgrps::gemm<float, M, N, K>(1.f, ..., warp);
     glass::cgrps::gemm<float, M, N, K>(1.f, const_cast<float*>(A), const_cast<float*>(B), 0.f, C);
+}
+
+// ─── §5  operands inside larger buffers: explicit leading dimensions ─────────
+//   A is M×K with leading dimension A_LD ≥ M :  A(m, k) = A_buf[m + k*A_LD]
+//   B is K×N with leading dimension B_LD ≥ K :  B(k, n) = B_buf[k + n*B_LD]
+//   C is M×N, column-major, leading dimension M.
+static constexpr int A_LD = 5, B_LD = 6;
+__global__ void run_strided(const float* A, const float* B, float beta, float* C) {
+    glass::block::gemm_strided<float, M, N, K, A_LD, B_LD>(1.5f, const_cast<float*>(A), const_cast<float*>(B), beta, C);
+}
+
+// ─── §6  gemm_dispatch: the tiled path when the launch reserved scratch ──────
+// glass_gemm_dispatch_smem<T>(m, n, threads) returns the shared bytes the tiled
+// path needs, or 0 when tiling is not warranted (then pass null scratch).
+__global__ void run_dispatch(float* A, float* B, float* C, int m, int n, int k, int have_smem) {
+    extern __shared__ float scratch[];
+    float* s_A = have_smem ? scratch         : nullptr;
+    float* s_B = have_smem ? scratch + m * 8 : nullptr;      // the default tile is 8
+    glass::block::gemm_dispatch(static_cast<uint32_t>(m), static_cast<uint32_t>(n),
+                                static_cast<uint32_t>(k), 1.f, A, B, 0.f, C, s_A, s_B);
 }
 
 // Host reference: logical op(A) is M×K, op(B) is K×N, C is M×N (all col-major).
@@ -140,6 +159,52 @@ int main() {
     { float md = 0; for (int i = 0; i < M*N; i++) md = nan_max(md, fabsf(C[i] - ref_C[i]));
       printf("  glass::cgrps::gemm     max_err=%.2e  %s\n", md, md < 1e-5 ? "ok" : "FAIL");
       bad += !(md < 1e-5); }
+
+    // §5 — strided operands, alpha = 1.5 and beta = 0.25 on a C of ones.
+    {
+        float As[A_LD*K], Bs[B_LD*N], Cs[M*N], refs[M*N];
+        for (int i = 0; i < A_LD*K; i++) As[i] = 0.1f*i - 0.3f;
+        for (int i = 0; i < B_LD*N; i++) Bs[i] = 0.2f*i - 0.5f;
+        for (int i = 0; i < M*N; i++) Cs[i] = 1.0f;
+        const float beta = 0.25f;
+        for (int m = 0; m < M; m++) for (int n = 0; n < N; n++) {
+            float s = 0; for (int k = 0; k < K; k++) s += As[m + k*A_LD] * Bs[k + n*B_LD];
+            refs[m + n*M] = 1.5f*s + beta*Cs[m + n*M];
+        }
+        float *dAs, *dBs;
+        CUDA_OK(cudaMalloc(&dAs, sizeof(As))); CUDA_OK(cudaMalloc(&dBs, sizeof(Bs)));
+        CUDA_OK(cudaMemcpy(dAs, As, sizeof(As), cudaMemcpyHostToDevice));
+        CUDA_OK(cudaMemcpy(dBs, Bs, sizeof(Bs), cudaMemcpyHostToDevice));
+        CUDA_OK(cudaMemcpy(dC, Cs, sizeof(Cs), cudaMemcpyHostToDevice));
+        run_strided<<<1,64>>>(dAs, dBs, beta, dC); CUDA_OK(cudaGetLastError()); CUDA_OK(cudaDeviceSynchronize());
+        CUDA_OK(cudaMemcpy(C, dC, sizeof(C), cudaMemcpyDeviceToHost));
+        float md = 0; for (int i = 0; i < M*N; i++) md = nan_max(md, fabsf(C[i] - refs[i]));
+        printf("  gemm_strided (leading dims %d, %d)  max_err=%.2e  %s\n", A_LD, B_LD, md, md < 1e-4 ? "ok" : "FAIL");
+        bad += !(md < 1e-4);
+        cudaFree(dAs); cudaFree(dBs);
+    }
+
+    // §6 — gemm_dispatch on a 4x4 product I * B, which must return B exactly.
+    {
+        const int n4 = 4, threads = 256;
+        float I4[16] = {0}, B4[16], C4[16];
+        for (int i = 0; i < n4; i++) I4[i + i*n4] = 1.f;
+        for (int i = 0; i < 16; i++) B4[i] = static_cast<float>(i);
+        float *dI, *dB4, *dC4;
+        CUDA_OK(cudaMalloc(&dI, sizeof(I4))); CUDA_OK(cudaMalloc(&dB4, sizeof(B4))); CUDA_OK(cudaMalloc(&dC4, sizeof(C4)));
+        CUDA_OK(cudaMemcpy(dI, I4, sizeof(I4), cudaMemcpyHostToDevice));
+        CUDA_OK(cudaMemcpy(dB4, B4, sizeof(B4), cudaMemcpyHostToDevice));
+        CUDA_OK(cudaMemset(dC4, 0, sizeof(C4)));
+        const size_t smem = glass_gemm_dispatch_smem<float>(n4, n4, threads);
+        run_dispatch<<<1, threads, smem>>>(dI, dB4, dC4, n4, n4, n4, smem > 0 ? 1 : 0);
+        CUDA_OK(cudaGetLastError()); CUDA_OK(cudaDeviceSynchronize());
+        CUDA_OK(cudaMemcpy(C4, dC4, sizeof(C4), cudaMemcpyDeviceToHost));
+        int wrong = 0; for (int i = 0; i < 16; i++) wrong += !(C4[i] == B4[i]);
+        printf("  gemm_dispatch (%zu shared bytes, %s path)  wrong entries=%d  %s\n",
+               smem, smem ? "tiled" : "plain", wrong, wrong ? "FAIL" : "ok");
+        bad += wrong;
+        cudaFree(dI); cudaFree(dB4); cudaFree(dC4);
+    }
 
     cudaFree(dA); cudaFree(dB); cudaFree(dC);
     printf(bad ? "FAIL\n" : "PASS\n");

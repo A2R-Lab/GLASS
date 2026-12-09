@@ -1,4 +1,4 @@
-// 05_nvidia_gemm.cu — cuBLASDx GEMM via glass::nvidia::block (REQUIRES MathDx).
+// 03_nvidia_gemm.cu — cuBLASDx GEMM via glass::nvidia::block (REQUIRES MathDx).
 //
 // This is the ONLY example that needs NVIDIA MathDx (cuBLASDx). The other
 // examples build with plain nvcc; this one does not.
@@ -11,7 +11,7 @@
 //        --expt-relaxed-constexpr -Xptxas -O1 \
 //        -I$MATHDX_ROOT/include \
 //        -I$MATHDX_ROOT/external/cutlass/include \
-//        05_nvidia_gemm.cu -o nvidia_gemm && ./nvidia_gemm
+//        03_nvidia_gemm.cu -o nvidia_gemm && ./nvidia_gemm
 //
 // Notes:
 //   * -DGLASS_BENCH_CUBLASDX force-includes <cublasdx.hpp> from glass-nvidia.cuh.

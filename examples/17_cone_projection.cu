@@ -1,20 +1,27 @@
-// 17_cone_projection.cu — friction-cone AL constraint step: soc_project + interval AL.
+// 17_cone_projection.cu — constraint terms for a constrained trajectory optimizer.
 //
 // Build: nvcc -std=c++17 -arch=sm_75 -I.. 17_cone_projection.cu -o cone_projection && ./cone_projection
 //
-// USE CASE (constrained trajectory optimization): a contact-rich solver carries
-// friction-cone rows (‖f_tangential‖ <= μ·f_normal — a second-order cone) and
-// state/control interval rows. The PHR augmented-Lagrangian machinery for both
-// reduces to small per-row scalar ops:
-//   * `glass::soc_project` — the Euclidean cone projection (multiplier update
-//     λ ← Π_K(λ − ρg), and the AL gradient is −Π_K(λ − ρg));
-//   * `glass::al_soc_value` / `glass::al_hinge_value` — the merit value.
-// One (row-group, knot) pair per THREAD — exactly how GATO's bsqp solver runs
-// this set (these ops are its cone wave, promoted).
+// A contact-rich solver carries friction-cone rows (|f_tangential| <= mu f_normal,
+// a second-order cone) and interval rows (lo <= g <= hi) on states and controls.
+// Both reduce to small per-row operations, run here one row per thread:
+//   * `glass::soc_project`: the Euclidean cone projection, used for the
+//     multiplier update lambda <- Proj_K(lambda - rho g);
+//   * `glass::al_soc_value`, `glass::al_hinge_value`: the augmented-Lagrangian
+//     merit value of a cone row and of one inequality side;
+//   * `glass::al_interval_value`, `glass::al_interval_grad_hess`,
+//     `glass::interval_violation`: value, gradient, Gauss-Newton Hessian and
+//     violation of an interval row. An infinite bound is ignored and lo == hi
+//     is an equality row;
+//   * `glass::relaxed_barrier_interval_value` / `_grad` / `_hess`: the log
+//     barrier with a quadratic extension, defined for infeasible points too.
+// These are scalar functions that return by value, so the same call is correct
+// at block, warp or thread scope.
 //
-// Checks: projection case split vs a host reference, idempotence
-// (Π(Π(w)) == Π(w)), the convex-projection orthogonality <Π(w), Π(w) − w> == 0,
-// and the m=1 degeneration of the conic AL value to the scalar hinge.
+// Checks. Cone: the projection against a host reference, idempotence,
+// orthogonality <Proj(w), Proj(w) - w> == 0, and the m = 1 cone value against
+// the scalar hinge. Interval and barrier rows: all seven outputs against a host
+// reference written in double from the formulas.
 
 #include "glass.cuh"
 #include <cstdio>
@@ -40,13 +47,70 @@ __global__ void k_al_step(const float* g, const float* lam, float* proj,
     for (int i = 0; i < M; i++) { proj[M*p + i] = pr[i]; gap = nan_max(gap, fabsf(pr2[i] - pr[i])); }
     idem_gap[p] = gap;
     // AL merit value for the cone row
-    val[p] = glass::block::al_soc_value<float>(g + M*p, lam + M*p, RHO, M);
+    val[p] = glass::al_soc_value<float>(g + M*p, lam + M*p, RHO, M);
     // m=1 cone == the g >= 0 hinge: the conic value must equal al_hinge_value
     // on the sign convention bridge (hinge feasible c <= 0 ⇔ cone g >= 0).
     float g1 = g[M*p], l1 = lam[M*p];
-    float conic = glass::block::al_soc_value<float>(&g1, &l1, RHO, 1);
-    float hinge = glass::block::al_hinge_value<float>(-g1, l1, RHO, 0.f);
+    float conic = glass::al_soc_value<float>(&g1, &l1, RHO, 1);
+    float hinge = glass::al_hinge_value<float>(-g1, l1, RHO, 0.f);
     hinge_gap[p] = fabsf(conic - hinge);
+}
+
+// One interval row per thread: lo <= g <= hi with multipliers (lam_hi, lam_lo).
+// out = [violation, AL value, AL gradient, AL Hessian, barrier value, gradient, Hessian].
+constexpr float SIGMA = 0.f;      // no elastic softening
+constexpr float MU = 0.1f, DELTA = 0.05f;
+__global__ void k_interval(const float* row, float* out) {
+    int p = blockIdx.x * blockDim.x + threadIdx.x;
+    if (p >= P) return;
+    const float g = row[5*p], lo = row[5*p + 1], hi = row[5*p + 2],
+                lam_hi = row[5*p + 3], lam_lo = row[5*p + 4];
+    float gr, h;
+    glass::al_interval_grad_hess<float>(g, lo, hi, lam_hi, lam_lo, RHO, SIGMA, gr, h);
+    float* o = out + 7*p;
+    o[0] = glass::interval_violation<float>(g, lo, hi);
+    o[1] = glass::al_interval_value<float>(g, lo, hi, lam_hi, lam_lo, RHO, SIGMA);
+    o[2] = gr;
+    o[3] = h;
+    o[4] = glass::relaxed_barrier_interval_value<float>(g, lo, hi, MU, DELTA);
+    o[5] = glass::relaxed_barrier_interval_grad<float>(g, lo, hi, MU, DELTA);
+    o[6] = glass::relaxed_barrier_interval_hess<float>(g, lo, hi, MU, DELTA);
+}
+
+// Host reference for one interval row, in double.
+static void interval_reference(const float* row, double* o) {
+    const double g = row[0], lo = row[1], hi = row[2], lh = row[3], ll = row[4];
+    const double rho = RHO, mu = MU, dl = DELTA;
+    for (int i = 0; i < 7; i++) o[i] = 0;
+    if (g > hi) o[0] += g - hi;
+    if (g < lo) o[0] += lo - g;
+    if (std::isfinite(lo) && lo == hi) {               // equality: lam c + rho c^2 / 2
+        const double c = g - hi;
+        o[1] = lh*c + 0.5*rho*c*c; o[2] = lh + rho*c; o[3] = rho;
+    } else {
+        if (std::isfinite(hi)) {                       // (max(0, lam + rho c)^2 - lam^2) / (2 rho), c = g - hi
+            const double a = lh + rho*(g - hi), ap = a > 0 ? a : 0;
+            o[1] += (ap*ap - lh*lh)/(2*rho); o[2] += ap; o[3] += a > 0 ? rho : 0;
+        }
+        if (std::isfinite(lo)) {                       // same with c = lo - g
+            const double a = ll + rho*(lo - g), ap = a > 0 ? a : 0;
+            o[1] += (ap*ap - ll*ll)/(2*rho); o[2] -= ap; o[3] += a > 0 ? rho : 0;
+        }
+    }
+    // barrier on each finite side's distance d: -mu log d for d > delta, else the
+    // quadratic that matches value, slope and curvature at d = delta
+    const double d[2] = {g - lo, hi - g}, sign[2] = {1.0, -1.0};
+    for (int k = 0; k < 2; k++) {
+        if (!std::isfinite(d[k])) continue;
+        if (d[k] > dl) {
+            o[4] += -mu*log(d[k]); o[5] += sign[k]*(-mu/d[k]); o[6] += mu/(d[k]*d[k]);
+        } else {
+            const double t = d[k] - dl;
+            o[4] += -mu*log(dl) - mu/dl*t + 0.5*mu/(dl*dl)*t*t;
+            o[5] += sign[k]*(-mu/dl + mu/(dl*dl)*t);
+            o[6] += mu/(dl*dl);
+        }
+    }
 }
 
 int main() {
@@ -94,9 +158,42 @@ int main() {
         max_hinge = nan_max(max_hinge, hinge_gap[p]);
         max_idem = nan_max(max_idem, idem_gap[p]);
     }
-    printf("proj err %.3g   idempotence %.3g   orthogonality %.3g   m=1 hinge gap %.3g\n",
+    printf("cone: proj err %.3g   idempotence %.3g   orthogonality %.3g   m=1 hinge gap %.3g\n",
            max_proj, max_idem, max_orth, max_hinge);
     bool pass = max_proj < 1e-5f && max_idem < 1e-5f && max_orth < 1e-3f && max_hinge < 1e-6f;
+
+    // interval rows: two-sided, upper only, lower only, and equality, with g
+    // inside, outside and near each bound
+    static float hrow[P*5], hout[P*7];
+    for (int p = 0; p < P; p++) {
+        float* r = hrow + 5*p;
+        const float u = (float)((p*2654435761u >> 9) % 4001)/4000.f;     // [0, 1]
+        r[1] = -0.5f; r[2] = 0.75f;
+        if (p % 4 == 1) r[1] = -INFINITY;
+        if (p % 4 == 2) r[2] = INFINITY;
+        if (p % 4 == 3) r[1] = r[2];
+        r[0] = -1.f + 2.25f*u;                                           // g in [-1, 1.25]
+        r[3] = (float)((p*40503u >> 3) % 1000)/500.f;                    // lam_hi in [0, 2)
+        r[4] = (float)((p*9973u >> 2) % 1000)/500.f;                     // lam_lo in [0, 2)
+        if (p % 4 == 3) r[3] -= 1.f;                                     // an equality multiplier is signed
+    }
+    float *drow, *dout;
+    CUDA_OK(cudaMalloc(&drow, sizeof(hrow))); CUDA_OK(cudaMalloc(&dout, sizeof(hout)));
+    CUDA_OK(cudaMemcpy(drow, hrow, sizeof(hrow), cudaMemcpyHostToDevice));
+    k_interval<<<(P + 127)/128, 128>>>(drow, dout);
+    CUDA_OK(cudaGetLastError()); CUDA_OK(cudaDeviceSynchronize());
+    CUDA_OK(cudaMemcpy(hout, dout, sizeof(hout), cudaMemcpyDeviceToHost));
+    float max_al = 0, max_barrier = 0;
+    for (int p = 0; p < P; p++) {
+        double ref[7];
+        interval_reference(hrow + 5*p, ref);
+        for (int i = 0; i < 7; i++) {
+            const float err = (float)(fabs(hout[7*p + i] - ref[i])/(1.0 + fabs(ref[i])));
+            if (i < 4) max_al = nan_max(max_al, err); else max_barrier = nan_max(max_barrier, err);
+        }
+    }
+    printf("interval rows: AL terms %.3g   barrier terms %.3g (max relative error)\n", max_al, max_barrier);
+    pass = pass && max_al < 1e-5f && max_barrier < 1e-4f;
     printf("%s\n", pass ? "PASS" : "FAIL");
     return pass ? 0 : 1;
 }

@@ -1,7 +1,7 @@
-// 08_backend_picker.cu — choosing an execution plan with glass-defaults.cuh.
+// 06_backend_picker.cu — choosing an execution plan with glass-defaults.cuh.
 //
 // Build (from this examples/ dir, pure SIMT — no MathDx needed):
-//   nvcc -std=c++17 -arch=sm_75 -I.. 08_backend_picker.cu -o picker && ./picker
+//   nvcc -std=c++17 -arch=sm_75 -I.. 06_backend_picker.cu -o picker && ./picker
 //
 // recommend() exposes the measured native/NVIDIA and thread/warp/block ladder
 // as one constexpr plan. The choice is host-/codegen-side because scopes need

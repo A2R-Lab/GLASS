@@ -1,7 +1,7 @@
-// 22_gauss_newton_fit.cu — batched nonlinear least squares with glass::warp::gn_step.
+// 13_gauss_newton_fit.cu — batched nonlinear least squares with glass::warp::gn_step.
 //
 // Build (from this examples/ dir):
-//   nvcc -std=c++17 -arch=sm_75 -I.. 22_gauss_newton_fit.cu -o gn && ./gn
+//   nvcc -std=c++17 -arch=sm_75 -I.. 13_gauss_newton_fit.cu -o gn && ./gn
 //
 // Each problem fits a sphere (center c, radius R) to M points: minimize
 // sum_i (|p_i - c| - R)^2 over x = [c; R]. One warp owns one problem. Every

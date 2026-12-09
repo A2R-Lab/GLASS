@@ -1,7 +1,7 @@
-// 21_general_solve.cu — solve general (non-symmetric) systems with pivoted LU (glass::gesv).
+// 08_general_solve.cu — solve general (non-symmetric) systems with pivoted LU (glass::gesv).
 //
 // Build (from this examples/ dir):
-//   nvcc -std=c++17 -arch=sm_75 -I.. 21_general_solve.cu -o gesv && ./gesv
+//   nvcc -std=c++17 -arch=sm_75 -I.. 08_general_solve.cu -o gesv && ./gesv
 //
 // posv needs a symmetric positive definite matrix and ldlt a symmetric one.
 // gesv only needs the matrix to be invertible: it factors with partial

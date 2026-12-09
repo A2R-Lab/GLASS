@@ -41,8 +41,8 @@ further and gives one problem to each thread. See
 For GEMM, ``glass::gemm`` calls the block implementation. To use the warp
 implementation, call ``glass::warp::gemm`` from a warp-scoped kernel. The
 example launches one warp per block to keep ownership obvious.
-``examples/08_backend_picker.cu`` chooses a launch from the measured tables,
-and ``examples/13_thread_pack.cu`` packs one problem per thread.
+``examples/06_backend_picker.cu`` chooses a launch from the measured tables,
+and ``examples/05_thread_pack.cu`` packs one problem per thread.
 
 Sizes
 -----

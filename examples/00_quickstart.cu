@@ -23,8 +23,8 @@ __global__ void block_kernel(const float *A, const float *B, float *C) {
 }
 
 // Warp scope: one full 32-lane warp owns one problem. Here each block is one
-// warp. 08_backend_picker.cu chooses a launch from the measured tables and
-// 13_thread_pack.cu packs one problem per thread.
+// warp. 06_backend_picker.cu chooses a launch from the measured tables and
+// 05_thread_pack.cu packs one problem per thread.
 __global__ void warp_kernel(const float *A, const float *B, float *C) {
     const int p = blockIdx.x;                       // one 32-thread block = one warp
     glass::warp::gemm<float, N, N, N>(1.f, A + p*N*N, B + p*N*N, 0.f, C + p*N*N);

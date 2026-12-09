@@ -1,7 +1,7 @@
-// 20_psd_project.cu — make indefinite Hessians positive definite (glass::psd_project).
+// 10_psd_project.cu — make indefinite Hessians positive definite (glass::psd_project).
 //
 // Build (from this examples/ dir):
-//   nvcc -std=c++17 -arch=sm_75 -I.. 20_psd_project.cu -o psd && ./psd
+//   nvcc -std=c++17 -arch=sm_75 -I.. 10_psd_project.cu -o psd && ./psd
 //
 // A Newton or SQP step needs a positive definite Hessian. psd_project replaces
 // A = V diag(w) V^T by V diag(max(w, eps)) V^T in place, one block per matrix,

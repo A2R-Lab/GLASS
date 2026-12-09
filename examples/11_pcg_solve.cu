@@ -1,8 +1,8 @@
-// 07_pcg_solve.cu — block-tridiagonal solves: iterative glass::pcg and direct
+// 11_pcg_solve.cu — block-tridiagonal solves: iterative glass::pcg and direct
 // glass::bdsv on the same system, pure SIMT.
 //
 // Build (from this examples/ dir):
-//   nvcc -std=c++17 -arch=sm_75 -I.. 07_pcg_solve.cu -o pcg && ./pcg
+//   nvcc -std=c++17 -arch=sm_75 -I.. 11_pcg_solve.cu -o pcg && ./pcg
 //
 // Solves an SPD block-tridiagonal system S x = b in ONE CUDA block with
 // preconditioned conjugate gradient, using a block-Jacobi preconditioner Pinv

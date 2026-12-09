@@ -1,54 +1,61 @@
 # GLASS examples
 
-Minimal, self-contained, **compile-and-run** CUDA programs — one concept each.
-Every file is a complete program: a `__global__` kernel that calls a GLASS
-device function, plus a `main` that allocates device memory, launches **one
-block** (or a batch of blocks for the batched demos), copies the result back,
-and **verifies it** — examples return non-zero on a numeric mismatch, and the
-test suite (`test/test_examples.py`) compiles and runs every one of them on
-hardware.
+Each file is a complete program: a kernel that calls GLASS, and a `main` that
+launches it, copies the result back and checks it. An example exits non-zero
+when a check or a CUDA call fails, and `test/test_examples.py` compiles and
+runs every one.
 
 The examples share one small header, `example_checks.h`, for the CUDA status
-check and a NaN-preserving maximum. It is not part of GLASS.
+check and a maximum that keeps NaN. It is not part of GLASS.
 
-> This table is the CANONICAL per-example description (the hosted docs page
-> `docs/source/user_guide/tutorials/examples.rst` mirrors it and carries the
-> full code listings — keep the two in sync).
+All examples are pure SIMT except `03_nvidia_gemm.cu`, which needs MathDx.
+The hosted page `docs/source/user_guide/tutorials/examples.rst` carries the
+same list with the sources; change both together.
 
-## Which example shows what
+## Start here
 
-| File | Shows | Backend / deps |
-|------|-------|----------------|
-| [`00_quickstart.cu`](00_quickstart.cu) | the first program: batched 4×4 `gemm` at block scope and at warp scope, checked against a host reference | pure SIMT |
-| [`01_axpy_simt.cu`](01_axpy_simt.cu) | L1 vector op `axpy` (`y = αx + y`), **runtime size** | pure SIMT |
-| [`02_gemm_conventions.cu`](02_gemm_conventions.cu) | THE GEMM example: the **standard-BLAS convention** at a non-square shape, runtime + compile-time size overloads, all four `TRANSPOSE_A`/`TRANSPOSE_B` combos, **"row-major is just a transpose"** (bit-identical), and the `glass::cgrps::` spelling | pure SIMT |
-| [`03_reductions_norms.cu`](03_reductions_norms.cu) | block reductions + norms: `reduce`, warp-shuffle `reduce_fast` (+ `reduce_fast_scratch_bytes`), and the `nrm2` family across block + warp tiers | pure SIMT |
-| [`04_gemm_dispatch.cu`](04_gemm_dispatch.cu) | `glass::block::gemm_dispatch` auto-tiling + dynamic shared memory via the `glass_gemm_dispatch_smem` host helper | pure SIMT |
-| [`05_nvidia_gemm.cu`](05_nvidia_gemm.cu) | the cuBLASDx-backed `glass::nvidia::block::gemm` path | **requires NVIDIA MathDx** |
-| [`06_warp_ops.cu`](06_warp_ops.cu) | single-warp `glass::warp::` ops (`reduce`, 4×4 `gemm`, SPD `potrf` + two `trsv`), launched `<<<1,32>>>` | pure SIMT |
-| [`07_pcg_solve.cu`](07_pcg_solve.cu) | block-tridiagonal solves on one system: iterative `glass::block::pcg` (`[L\|D\|R]` strips, padded vectors, block-Jacobi preconditioner) and direct `glass::block::bdsv`, compared | pure SIMT |
-| [`08_backend_picker.cu`](08_backend_picker.cu) | query one `execution_plan` with `glass::recommend()`, then dispatch a real SPD solve to its scope and launch packing | pure SIMT |
-| [`09_gemm_strided.cu`](09_gemm_strided.cu) | `gemm_strided` — GEMM on column-major sub-blocks with explicit leading dims | pure SIMT |
-| [`10_ldlt_solve.cu`](10_ldlt_solve.cu) | symmetric-**indefinite** solve `ldlt` + `ldlt_solve`, plus the `CHECK=true` failure flag + **inertia** reporting (`ldlt_scratch_bytes`) | pure SIMT |
-| [`11_riccati_gain.cu`](11_riccati_gain.cu) | LQR feedback gain `K = (R + BᵀPB)⁻¹(BᵀPA)` via `riccati_gain`, smem sized by `riccati_scratch_bytes<T,NX,NU>()` | pure SIMT |
-| [`12_inv.cu`](12_inv.cu) | matrix inversion on the augmented `[A \| I]` layout: `inv` (+ `inv_scratch_bytes`), and the robust `inv_pivoted` recovering a zero leading pivot | pure SIMT |
-| [`13_thread_pack.cu`](13_thread_pack.cu) | the `glass::thread::` tier: 4096 N=6 SPD solves, one problem per THREAD (32 packed per warp), launch shape from `recommend()` | pure SIMT |
-| [`14_spatial_dynamics.cu`](14_spatial_dynamics.cu) | Featherstone spatial cross products (the RNEA inner loop): fused `motion_cross_mul`/`force_cross_mul` vs materialize-6×6 + `gemv` | pure SIMT |
-| [`15_floating_base_retract.cu`](15_floating_base_retract.cu) | batched SE(3) manifold integration at thread scope (`se3_retract`): unit-norm drift-free, one-parameter-subgroup check | pure SIMT |
-| [`16_mppi_weights.cu`](16_mppi_weights.cu) | the MPPI weight update: `softmax` + `argmin` per controller block, bit-identical across block sizes | pure SIMT |
-| [`17_cone_projection.cu`](17_cone_projection.cu) | friction-cone AL constraint step: `soc_project` + `al_soc_value`/`al_hinge_value`, projection-orthogonality checks | pure SIMT |
-| [`18_collision_spheres.cu`](18_collision_spheres.cu) | sphere narrow phase: `transform_sphere` → `sphere_box_dist` → `smooth_hinge` cost chain | pure SIMT |
-| [`19_best_fit_rotation.cu`](19_best_fit_rotation.cu) | batched Wahba/Kabsch alignment: cross-covariance → `thread::closest_rotation`, verified vs ground-truth rotations | pure SIMT |
-| [`20_psd_project.cu`](20_psd_project.cu) | make indefinite Hessians positive definite with `psd_project` (eigenvalue clip, fixed sweeps), checked against a closed-form result | pure SIMT |
-| [`21_general_solve.cu`](21_general_solve.cu) | general non-symmetric solve with pivoted LU `gesv`, on matrices with a zero leading pivot, with the `CHECK` flag | pure SIMT |
-| [`22_gauss_newton_fit.cu`](22_gauss_newton_fit.cu) | batched nonlinear least squares: one warp per problem iterates `warp::gn_step` to fit a sphere | pure SIMT |
+| File | Shows |
+|------|-------|
+| [`00_quickstart.cu`](00_quickstart.cu) | the first program: 1000 4×4 `gemm` products at block scope and at warp scope, checked exactly against the host |
+| [`01_vector_ops.cu`](01_vector_ops.cu) | runtime-length `axpy`, `reduce`, the warp-shuffle `reduce_fast` with `reduce_fast_scratch_bytes`, and `nrm2` at block and warp scope |
+| [`02_gemm_conventions.cu`](02_gemm_conventions.cu) | GEMM in full: the BLAS convention on a non-square shape, both size overloads, the four transpose combinations, row-major as a transpose, the `glass::cgrps::` spelling, `gemm_strided` with leading dimensions, and `gemm_dispatch` with its shared-memory helper |
+| [`03_nvidia_gemm.cu`](03_nvidia_gemm.cu) | the cuBLASDx-backed `glass::nvidia::block::gemm` (requires MathDx) |
 
-**Every example is pure SIMT except `05_nvidia_gemm.cu`**, which needs MathDx
-(cuBLASDx); skip it if you don't have MathDx installed.
+## Scopes and launch shape
+
+| File | Shows |
+|------|-------|
+| [`04_warp_ops.cu`](04_warp_ops.cu) | one problem per warp: `warp::reduce`, a 4×4 `warp::gemm`, and an SPD solve from `warp::potrf` and `warp::trsv` |
+| [`05_thread_pack.cu`](05_thread_pack.cu) | one problem per thread: 4096 6×6 SPD solves with `thread::posv`, launch shape from `recommend()` |
+| [`06_backend_picker.cu`](06_backend_picker.cu) | ask `glass::recommend()` for an `execution_plan`, then launch an SPD solve at the scope and packing it names |
+
+## Solvers
+
+| File | Shows |
+|------|-------|
+| [`07_ldlt_solve.cu`](07_ldlt_solve.cu) | symmetric indefinite solve with `ldlt` and `ldlt_solve`, the `CHECK` failure flag, and the inertia |
+| [`08_general_solve.cu`](08_general_solve.cu) | general solve with pivoted LU `gesv` on matrices with a zero leading pivot, with the `CHECK` flag |
+| [`09_inv.cu`](09_inv.cu) | inverse on the augmented `[A \\| I]` layout with `inv`, and `inv_pivoted` on a zero leading pivot |
+| [`10_psd_project.cu`](10_psd_project.cu) | make indefinite Hessians positive definite with `psd_project`, checked against a closed form |
+| [`11_pcg_solve.cu`](11_pcg_solve.cu) | one block-tridiagonal system solved two ways, iterative `pcg` and direct `bdsv`, and compared |
+| [`12_riccati_gain.cu`](12_riccati_gain.cu) | the LQR gain `(R + BᵀPB)⁻¹(BᵀPA)` in one `riccati_gain` call |
+| [`13_gauss_newton_fit.cu`](13_gauss_newton_fit.cu) | nonlinear least squares: one warp per problem iterates `warp::gn_step` to fit a sphere |
+
+## Robotics
+
+| File | Shows |
+|------|-------|
+| [`14_spatial_dynamics.cu`](14_spatial_dynamics.cu) | one link of recursive Newton-Euler: `motion_transform_mul`, `motion_cross_mul`, `spatial_inertia_mul`, `force_cross_mul`, `force_transform_mul`, checked against dense 6×6 matrices in double |
+| [`15_floating_base_retract.cu`](15_floating_base_retract.cu) | integrate floating-base poses with `thread::se3_retract`; the quaternion stays unit |
+| [`16_pose_error.cu`](16_pose_error.cu) | goal error between two poses with `pose_error` in the local and world frames, `quat_angle`, `quat_rotate`, `quat_retract` |
+| [`17_cone_projection.cu`](17_cone_projection.cu) | constraint terms: `soc_project` and `al_soc_value` for a friction cone, `al_interval_value` and `al_interval_grad_hess` for bounds, and the relaxed log barrier |
+| [`18_collision_spheres.cu`](18_collision_spheres.cu) | sphere collision cost: `transform_sphere`, `sphere_box_dist`, `smooth_hinge` |
+| [`19_best_fit_rotation.cu`](19_best_fit_rotation.cu) | best-fit rotation between point sets with `thread::closest_rotation` |
+| [`20_mppi_weights.cu`](20_mppi_weights.cu) | the MPPI weight update with `softmax` and `argmin`, identical across block sizes |
 
 ## Building
 
-The easy way (auto-detects your GPU arch; skips 05 unless `MATHDX_ROOT` is set):
+The easy way (auto-detects your GPU arch; skips 03 unless `MATHDX_ROOT` is set):
 
 ```bash
 cd examples
@@ -63,7 +70,7 @@ build **from inside `examples/`** with `-I..` and the `-arch` matching your GPU:
 nvcc -std=c++17 -arch=sm_75 -I.. 00_quickstart.cu -o quickstart && ./quickstart
 ```
 
-### The MathDx example (05) — extra flags
+### The MathDx example (03)
 
 Install MathDx and set `MATHDX_ROOT` first — see
 [`../bench/INSTALL.md`](../bench/INSTALL.md). Then:
@@ -74,7 +81,7 @@ nvcc -std=c++17 -arch=sm_86 -I.. \
      --expt-relaxed-constexpr -Xptxas -O1 \
      -I$MATHDX_ROOT/include \
      -I$MATHDX_ROOT/external/cutlass/include \
-     05_nvidia_gemm.cu -o nvidia_gemm && ./nvidia_gemm
+     03_nvidia_gemm.cu -o nvidia_gemm && ./nvidia_gemm
 ```
 
 | Flag | Why |
@@ -95,8 +102,8 @@ nvcc -std=c++17 -arch=sm_86 -I.. \
 
 - **One block per data item.** Every GLASS function assumes it runs inside a
   single CUDA block; most examples launch `<<<1, threads>>>`. To process many
-  independent items, launch one block each (`<<<num_items, threads>>>`) — the
-  batched demos (13, 15–19) do exactly that.
+  independent items, launch one block each (`<<<num_items, threads>>>`) — most
+  of the solver and robotics examples do that.
 - **Column-major by default.** Matrices are Fortran/column-major (`A[row +
   col*m]`), matching cuBLAS / Eigen. GEMM follows the standard BLAS convention
   (`C` is M×N, contraction K) with `TRANSPOSE_A` / `TRANSPOSE_B` / `ROW_MAJOR_C`
