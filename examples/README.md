@@ -39,6 +39,9 @@ check and a NaN-preserving maximum. It is not part of GLASS.
 | [`17_cone_projection.cu`](17_cone_projection.cu) | friction-cone AL constraint step: `soc_project` + `al_soc_value`/`al_hinge_value`, projection-orthogonality checks | pure SIMT |
 | [`18_collision_spheres.cu`](18_collision_spheres.cu) | sphere narrow phase: `transform_sphere` → `sphere_box_dist` → `smooth_hinge` cost chain | pure SIMT |
 | [`19_best_fit_rotation.cu`](19_best_fit_rotation.cu) | batched Wahba/Kabsch alignment: cross-covariance → `thread::closest_rotation`, verified vs ground-truth rotations | pure SIMT |
+| [`20_psd_project.cu`](20_psd_project.cu) | make indefinite Hessians positive definite with `psd_project` (eigenvalue clip, fixed sweeps), checked against a closed-form result | pure SIMT |
+| [`21_general_solve.cu`](21_general_solve.cu) | general non-symmetric solve with pivoted LU `gesv`, on matrices with a zero leading pivot, with the `CHECK` flag | pure SIMT |
+| [`22_gauss_newton_fit.cu`](22_gauss_newton_fit.cu) | batched nonlinear least squares: one warp per problem iterates `warp::gn_step` to fit a sphere | pure SIMT |
 
 **Every example is pure SIMT except `05_nvidia_gemm.cu`**, which needs MathDx
 (cuBLASDx); skip it if you don't have MathDx installed.

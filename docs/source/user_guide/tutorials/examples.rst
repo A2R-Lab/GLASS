@@ -96,6 +96,18 @@ which requires MathDx.
    * - ``19_best_fit_rotation``
      - batched Wahba/Kabsch via ``thread::closest_rotation``
      - pure SIMT
+   * - ``20_psd_project``
+     - make indefinite Hessians positive definite with ``psd_project``,
+       checked against a closed-form result
+     - pure SIMT
+   * - ``21_general_solve``
+     - general non-symmetric solve with pivoted LU ``gesv`` on matrices with a
+       zero leading pivot
+     - pure SIMT
+   * - ``22_gauss_newton_fit``
+     - batched nonlinear least squares: one warp per problem iterates
+       ``warp::gn_step``
+     - pure SIMT
 
 Build and run
 -------------
@@ -228,4 +240,22 @@ Sources
 ~~~~~~~~~~~~~~~~~~~~
 
 .. literalinclude:: ../../../../examples/19_best_fit_rotation.cu
+   :language: cuda
+
+20_psd_project
+~~~~~~~~~~~~~~
+
+.. literalinclude:: ../../../../examples/20_psd_project.cu
+   :language: cuda
+
+21_general_solve
+~~~~~~~~~~~~~~~~
+
+.. literalinclude:: ../../../../examples/21_general_solve.cu
+   :language: cuda
+
+22_gauss_newton_fit
+~~~~~~~~~~~~~~~~~~~
+
+.. literalinclude:: ../../../../examples/22_gauss_newton_fit.cu
    :language: cuda
