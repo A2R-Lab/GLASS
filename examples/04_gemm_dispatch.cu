@@ -12,6 +12,10 @@
 #include <cstdio>
 #include <cuda_runtime.h>
 
+// Stop with a message if a CUDA call fails.
+#define CUDA_OK(call) do { cudaError_t e_ = (call); if (e_ != cudaSuccess) { \
+    fprintf(stderr, "%s failed: %s\n", #call, cudaGetErrorString(e_)); return 1; } } while (0)
+
 // have_smem != 0 => the launch reserved dynamic shared memory for the tiles.
 __global__ void dispatch_kernel(float *A, float *B, float *C,
                                 int m, int n, int k, int have_smem) {
@@ -33,11 +37,11 @@ int main() {
     for (int i = 0; i < n * k; ++i) hB[i] = static_cast<float>(i);
 
     float *dA, *dB, *dC;
-    cudaMalloc(&dA, sizeof(hA));
-    cudaMalloc(&dB, sizeof(hB));
-    cudaMalloc(&dC, sizeof(hC));
-    cudaMemcpy(dA, hA, sizeof(hA), cudaMemcpyHostToDevice);
-    cudaMemcpy(dB, hB, sizeof(hB), cudaMemcpyHostToDevice);
+    CUDA_OK(cudaMalloc(&dA, sizeof(hA)));
+    CUDA_OK(cudaMalloc(&dB, sizeof(hB)));
+    CUDA_OK(cudaMalloc(&dC, sizeof(hC)));
+    CUDA_OK(cudaMemcpy(dA, hA, sizeof(hA), cudaMemcpyHostToDevice));
+    CUDA_OK(cudaMemcpy(dB, hB, sizeof(hB), cudaMemcpyHostToDevice));
 
     // Host: how many shared bytes does the dispatched path need?
     size_t smem = glass_gemm_dispatch_smem<float>(m, n, threads);
@@ -45,9 +49,9 @@ int main() {
            smem ? "tiled path" : "plain path");
 
     dispatch_kernel<<<1, threads, smem>>>(dA, dB, dC, m, n, k, smem > 0 ? 1 : 0);
-    cudaDeviceSynchronize();
+    CUDA_OK(cudaGetLastError()); CUDA_OK(cudaDeviceSynchronize());
 
-    cudaMemcpy(hC, dC, sizeof(hC), cudaMemcpyDeviceToHost);
+    CUDA_OK(cudaMemcpy(hC, dC, sizeof(hC), cudaMemcpyDeviceToHost));
     printf("C = I*B -> C[0]=%.0f C[5]=%.0f C[15]=%.0f (expect 0 5 15)\n",
            hC[0], hC[5], hC[15]);
 

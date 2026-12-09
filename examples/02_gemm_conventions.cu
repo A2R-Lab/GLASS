@@ -27,6 +27,13 @@
 #include <cstring>
 #include <cuda_runtime.h>
 
+// max that keeps a NaN, so a non-finite result cannot pass a "< tol" check
+__host__ __device__ inline float nan_max(float a, float b) {
+    if (a != a) return a;
+    if (b != b) return b;
+    return a > b ? a : b;
+}
+
 static constexpr int M = 2, N = 3, K = 4;
 
 // ─── §1  the four transpose combos (compile-time-size overload) ──────────────
@@ -98,9 +105,9 @@ int main() {
         else                 run<true ,true ><<<1,64>>>(dA, dB, dC);
         cudaDeviceSynchronize();
         cudaMemcpy(C, dC, sizeof(C), cudaMemcpyDeviceToHost);
-        float md = 0; for (int i = 0; i < M*N; i++) md = fmaxf(md, fabsf(C[i] - ref_C[i]));
+        float md = 0; for (int i = 0; i < M*N; i++) md = nan_max(md, fabsf(C[i] - ref_C[i]));
         printf("  %s  max_err=%.2e  %s\n", names[combo], md, md < 1e-5 ? "ok" : "FAIL");
-        bad += (md >= 1e-5);
+        bad += !(md < 1e-5);
     }
 
     // §2 — runtime-size overload matches the compile-time one.
@@ -108,9 +115,9 @@ int main() {
     cudaMemcpy(dB, B_n, sizeof(B_n), cudaMemcpyHostToDevice);
     run_rt<<<1,64>>>(dA, dB, dC, M, N, K); cudaDeviceSynchronize();
     cudaMemcpy(C, dC, sizeof(C), cudaMemcpyDeviceToHost);
-    { float md = 0; for (int i = 0; i < M*N; i++) md = fmaxf(md, fabsf(C[i] - ref_C[i]));
+    { float md = 0; for (int i = 0; i < M*N; i++) md = nan_max(md, fabsf(C[i] - ref_C[i]));
       printf("  runtime-size overload  max_err=%.2e  %s\n", md, md < 1e-5 ? "ok" : "FAIL");
-      bad += (md >= 1e-5); }
+      bad += !(md < 1e-5); }
 
     // §3 — row-major A via TRANSPOSE_A is BIT-identical to col-major NN.
     float C_nn[M*N], C_ta[M*N];
@@ -131,9 +138,9 @@ int main() {
     cudaMemcpy(dA, A_n, sizeof(A_n), cudaMemcpyHostToDevice);
     run_cgrps<<<1,64>>>(dA, dB, dC); cudaDeviceSynchronize();
     cudaMemcpy(C, dC, sizeof(C), cudaMemcpyDeviceToHost);
-    { float md = 0; for (int i = 0; i < M*N; i++) md = fmaxf(md, fabsf(C[i] - ref_C[i]));
+    { float md = 0; for (int i = 0; i < M*N; i++) md = nan_max(md, fabsf(C[i] - ref_C[i]));
       printf("  glass::cgrps::gemm     max_err=%.2e  %s\n", md, md < 1e-5 ? "ok" : "FAIL");
-      bad += (md >= 1e-5); }
+      bad += !(md < 1e-5); }
 
     cudaFree(dA); cudaFree(dB); cudaFree(dC);
     printf(bad ? "FAIL\n" : "PASS\n");

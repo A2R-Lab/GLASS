@@ -23,6 +23,13 @@
 #include <cmath>
 #include <cuda_runtime.h>
 
+// max that keeps a NaN, so a non-finite result cannot pass a "< tol" check
+static inline double nan_max(double a, double b) {
+    if (a != a) return a;
+    if (b != b) return b;
+    return a > b ? a : b;
+}
+
 constexpr int P  = 4096;   // independent alignment problems
 constexpr int NC = 8;      // correspondences per problem
 
@@ -99,21 +106,21 @@ int main() {
     for (int p = 0; p < P; p++) {
         for (int k = 0; k < 9; k++) {
             double d = fabs((double)hR1[(size_t)p*9 + k] - Rtrue[p][k]);
-            if (d > worst_fit) worst_fit = d;
+            worst_fit = nan_max(worst_fit, d);
             double dd = fabs((double)hR2[(size_t)p*9 + k] - Rtrue[p][k]);
-            if (dd > worst_drift) worst_drift = dd;
+            worst_drift = nan_max(worst_drift, dd);
         }
         const float* R = hR2 + (size_t)p*9;   // orthonormality + det of the cleanup
         double det = (double)R[0]*((double)R[4]*R[8] - (double)R[5]*R[7])
                    - (double)R[3]*((double)R[1]*R[8] - (double)R[2]*R[7])
                    + (double)R[6]*((double)R[1]*R[5] - (double)R[2]*R[4]);
-        if (fabs(det - 1.0) > worst_det) worst_det = fabs(det - 1.0);
+        worst_det = nan_max(worst_det, fabs(det - 1.0));
         for (int i = 0; i < 3; i++)
             for (int j = 0; j < 3; j++) {
                 double dot = 0.0;
                 for (int k = 0; k < 3; k++) dot += (double)R[i*3 + k]*R[j*3 + k];
                 double e = fabs(dot - (i == j ? 1.0 : 0.0));
-                if (e > worst_orth) worst_orth = e;
+                worst_orth = nan_max(worst_orth, e);
             }
     }
     printf("align: worst |R - R_true|     = %.3e  (exact correspondences)\n", worst_fit);

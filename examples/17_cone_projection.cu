@@ -21,6 +21,13 @@
 #include <cmath>
 #include <cuda_runtime.h>
 
+// max that keeps a NaN, so a non-finite result cannot pass a "< tol" check
+__host__ __device__ inline float nan_max(float a, float b) {
+    if (a != a) return a;
+    if (b != b) return b;
+    return a > b ? a : b;
+}
+
 constexpr int P = 2048;    // (row-group, knot) pairs
 constexpr int M = 4;       // cone dimension: normal + 3 tangential rows
 constexpr float RHO = 1.7f;
@@ -36,7 +43,7 @@ __global__ void k_al_step(const float* g, const float* lam, float* proj,
     glass::thread::soc_project<float>(w, pr, M);
     glass::thread::soc_project<float>(pr, pr2, M);
     float gap = 0.f;
-    for (int i = 0; i < M; i++) { proj[M*p + i] = pr[i]; gap = fmaxf(gap, fabsf(pr2[i] - pr[i])); }
+    for (int i = 0; i < M; i++) { proj[M*p + i] = pr[i]; gap = nan_max(gap, fabsf(pr2[i] - pr[i])); }
     idem_gap[p] = gap;
     // AL merit value for the cone row
     val[p] = glass::block::al_soc_value<float>(g + M*p, lam + M*p, RHO, M);
@@ -86,12 +93,12 @@ int main() {
         }
         double orth = 0;
         for (int i = 0; i < M; i++) {
-            max_proj = fmaxf(max_proj, fabsf(proj[M*p + i] - (float)ref[i]));
+            max_proj = nan_max(max_proj, fabsf(proj[M*p + i] - (float)ref[i]));
             orth += (double)proj[M*p + i]*((double)proj[M*p + i] - w[i]);
         }
-        max_orth = fmaxf(max_orth, fabsf((float)orth));
-        max_hinge = fmaxf(max_hinge, hinge_gap[p]);
-        max_idem = fmaxf(max_idem, idem_gap[p]);
+        max_orth = nan_max(max_orth, fabsf((float)orth));
+        max_hinge = nan_max(max_hinge, hinge_gap[p]);
+        max_idem = nan_max(max_idem, idem_gap[p]);
     }
     printf("proj err %.3g   idempotence %.3g   orthogonality %.3g   m=1 hinge gap %.3g\n",
            max_proj, max_idem, max_orth, max_hinge);

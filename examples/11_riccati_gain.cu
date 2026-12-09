@@ -19,6 +19,13 @@
 #include <cmath>
 #include <cuda_runtime.h>
 
+// max that keeps a NaN, so a non-finite result cannot pass a "< tol" check
+__host__ __device__ inline float nan_max(float a, float b) {
+    if (a != a) return a;
+    if (b != b) return b;
+    return a > b ? a : b;
+}
+
 static constexpr int NX = 4, NU = 2;
 
 __global__ void k_riccati(const float* P, const float* A, const float* B,
@@ -92,7 +99,7 @@ int main() {
     cudaMemcpy(K, dK, sizeof(K), cudaMemcpyDeviceToHost);
     cudaMemcpy(&fail, dfail, sizeof(int), cudaMemcpyDeviceToHost);
 
-    float md = 0; for (int i = 0; i < NU*NX; i++) md = fmaxf(md, fabsf(K[i] - ref_K[i]));
+    float md = 0; for (int i = 0; i < NU*NX; i++) md = nan_max(md, fabsf(K[i] - ref_K[i]));
     printf("  riccati_gain (NX=%d, NU=%d, smem=%zu B)  fail=%d  max_err vs CPU = %.2e\n",
            NX, NU, smem, fail, md);
     for (int r = 0; r < NU; r++)

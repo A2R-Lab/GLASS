@@ -20,6 +20,13 @@
 #include <cmath>
 #include <cuda_runtime.h>
 
+// max that keeps a NaN, so a non-finite result cannot pass a "< tol" check
+__host__ __device__ inline float nan_max(float a, float b) {
+    if (a != a) return a;
+    if (b != b) return b;
+    return a > b ? a : b;
+}
+
 constexpr int N = 6;        // per-problem size: a 6-DOF arm's normal equations
 constexpr int P = 4096;     // independent problems
 
@@ -66,7 +73,7 @@ int main() {
         for (int r = 0; r < N; r++) {
             float s = 0.f;
             for (int c = 0; c < N; c++) s += hA[p * N * N + r + c * N] * hx[p * N + c];
-            worst = fmaxf(worst, fabsf(s - hb[p * N + r]));
+            worst = nan_max(worst, fabsf(s - hb[p * N + r]));
         }
     }
     printf("thread-packed posv: %d problems of N=%d at TPB=%u, worst |Ax-b| = %.2e -> %s\n",

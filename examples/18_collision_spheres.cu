@@ -22,6 +22,13 @@
 #include <cmath>
 #include <cuda_runtime.h>
 
+// max that keeps a NaN, so a non-finite result cannot pass a "< tol" check
+__host__ __device__ inline float nan_max(float a, float b) {
+    if (a != a) return a;
+    if (b != b) return b;
+    return a > b ? a : b;
+}
+
 constexpr int P = 4096;
 constexpr float ETA = 0.05f;   // activation width
 
@@ -86,7 +93,7 @@ int main() {
             osum += fmax(q[i], 0.0)*fmax(q[i], 0.0);
         }
         double ref = sqrt(osum) + fmin(omax, 0.0) - hs[4*p + 3];
-        maxerr = fmaxf(maxerr, fabsf(dist[p] - (float)ref));
+        maxerr = nan_max(maxerr, fabsf(dist[p] - (float)ref));
         if (ref < 0) inside++;
         float want = dist[p] <= 0 ? -dist[p] + ETA/2
                    : (dist[p] >= ETA ? 0.f : (dist[p] - ETA)*(dist[p] - ETA)/(2*ETA));

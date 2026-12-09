@@ -25,6 +25,10 @@
 #include <cstdio>
 #include <cuda_runtime.h>
 
+// Stop with a message if a CUDA call fails.
+#define CUDA_OK(call) do { cudaError_t e_ = (call); if (e_ != cudaSuccess) { \
+    fprintf(stderr, "%s failed: %s\n", #call, cudaGetErrorString(e_)); return 1; } } while (0)
+
 constexpr int M = 16, N = 16, K = 16;
 
 // Host-queryable, constexpr: the thread count + shared bytes cuBLASDx wants.
@@ -44,17 +48,17 @@ int main() {
     for (int i = 0; i < N * K; ++i) hB[i] = static_cast<float>(i);
 
     float *dA, *dB, *dC;
-    cudaMalloc(&dA, sizeof(hA));
-    cudaMalloc(&dB, sizeof(hB));
-    cudaMalloc(&dC, sizeof(hC));
-    cudaMemcpy(dA, hA, sizeof(hA), cudaMemcpyHostToDevice);
-    cudaMemcpy(dB, hB, sizeof(hB), cudaMemcpyHostToDevice);
+    CUDA_OK(cudaMalloc(&dA, sizeof(hA)));
+    CUDA_OK(cudaMalloc(&dB, sizeof(hB)));
+    CUDA_OK(cudaMalloc(&dC, sizeof(hC)));
+    CUDA_OK(cudaMemcpy(dA, hA, sizeof(hA), cudaMemcpyHostToDevice));
+    CUDA_OK(cudaMemcpy(dB, hB, sizeof(hB), cudaMemcpyHostToDevice));
 
     // Launch with the EXACT thread count + smem cuBLASDx picked.
     nvidia_gemm<<<1, THREADS, SMEM>>>(dA, dB, dC);
-    cudaDeviceSynchronize();
+    CUDA_OK(cudaGetLastError()); CUDA_OK(cudaDeviceSynchronize());
 
-    cudaMemcpy(hC, dC, sizeof(hC), cudaMemcpyDeviceToHost);
+    CUDA_OK(cudaMemcpy(hC, dC, sizeof(hC), cudaMemcpyDeviceToHost));
     printf("glass::nvidia::block::gemm  C = I*B  (threads=%u smem=%zu)\n",
            (unsigned)THREADS, (size_t)SMEM);
     printf("C[0]=%.0f C[17]=%.0f C[255]=%.0f (expect 0 17 255)\n",

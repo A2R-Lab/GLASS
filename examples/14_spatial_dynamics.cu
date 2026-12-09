@@ -25,6 +25,13 @@
 #include <cmath>
 #include <cuda_runtime.h>
 
+// max that keeps a NaN, so a non-finite result cannot pass a "< tol" check
+__host__ __device__ inline float nan_max(float a, float b) {
+    if (a != a) return a;
+    if (b != b) return b;
+    return a > b ? a : b;
+}
+
 constexpr int P = 512;   // links × timesteps in flight
 
 // FUSED: y = crm(v)·x, f_out = crf(v)·f — no matrices materialized.
@@ -73,8 +80,8 @@ int main() {
 
     float maxerr = 0.f;
     for (int i = 0; i < P*6; i++) {
-        maxerr = fmaxf(maxerr, fabsf(y1[i] - y2[i]));
-        maxerr = fmaxf(maxerr, fabsf(f1[i] - f2[i]));
+        maxerr = nan_max(maxerr, fabsf(y1[i] - y2[i]));
+        maxerr = nan_max(maxerr, fabsf(f1[i] - f2[i]));
     }
     printf("fused vs composed max |diff| = %.3g  ->  %s\n", maxerr,
            maxerr < 1e-5f ? "PASS" : "FAIL");

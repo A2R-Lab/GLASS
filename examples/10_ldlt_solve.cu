@@ -21,6 +21,13 @@
 #include <cmath>
 #include <cuda_runtime.h>
 
+// max that keeps a NaN, so a non-finite result cannot pass a "< tol" check
+__host__ __device__ inline float nan_max(float a, float b) {
+    if (a != a) return a;
+    if (b != b) return b;
+    return a > b ? a : b;
+}
+
 static constexpr int N  = 4;   // indefinite 4x4 system
 static constexpr int NZ = 2;   // zero-pivot demo matrix
 
@@ -66,7 +73,7 @@ int main() {
     cudaMemcpy(&fail, dfail, sizeof(int), cudaMemcpyDeviceToHost);
     cudaMemcpy(inertia, dinertia, sizeof(inertia), cudaMemcpyDeviceToHost);
 
-    float md = 0; for (int i = 0; i < N; i++) md = fmaxf(md, fabsf(hx[i] - x_true[i]));
+    float md = 0; for (int i = 0; i < N; i++) md = nan_max(md, fabsf(hx[i] - x_true[i]));
     printf("  ldlt + ldlt_solve   x = %.3f %.3f %.3f %.3f  max_err=%.2e  %s\n",
            hx[0], hx[1], hx[2], hx[3], md, md < 1e-4f ? "ok" : "FAIL");
     printf("  CHECK (good A)      fail=%d  inertia={%d,%d,%d} (expect 0, {2,2,0})\n",

@@ -24,6 +24,13 @@
 #include <cmath>
 #include <cuda_runtime.h>
 
+// max that keeps a NaN, so a non-finite result cannot pass a "< tol" check
+__host__ __device__ inline float nan_max(float a, float b) {
+    if (a != a) return a;
+    if (b != b) return b;
+    return a > b ? a : b;
+}
+
 constexpr int P = 4096;
 constexpr int K = 200;
 constexpr float DT = 0.01f;
@@ -84,11 +91,11 @@ int main() {
     for (int p = 0; p < P; p++) {
         float n = 0;
         for (int i = 0; i < 4; i++) n += out[7*p + 3 + i]*out[7*p + 3 + i];
-        max_norm_err = fmaxf(max_norm_err, fabsf(sqrtf(n) - 1.f));
+        max_norm_err = nan_max(max_norm_err, fabsf(sqrtf(n) - 1.f));
         // one-parameter subgroup: K small steps == one K·(ω dt) retract (sign-free)
         float dot = 0;
         for (int i = 0; i < 4; i++) dot += out[7*p + 3 + i]*q1[4*p + i];
-        max_sub_err = fmaxf(max_sub_err, fabsf(fabsf(dot) - 1.f));
+        max_sub_err = nan_max(max_sub_err, fabsf(fabsf(dot) - 1.f));
     }
     printf("unit-norm drift after %d steps: %.3g   subgroup gap: %.3g  ->  %s\n",
            K, max_norm_err, max_sub_err,

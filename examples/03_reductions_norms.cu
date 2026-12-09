@@ -72,7 +72,7 @@ int main() {
     k_nrm2_warp<<<1, 32>>>(N, dx, dout); cudaDeviceSynchronize();
     cudaMemcpy(&warp_r, dout, sizeof(float), cudaMemcpyDeviceToHost);
     printf("  nrm2 block=%.6f  warp=%.6f  expected=%.6f\n", block_r, warp_r, nrm_expected);
-    bad += (fabsf(block_r - nrm_expected) >= 1e-5) + (fabsf(warp_r - nrm_expected) >= 1e-5);
+    bad += !(fabsf(block_r - nrm_expected) < 1e-5) + !(fabsf(warp_r - nrm_expected) < 1e-5);
 
     cudaFree(dx); cudaFree(dout); cudaFree(dscr);
     printf(bad ? "FAIL\n" : "PASS\n");

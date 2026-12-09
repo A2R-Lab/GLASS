@@ -9,9 +9,12 @@
 // mismatch.
 
 #include "glass.cuh"
-#include <cmath>
 #include <cstdio>
 #include <cuda_runtime.h>
+
+// Stop with a message if a CUDA call fails.
+#define CUDA_OK(call) do { cudaError_t e_ = (call); if (e_ != cudaSuccess) { \
+    fprintf(stderr, "%s failed: %s\n", #call, cudaGetErrorString(e_)); return 1; } } while (0)
 
 constexpr int N = 4;          // matrices are N x N
 constexpr int NPROB = 1000;   // independent problems
@@ -22,7 +25,8 @@ __global__ void block_kernel(const float *A, const float *B, float *C) {
     glass::block::gemm<float, N, N, N>(1.f, A + p*N*N, B + p*N*N, 0.f, C + p*N*N);
 }
 
-// Warp scope: one full 32-lane warp owns one problem.
+// Warp scope: one full 32-lane warp owns one problem. Here each block is one
+// warp; examples/13_thread_pack.cu and 08_backend_picker.cu show denser packing.
 __global__ void warp_kernel(const float *A, const float *B, float *C) {
     const int p = blockIdx.x;                       // one 32-thread block = one warp
     glass::warp::gemm<float, N, N, N>(1.f, A + p*N*N, B + p*N*N, 0.f, C + p*N*N);
@@ -45,25 +49,27 @@ int main() {
             }
 
     float *dA, *dB, *dC;
-    cudaMalloc(&dA, len * sizeof(float));
-    cudaMalloc(&dB, len * sizeof(float));
-    cudaMalloc(&dC, len * sizeof(float));
-    cudaMemcpy(dA, hA, len * sizeof(float), cudaMemcpyHostToDevice);
-    cudaMemcpy(dB, hB, len * sizeof(float), cudaMemcpyHostToDevice);
+    CUDA_OK(cudaMalloc(&dA, len * sizeof(float)));
+    CUDA_OK(cudaMalloc(&dB, len * sizeof(float)));
+    CUDA_OK(cudaMalloc(&dC, len * sizeof(float)));
+    CUDA_OK(cudaMemcpy(dA, hA, len * sizeof(float), cudaMemcpyHostToDevice));
+    CUDA_OK(cudaMemcpy(dB, hB, len * sizeof(float), cudaMemcpyHostToDevice));
 
     bool ok = true;
     for (int scope = 0; scope < 2; ++scope) {
-        cudaMemset(dC, 0, len * sizeof(float));
+        CUDA_OK(cudaMemset(dC, 0, len * sizeof(float)));
         if (scope == 0) block_kernel<<<NPROB, 64>>>(dA, dB, dC);   // any thread count is legal
         else            warp_kernel<<<NPROB, 32>>>(dA, dB, dC);    // exactly one warp
-        cudaDeviceSynchronize();
-        cudaMemcpy(hC, dC, len * sizeof(float), cudaMemcpyDeviceToHost);
+        CUDA_OK(cudaGetLastError()); CUDA_OK(cudaDeviceSynchronize());
+        CUDA_OK(cudaMemcpy(hC, dC, len * sizeof(float), cudaMemcpyDeviceToHost));
 
-        float err = 0.f;
-        for (int i = 0; i < len; ++i) err = fmaxf(err, fabsf(hC[i] - ref[i]));
-        const bool pass = err < 1e-3f;
-        printf("%s scope: %d problems, max |C - ref| = %.1e  %s\n",
-               scope == 0 ? "block" : "warp ", NPROB, err, pass ? "OK" : "FAIL");
+        // The inputs are small integers, so every product and sum is exact in
+        // float and the result must equal the reference element for element.
+        int wrong = 0;
+        for (int i = 0; i < len; ++i) wrong += !(hC[i] == ref[i]);
+        const bool pass = wrong == 0;
+        printf("%s scope: %d problems, %d wrong entries  %s\n",
+               scope == 0 ? "block" : "warp ", NPROB, wrong, pass ? "OK" : "FAIL");
         ok = ok && pass;
     }
 

@@ -9,8 +9,20 @@
 
 #include "glass.cuh"
 #include "glass-defaults.cuh"
+#include <cmath>
 #include <cstdio>
 #include <cuda_runtime.h>
+
+// max that keeps a NaN, so a non-finite result cannot pass a "< tol" check
+__host__ __device__ inline float nan_max(float a, float b) {
+    if (a != a) return a;
+    if (b != b) return b;
+    return a > b ? a : b;
+}
+
+// Stop with a message if a CUDA call fails.
+#define CUDA_OK(call) do { cudaError_t e_ = (call); if (e_ != cudaSuccess) { \
+    fprintf(stderr, "%s failed: %s\n", #call, cudaGetErrorString(e_)); return 1; } } while (0)
 
 using glass::op;
 static const char* name(glass::execution_plan p) {
@@ -76,14 +88,15 @@ int main() {
         hA[i+j*N] = m + (i==j ? (float)N : 0.0f);
     }
     for (int i=0;i<N;i++) hb[i] = 1.0f + 0.1f*i;
-    float *dA,*db; cudaMalloc(&dA,N*N*4); cudaMalloc(&db,N*4);
-    cudaMemcpy(dA,hA,N*N*4,cudaMemcpyHostToDevice); cudaMemcpy(db,hb,N*4,cudaMemcpyHostToDevice);
+    float *dA,*db; CUDA_OK(cudaMalloc(&dA,N*N*4)); CUDA_OK(cudaMalloc(&db,N*4));
+    CUDA_OK(cudaMemcpy(dA,hA,N*N*4,cudaMemcpyHostToDevice)); CUDA_OK(cudaMemcpy(db,hb,N*4,cudaMemcpyHostToDevice));
 
     printf("\ndispatch a real solve:\n");
     solve_dispatch<N>(dA, db);
+    CUDA_OK(cudaGetLastError());   // launch or execution failure inside the dispatch
 
-    float hx[N]; cudaMemcpy(hx,db,N*4,cudaMemcpyDeviceToHost);
-    float res=0; for (int i=0;i<N;i++){ float Ax=0; for (int j=0;j<N;j++) Ax+=hA[i+j*N]*hx[j]; float r=Ax-hb[i]; res = r<0?(res<-r?res:-r):(res<r?r:res); }
+    float hx[N]; CUDA_OK(cudaMemcpy(hx,db,N*4,cudaMemcpyDeviceToHost));
+    float res=0; for (int i=0;i<N;i++){ float Ax=0; for (int j=0;j<N;j++) Ax+=hA[i+j*N]*hx[j]; res = nan_max(res, fabsf(Ax-hb[i])); }
     printf("  residual ||A x - b||_inf = %.2e  -> %s\n", res, res < 1e-3f ? "OK" : "FAIL");
 
     cudaFree(dA); cudaFree(db);

@@ -21,6 +21,13 @@
 #include <cmath>
 #include <cuda_runtime.h>
 
+// max that keeps a NaN, so a non-finite result cannot pass a "< tol" check
+__host__ __device__ inline float nan_max(float a, float b) {
+    if (a != a) return a;
+    if (b != b) return b;
+    return a > b ? a : b;
+}
+
 static constexpr int N  = 3;   // well-behaved matrix
 static constexpr int NP = 2;   // zero-leading-pivot matrix
 
@@ -52,7 +59,7 @@ static float inverse_residual(int dim, const float* A, const float* Ainv) {
     for (int c = 0; c < dim; c++)
         for (int r = 0; r < dim; r++) {
             float s = 0; for (int k = 0; k < dim; k++) s += A[r + k*dim] * Ainv[k + c*dim];
-            md = fmaxf(md, fabsf(s - (r == c ? 1.0f : 0.0f)));
+            md = nan_max(md, fabsf(s - (r == c ? 1.0f : 0.0f)));
         }
     return md;
 }

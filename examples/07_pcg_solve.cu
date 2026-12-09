@@ -14,6 +14,17 @@
 #include <cstdio>
 #include <cuda_runtime.h>
 
+// Stop with a message if a CUDA call fails.
+#define CUDA_OK(call) do { cudaError_t e_ = (call); if (e_ != cudaSuccess) { \
+    fprintf(stderr, "%s failed: %s\n", #call, cudaGetErrorString(e_)); return 1; } } while (0)
+
+// max that keeps a NaN, so a non-finite result cannot pass a "< tol" check
+__host__ __device__ inline float nan_max(float a, float b) {
+    if (a != a) return a;
+    if (b != b) return b;
+    return a > b ? a : b;
+}
+
 constexpr int SS  = 2;                 // state_size (block dimension)
 constexpr int KP  = 3;                 // knot_points (number of block-rows)
 constexpr int BRL = 3 * SS;            // columns per strip: [L|D|R]
@@ -53,22 +64,22 @@ int main() {
     for (int i = 0; i < N; ++i) b[SS + i] = 1.0f;
 
     float *dS, *dPinv, *db, *dx; unsigned *diters;
-    cudaMalloc(&dS, sizeof(S));      cudaMalloc(&dPinv, sizeof(Pinv));
-    cudaMalloc(&db, sizeof(b));      cudaMalloc(&dx, sizeof(x));
-    cudaMalloc(&diters, sizeof(unsigned));
-    cudaMemcpy(dS, S, sizeof(S), cudaMemcpyHostToDevice);
-    cudaMemcpy(dPinv, Pinv, sizeof(Pinv), cudaMemcpyHostToDevice);
-    cudaMemcpy(db, b, sizeof(b), cudaMemcpyHostToDevice);
-    cudaMemcpy(dx, x, sizeof(x), cudaMemcpyHostToDevice);
+    CUDA_OK(cudaMalloc(&dS, sizeof(S)));      CUDA_OK(cudaMalloc(&dPinv, sizeof(Pinv)));
+    CUDA_OK(cudaMalloc(&db, sizeof(b)));      CUDA_OK(cudaMalloc(&dx, sizeof(x)));
+    CUDA_OK(cudaMalloc(&diters, sizeof(unsigned)));
+    CUDA_OK(cudaMemcpy(dS, S, sizeof(S), cudaMemcpyHostToDevice));
+    CUDA_OK(cudaMemcpy(dPinv, Pinv, sizeof(Pinv), cudaMemcpyHostToDevice));
+    CUDA_OK(cudaMemcpy(db, b, sizeof(b), cudaMemcpyHostToDevice));
+    CUDA_OK(cudaMemcpy(dx, x, sizeof(x), cudaMemcpyHostToDevice));
 
     const int threads = 32;            // any count is legal; multiples of 32 are the fast path
     size_t smem = glass::block::pcg_scratch_bytes<float, SS, KP>(threads);
     pcg_kernel<<<1, threads, smem>>>(dx, dS, dPinv, db, 100, 1e-6f, 1e-12f, diters);
-    cudaDeviceSynchronize();
+    CUDA_OK(cudaGetLastError()); CUDA_OK(cudaDeviceSynchronize());
 
     unsigned iters;
-    cudaMemcpy(x, dx, sizeof(x), cudaMemcpyDeviceToHost);
-    cudaMemcpy(&iters, diters, sizeof(unsigned), cudaMemcpyDeviceToHost);
+    CUDA_OK(cudaMemcpy(x, dx, sizeof(x), cudaMemcpyDeviceToHost));
+    CUDA_OK(cudaMemcpy(&iters, diters, sizeof(unsigned), cudaMemcpyDeviceToHost));
 
     printf("PCG converged in %u iters; x =", iters);
     for (int i = 0; i < N; ++i) printf(" %.4f", x[SS + i]);   // strip the pads
@@ -79,9 +90,10 @@ int main() {
     float res = 0.f;
     for (int k = 0; k < KP; ++k)
         for (int r = 0; r < SS; ++r) {
-            float acc = -b[SS + k * SS + r];
-            for (int c = 0; c < BRL; ++c) acc += S[k * BRL * SS + r * BRL + c] * x[k * SS + c];
-            res = fmaxf(res, fabsf(acc));
+            double acc = -(double)b[SS + k * SS + r];
+            for (int c = 0; c < BRL; ++c)
+                acc += (double)S[k * BRL * SS + r * BRL + c] * (double)x[k * SS + c];
+            res = nan_max(res, (float)fabs(acc));
         }
     bool ok = res < 1e-5f;
     printf("residual ||S x - b||_inf = %.1e  %s\n", res, ok ? "OK" : "FAIL");

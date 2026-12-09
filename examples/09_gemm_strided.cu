@@ -20,6 +20,13 @@
 #include <cmath>
 #include <cuda_runtime.h>
 
+// max that keeps a NaN, so a non-finite result cannot pass a "< tol" check
+__host__ __device__ inline float nan_max(float a, float b) {
+    if (a != a) return a;
+    if (b != b) return b;
+    return a > b ? a : b;
+}
+
 static constexpr int M = 5, N = 7, K = 3, A_RS = 8, B_RS = 6;  // A_RS>M, B_RS>K
 
 __global__ void run(const float* A, const float* B, float beta, float* C) {
@@ -46,7 +53,7 @@ int main() {
     run<<<1, 64>>>(dA, dB, beta, dC); cudaDeviceSynchronize();
     float out[M*N]; cudaMemcpy(out, dC, sizeof(out), cudaMemcpyDeviceToHost);
 
-    float md = 0; for (int i = 0; i < M*N; i++) md = fmaxf(md, fabsf(out[i] - ref[i]));
+    float md = 0; for (int i = 0; i < M*N; i++) md = nan_max(md, fabsf(out[i] - ref[i]));
     printf("  gemm_strided %dx%dx%d  A_RS=%d B_RS=%d  max_err=%.2e\n", M, N, K, A_RS, B_RS, md);
     cudaFree(dA); cudaFree(dB); cudaFree(dC);
     printf(md < 1e-4 ? "PASS\n" : "FAIL\n");

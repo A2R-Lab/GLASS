@@ -22,10 +22,11 @@ and set ``-arch`` to your GPU:
 
 .. code-block:: text
 
-   block scope: 1000 problems, max |C - ref| = 0.0e+00  OK
-   warp  scope: 1000 problems, max |C - ref| = 0.0e+00  OK
+   block scope: 1000 problems, 0 wrong entries  OK
+   warp  scope: 1000 problems, 0 wrong entries  OK
 
-The program exits non-zero if either result differs from the host reference.
+The program exits non-zero if a CUDA call fails or if either result differs
+from the host reference.
 
 What the two kernels show
 -------------------------
@@ -37,8 +38,11 @@ namespace and the launch shape change. ``glass::thread::`` goes one step
 further and gives one problem to each thread. See
 :doc:`../concepts/namespaces` for the scopes and what each one supports.
 
-Bare ``glass::gemm`` is the block-scoped call with the measured default body
-for the shape. Write ``glass::block::`` when the exact implementation matters.
+For GEMM, ``glass::gemm`` calls the block implementation. To use the warp
+implementation, call ``glass::warp::gemm`` from a warp-scoped kernel. The
+example launches one warp per block to keep ownership obvious;
+``examples/13_thread_pack.cu`` and ``examples/08_backend_picker.cu`` show
+denser packing.
 
 Sizes
 -----

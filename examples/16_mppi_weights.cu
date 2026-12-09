@@ -22,6 +22,13 @@
 #include <cmath>
 #include <cuda_runtime.h>
 
+// max that keeps a NaN, so a non-finite result cannot pass a "< tol" check
+__host__ __device__ inline float nan_max(float a, float b) {
+    if (a != a) return a;
+    if (b != b) return b;
+    return a > b ? a : b;
+}
+
 constexpr int NROLL = 480;      // rollouts per controller
 constexpr float LAMBDA = 3.0f;  // temperature
 
@@ -70,7 +77,7 @@ int main() {
     bool bitinv = true;
     for (int i = 0; i < NROLL; i++) {
         sum += w64[i];
-        maxerr = fmaxf(maxerr, fabsf(w64[i] - (float)(wref[i]/Z)));
+        maxerr = nan_max(maxerr, fabsf(w64[i] - (float)(wref[i]/Z)));
         bitinv = bitinv && (w64[i] == w256[i]);
     }
     printf("Σw = %.6f   max |w - ref| = %.3g   best = %u (ref %d)   "
