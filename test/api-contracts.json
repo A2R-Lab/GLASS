@@ -2746,7 +2746,7 @@
       "evidence": [
         {
           "file": "examples/01_vector_ops.cu",
-          "line": 33,
+          "line": 35,
           "name": "nrm2_fast",
           "surface": "glass::block::",
           "args": 2,
@@ -2900,7 +2900,7 @@
       "evidence": [
         {
           "file": "examples/01_vector_ops.cu",
-          "line": 25,
+          "line": 27,
           "name": "reduce",
           "surface": "glass::block::",
           "args": 2,
@@ -10512,7 +10512,7 @@
       "evidence": [
         {
           "file": "examples/17_cone_projection.cu",
-          "line": 37,
+          "line": 44,
           "name": "soc_project",
           "surface": "glass::thread::",
           "args": 3,
@@ -10864,7 +10864,7 @@
       "evidence": [
         {
           "file": "examples/14_spatial_dynamics.cu",
-          "line": 44,
+          "line": 72,
           "name": "motion_cross",
           "surface": "glass::block::",
           "args": 2,
@@ -10908,7 +10908,7 @@
       "evidence": [
         {
           "file": "examples/14_spatial_dynamics.cu",
-          "line": 45,
+          "line": 73,
           "name": "force_cross",
           "surface": "glass::block::",
           "args": 2,
@@ -12734,7 +12734,7 @@
       "evidence": [
         {
           "file": "examples/02_gemm_conventions.cu",
-          "line": 60,
+          "line": 59,
           "name": "gemm",
           "surface": "glass::cgrps::",
           "args": 5,
@@ -14727,6 +14727,6 @@
     "covered": 669,
     "total": 669,
     "percent": 100.0,
-    "ambiguous_calls": 40
+    "ambiguous_calls": 45
   }
 }
