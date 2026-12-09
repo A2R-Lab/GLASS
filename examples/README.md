@@ -26,7 +26,7 @@ check and a NaN-preserving maximum. It is not part of GLASS.
 | [`04_gemm_dispatch.cu`](04_gemm_dispatch.cu) | `glass::block::gemm_dispatch` auto-tiling + dynamic shared memory via the `glass_gemm_dispatch_smem` host helper | pure SIMT |
 | [`05_nvidia_gemm.cu`](05_nvidia_gemm.cu) | the cuBLASDx-backed `glass::nvidia::block::gemm` path | **requires NVIDIA MathDx** |
 | [`06_warp_ops.cu`](06_warp_ops.cu) | single-warp `glass::warp::` ops (`reduce`, 4×4 `gemm`, SPD `potrf` + two `trsv`), launched `<<<1,32>>>` | pure SIMT |
-| [`07_pcg_solve.cu`](07_pcg_solve.cu) | block-tridiagonal PCG solve `glass::block::pcg` (`[L\|D\|R]` strips, padded vectors, block-Jacobi preconditioner) | pure SIMT |
+| [`07_pcg_solve.cu`](07_pcg_solve.cu) | block-tridiagonal solves on one system: iterative `glass::block::pcg` (`[L\|D\|R]` strips, padded vectors, block-Jacobi preconditioner) and direct `glass::block::bdsv`, compared | pure SIMT |
 | [`08_backend_picker.cu`](08_backend_picker.cu) | query one `execution_plan` with `glass::recommend()`, then dispatch a real SPD solve to its scope and launch packing | pure SIMT |
 | [`09_gemm_strided.cu`](09_gemm_strided.cu) | `gemm_strided` — GEMM on column-major sub-blocks with explicit leading dims | pure SIMT |
 | [`10_ldlt_solve.cu`](10_ldlt_solve.cu) | symmetric-**indefinite** solve `ldlt` + `ldlt_solve`, plus the `CHECK=true` failure flag + **inertia** reporting (`ldlt_scratch_bytes`) | pure SIMT |

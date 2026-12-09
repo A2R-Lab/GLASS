@@ -51,7 +51,9 @@ which requires MathDx.
        launched ``<<<1,32>>>``
      - pure SIMT
    * - ``07_pcg_solve``
-     - block-tridiagonal PCG solve ``glass::pcg`` (``[L|D|R]`` strips)
+     - block-tridiagonal solves on one system: iterative ``pcg`` (``[L|D|R]``
+       strips, padded vectors, block-Jacobi preconditioner) and direct
+       ``bdsv``, compared
      - pure SIMT
    * - ``08_backend_picker``
      - ``recommend<>`` driving a warp/block/thread ``posv`` launch
