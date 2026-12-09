@@ -20,13 +20,7 @@
 #include <cstdio>
 #include <cmath>
 #include <cuda_runtime.h>
-
-// max that keeps a NaN, so a non-finite result cannot pass a "< tol" check
-__host__ __device__ inline float nan_max(float a, float b) {
-    if (a != a) return a;
-    if (b != b) return b;
-    return a > b ? a : b;
-}
+#include "example_checks.h"
 
 constexpr int P = 2048;    // (row-group, knot) pairs
 constexpr int M = 4;       // cone dimension: normal + 3 tangential rows
@@ -62,19 +56,19 @@ int main() {
         hl[i] = (float)((i*40503u >> 3) % 1000)/500.f;
     }
     float *dg, *dl, *dp, *dv, *dh, *di;
-    cudaMalloc(&dg, sizeof(hg)); cudaMalloc(&dl, sizeof(hl));
-    cudaMalloc(&dp, sizeof(hg)); cudaMalloc(&dv, P*sizeof(float));
-    cudaMalloc(&dh, P*sizeof(float)); cudaMalloc(&di, P*sizeof(float));
-    cudaMemcpy(dg, hg, sizeof(hg), cudaMemcpyHostToDevice);
-    cudaMemcpy(dl, hl, sizeof(hl), cudaMemcpyHostToDevice);
+    CUDA_OK(cudaMalloc(&dg, sizeof(hg))); CUDA_OK(cudaMalloc(&dl, sizeof(hl)));
+    CUDA_OK(cudaMalloc(&dp, sizeof(hg))); CUDA_OK(cudaMalloc(&dv, P*sizeof(float)));
+    CUDA_OK(cudaMalloc(&dh, P*sizeof(float))); CUDA_OK(cudaMalloc(&di, P*sizeof(float)));
+    CUDA_OK(cudaMemcpy(dg, hg, sizeof(hg), cudaMemcpyHostToDevice));
+    CUDA_OK(cudaMemcpy(dl, hl, sizeof(hl), cudaMemcpyHostToDevice));
     k_al_step<<<(P + 127)/128, 128>>>(dg, dl, dp, dv, dh, di);
-    cudaDeviceSynchronize();
+    CUDA_OK(cudaGetLastError()); CUDA_OK(cudaDeviceSynchronize());
 
     static float proj[P*M], val[P], hinge_gap[P], idem_gap[P];
-    cudaMemcpy(idem_gap, di, sizeof(idem_gap), cudaMemcpyDeviceToHost);
-    cudaMemcpy(proj, dp, sizeof(proj), cudaMemcpyDeviceToHost);
-    cudaMemcpy(val, dv, sizeof(val), cudaMemcpyDeviceToHost);
-    cudaMemcpy(hinge_gap, dh, sizeof(hinge_gap), cudaMemcpyDeviceToHost);
+    CUDA_OK(cudaMemcpy(idem_gap, di, sizeof(idem_gap), cudaMemcpyDeviceToHost));
+    CUDA_OK(cudaMemcpy(proj, dp, sizeof(proj), cudaMemcpyDeviceToHost));
+    CUDA_OK(cudaMemcpy(val, dv, sizeof(val), cudaMemcpyDeviceToHost));
+    CUDA_OK(cudaMemcpy(hinge_gap, dh, sizeof(hinge_gap), cudaMemcpyDeviceToHost));
 
     float max_orth = 0, max_hinge = 0, max_proj = 0, max_idem = 0;
     for (int p = 0; p < P; p++) {

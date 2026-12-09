@@ -26,13 +26,7 @@
 #include <cmath>
 #include <cstring>
 #include <cuda_runtime.h>
-
-// max that keeps a NaN, so a non-finite result cannot pass a "< tol" check
-__host__ __device__ inline float nan_max(float a, float b) {
-    if (a != a) return a;
-    if (b != b) return b;
-    return a > b ? a : b;
-}
+#include "example_checks.h"
 
 static constexpr int M = 2, N = 3, K = 4;
 
@@ -89,7 +83,7 @@ int main() {
 
     float ref_C[M*N]; ref(opA, opB, ref_C);
 
-    float *dA, *dB, *dC; cudaMalloc(&dA, sizeof(float)*K*M); cudaMalloc(&dB, sizeof(float)*N*K); cudaMalloc(&dC, sizeof(float)*M*N);
+    float *dA, *dB, *dC; CUDA_OK(cudaMalloc(&dA, sizeof(float)*K*M)); CUDA_OK(cudaMalloc(&dB, sizeof(float)*N*K)); CUDA_OK(cudaMalloc(&dC, sizeof(float)*M*N));
     const char* names[4] = {"C = A * B     ", "C = AT * B    ", "C = A * BT    ", "C = AT * BT   "};
     int bad = 0;
     float C[M*N];
@@ -97,24 +91,26 @@ int main() {
     // §1 — all four transpose combos vs the host reference.
     for (int combo = 0; combo < 4; combo++) {
         bool ta = combo & 2, tb = combo & 1;
-        cudaMemcpy(dA, ta ? A_t : A_n, sizeof(float)*(ta ? K*M : M*K), cudaMemcpyHostToDevice);
-        cudaMemcpy(dB, tb ? B_t : B_n, sizeof(float)*(tb ? N*K : K*N), cudaMemcpyHostToDevice);
+        CUDA_OK(cudaMemcpy(dA, ta ? A_t : A_n, sizeof(float)*(ta ? K*M : M*K), cudaMemcpyHostToDevice));
+        CUDA_OK(cudaMemcpy(dB, tb ? B_t : B_n, sizeof(float)*(tb ? N*K : K*N), cudaMemcpyHostToDevice));
+        CUDA_OK(cudaMemset(dC, 0, M*N*sizeof(float)));   // a launch that does nothing cannot reuse the last result
         if      (!ta && !tb) run<false,false><<<1,64>>>(dA, dB, dC);
         else if ( ta && !tb) run<true ,false><<<1,64>>>(dA, dB, dC);
         else if (!ta &&  tb) run<false,true ><<<1,64>>>(dA, dB, dC);
         else                 run<true ,true ><<<1,64>>>(dA, dB, dC);
-        cudaDeviceSynchronize();
-        cudaMemcpy(C, dC, sizeof(C), cudaMemcpyDeviceToHost);
+        CUDA_OK(cudaGetLastError()); CUDA_OK(cudaDeviceSynchronize());
+        CUDA_OK(cudaMemcpy(C, dC, sizeof(C), cudaMemcpyDeviceToHost));
         float md = 0; for (int i = 0; i < M*N; i++) md = nan_max(md, fabsf(C[i] - ref_C[i]));
         printf("  %s  max_err=%.2e  %s\n", names[combo], md, md < 1e-5 ? "ok" : "FAIL");
         bad += !(md < 1e-5);
     }
 
     // §2 — runtime-size overload matches the compile-time one.
-    cudaMemcpy(dA, A_n, sizeof(A_n), cudaMemcpyHostToDevice);
-    cudaMemcpy(dB, B_n, sizeof(B_n), cudaMemcpyHostToDevice);
-    run_rt<<<1,64>>>(dA, dB, dC, M, N, K); cudaDeviceSynchronize();
-    cudaMemcpy(C, dC, sizeof(C), cudaMemcpyDeviceToHost);
+    CUDA_OK(cudaMemcpy(dA, A_n, sizeof(A_n), cudaMemcpyHostToDevice));
+    CUDA_OK(cudaMemcpy(dB, B_n, sizeof(B_n), cudaMemcpyHostToDevice));
+    CUDA_OK(cudaMemset(dC, 0, M*N*sizeof(float)));   // a launch that does nothing cannot reuse the last result
+    run_rt<<<1,64>>>(dA, dB, dC, M, N, K); CUDA_OK(cudaGetLastError()); CUDA_OK(cudaDeviceSynchronize());
+    CUDA_OK(cudaMemcpy(C, dC, sizeof(C), cudaMemcpyDeviceToHost));
     { float md = 0; for (int i = 0; i < M*N; i++) md = nan_max(md, fabsf(C[i] - ref_C[i]));
       printf("  runtime-size overload  max_err=%.2e  %s\n", md, md < 1e-5 ? "ok" : "FAIL");
       bad += !(md < 1e-5); }
@@ -123,21 +119,24 @@ int main() {
     float C_nn[M*N], C_ta[M*N];
     float A_rowmajor[M*K];   // A[m*K + k] == bytes of the K×M col-major transpose
     for (int m = 0; m < M; m++) for (int k = 0; k < K; k++) A_rowmajor[m*K + k] = opA[m + k*M];
-    cudaMemcpy(dA, A_n, sizeof(A_n), cudaMemcpyHostToDevice);
-    run<false,false><<<1,64>>>(dA, dB, dC); cudaDeviceSynchronize();
-    cudaMemcpy(C_nn, dC, sizeof(C_nn), cudaMemcpyDeviceToHost);
-    cudaMemcpy(dA, A_rowmajor, sizeof(A_rowmajor), cudaMemcpyHostToDevice);
-    run_ta<<<1,64>>>(dA, dB, dC); cudaDeviceSynchronize();
-    cudaMemcpy(C_ta, dC, sizeof(C_ta), cudaMemcpyDeviceToHost);
+    CUDA_OK(cudaMemcpy(dA, A_n, sizeof(A_n), cudaMemcpyHostToDevice));
+    CUDA_OK(cudaMemset(dC, 0, M*N*sizeof(float)));   // a launch that does nothing cannot reuse the last result
+    run<false,false><<<1,64>>>(dA, dB, dC); CUDA_OK(cudaGetLastError()); CUDA_OK(cudaDeviceSynchronize());
+    CUDA_OK(cudaMemcpy(C_nn, dC, sizeof(C_nn), cudaMemcpyDeviceToHost));
+    CUDA_OK(cudaMemcpy(dA, A_rowmajor, sizeof(A_rowmajor), cudaMemcpyHostToDevice));
+    CUDA_OK(cudaMemset(dC, 0, M*N*sizeof(float)));   // a launch that does nothing cannot reuse the last result
+    run_ta<<<1,64>>>(dA, dB, dC); CUDA_OK(cudaGetLastError()); CUDA_OK(cudaDeviceSynchronize());
+    CUDA_OK(cudaMemcpy(C_ta, dC, sizeof(C_ta), cudaMemcpyDeviceToHost));
     { bool identical = (memcmp(C_nn, C_ta, sizeof(C_nn)) == 0);
       printf("  row-major-via-TRANSPOSE_A vs col-major NN: %s\n",
              identical ? "BIT-IDENTICAL" : "DIFFER");
       bad += !identical; }
 
     // §4 — the cgrps spelling produces the same answer.
-    cudaMemcpy(dA, A_n, sizeof(A_n), cudaMemcpyHostToDevice);
-    run_cgrps<<<1,64>>>(dA, dB, dC); cudaDeviceSynchronize();
-    cudaMemcpy(C, dC, sizeof(C), cudaMemcpyDeviceToHost);
+    CUDA_OK(cudaMemcpy(dA, A_n, sizeof(A_n), cudaMemcpyHostToDevice));
+    CUDA_OK(cudaMemset(dC, 0, M*N*sizeof(float)));   // a launch that does nothing cannot reuse the last result
+    run_cgrps<<<1,64>>>(dA, dB, dC); CUDA_OK(cudaGetLastError()); CUDA_OK(cudaDeviceSynchronize());
+    CUDA_OK(cudaMemcpy(C, dC, sizeof(C), cudaMemcpyDeviceToHost));
     { float md = 0; for (int i = 0; i < M*N; i++) md = nan_max(md, fabsf(C[i] - ref_C[i]));
       printf("  glass::cgrps::gemm     max_err=%.2e  %s\n", md, md < 1e-5 ? "ok" : "FAIL");
       bad += !(md < 1e-5); }

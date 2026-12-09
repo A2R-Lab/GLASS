@@ -19,13 +19,7 @@
 #include <cstdio>
 #include <cmath>
 #include <cuda_runtime.h>
-
-// max that keeps a NaN, so a non-finite result cannot pass a "< tol" check
-__host__ __device__ inline float nan_max(float a, float b) {
-    if (a != a) return a;
-    if (b != b) return b;
-    return a > b ? a : b;
-}
+#include "example_checks.h"
 
 static constexpr int M = 5, N = 7, K = 3, A_RS = 8, B_RS = 6;  // A_RS>M, B_RS>K
 
@@ -46,12 +40,12 @@ int main() {
         ref[m + n*M] = alpha*s + beta*C[m + n*M];
     }
 
-    float *dA, *dB, *dC; cudaMalloc(&dA, sizeof(A)); cudaMalloc(&dB, sizeof(B)); cudaMalloc(&dC, sizeof(C));
-    cudaMemcpy(dA, A, sizeof(A), cudaMemcpyHostToDevice);
-    cudaMemcpy(dB, B, sizeof(B), cudaMemcpyHostToDevice);
-    cudaMemcpy(dC, C, sizeof(C), cudaMemcpyHostToDevice);
-    run<<<1, 64>>>(dA, dB, beta, dC); cudaDeviceSynchronize();
-    float out[M*N]; cudaMemcpy(out, dC, sizeof(out), cudaMemcpyDeviceToHost);
+    float *dA, *dB, *dC; CUDA_OK(cudaMalloc(&dA, sizeof(A))); CUDA_OK(cudaMalloc(&dB, sizeof(B))); CUDA_OK(cudaMalloc(&dC, sizeof(C)));
+    CUDA_OK(cudaMemcpy(dA, A, sizeof(A), cudaMemcpyHostToDevice));
+    CUDA_OK(cudaMemcpy(dB, B, sizeof(B), cudaMemcpyHostToDevice));
+    CUDA_OK(cudaMemcpy(dC, C, sizeof(C), cudaMemcpyHostToDevice));
+    run<<<1, 64>>>(dA, dB, beta, dC); CUDA_OK(cudaGetLastError()); CUDA_OK(cudaDeviceSynchronize());
+    float out[M*N]; CUDA_OK(cudaMemcpy(out, dC, sizeof(out), cudaMemcpyDeviceToHost));
 
     float md = 0; for (int i = 0; i < M*N; i++) md = nan_max(md, fabsf(out[i] - ref[i]));
     printf("  gemm_strided %dx%dx%d  A_RS=%d B_RS=%d  max_err=%.2e\n", M, N, K, A_RS, B_RS, md);

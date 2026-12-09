@@ -24,13 +24,7 @@
 #include <cstdio>
 #include <cmath>
 #include <cuda_runtime.h>
-
-// max that keeps a NaN, so a non-finite result cannot pass a "< tol" check
-__host__ __device__ inline float nan_max(float a, float b) {
-    if (a != a) return a;
-    if (b != b) return b;
-    return a > b ? a : b;
-}
+#include "example_checks.h"
 
 constexpr int P = 512;   // links × timesteps in flight
 
@@ -61,22 +55,22 @@ int main() {
         hf[i] = (float)((int)((i*9973u >> 2) % 2000) - 1000) / 500.f;
     }
     float *dv, *dx, *df, *dy1, *df1, *dy2, *df2;
-    cudaMalloc(&dv, sizeof(hv)); cudaMalloc(&dx, sizeof(hx)); cudaMalloc(&df, sizeof(hf));
-    cudaMalloc(&dy1, sizeof(hx)); cudaMalloc(&df1, sizeof(hf));
-    cudaMalloc(&dy2, sizeof(hx)); cudaMalloc(&df2, sizeof(hf));
-    cudaMemcpy(dv, hv, sizeof(hv), cudaMemcpyHostToDevice);
-    cudaMemcpy(dx, hx, sizeof(hx), cudaMemcpyHostToDevice);
-    cudaMemcpy(df, hf, sizeof(hf), cudaMemcpyHostToDevice);
+    CUDA_OK(cudaMalloc(&dv, sizeof(hv))); CUDA_OK(cudaMalloc(&dx, sizeof(hx))); CUDA_OK(cudaMalloc(&df, sizeof(hf)));
+    CUDA_OK(cudaMalloc(&dy1, sizeof(hx))); CUDA_OK(cudaMalloc(&df1, sizeof(hf)));
+    CUDA_OK(cudaMalloc(&dy2, sizeof(hx))); CUDA_OK(cudaMalloc(&df2, sizeof(hf)));
+    CUDA_OK(cudaMemcpy(dv, hv, sizeof(hv), cudaMemcpyHostToDevice));
+    CUDA_OK(cudaMemcpy(dx, hx, sizeof(hx), cudaMemcpyHostToDevice));
+    CUDA_OK(cudaMemcpy(df, hf, sizeof(hf), cudaMemcpyHostToDevice));
 
     k_fused<<<P, 32>>>(dv, dx, df, dy1, df1);
     k_composed<<<P, 32>>>(dv, dx, df, dy2, df2);
-    cudaDeviceSynchronize();
+    CUDA_OK(cudaGetLastError()); CUDA_OK(cudaDeviceSynchronize());
 
     static float y1[P*6], y2[P*6], f1[P*6], f2[P*6];
-    cudaMemcpy(y1, dy1, sizeof(y1), cudaMemcpyDeviceToHost);
-    cudaMemcpy(y2, dy2, sizeof(y2), cudaMemcpyDeviceToHost);
-    cudaMemcpy(f1, df1, sizeof(f1), cudaMemcpyDeviceToHost);
-    cudaMemcpy(f2, df2, sizeof(f2), cudaMemcpyDeviceToHost);
+    CUDA_OK(cudaMemcpy(y1, dy1, sizeof(y1), cudaMemcpyDeviceToHost));
+    CUDA_OK(cudaMemcpy(y2, dy2, sizeof(y2), cudaMemcpyDeviceToHost));
+    CUDA_OK(cudaMemcpy(f1, df1, sizeof(f1), cudaMemcpyDeviceToHost));
+    CUDA_OK(cudaMemcpy(f2, df2, sizeof(f2), cudaMemcpyDeviceToHost));
 
     float maxerr = 0.f;
     for (int i = 0; i < P*6; i++) {

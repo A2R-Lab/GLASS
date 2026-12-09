@@ -11,10 +11,7 @@
 #include "glass.cuh"
 #include <cstdio>
 #include <cuda_runtime.h>
-
-// Stop with a message if a CUDA call fails.
-#define CUDA_OK(call) do { cudaError_t e_ = (call); if (e_ != cudaSuccess) { \
-    fprintf(stderr, "%s failed: %s\n", #call, cudaGetErrorString(e_)); return 1; } } while (0)
+#include "example_checks.h"
 
 constexpr int N = 4;          // matrices are N x N
 constexpr int NPROB = 1000;   // independent problems
@@ -26,7 +23,8 @@ __global__ void block_kernel(const float *A, const float *B, float *C) {
 }
 
 // Warp scope: one full 32-lane warp owns one problem. Here each block is one
-// warp; examples/13_thread_pack.cu and 08_backend_picker.cu show denser packing.
+// warp. 08_backend_picker.cu chooses a launch from the measured tables and
+// 13_thread_pack.cu packs one problem per thread.
 __global__ void warp_kernel(const float *A, const float *B, float *C) {
     const int p = blockIdx.x;                       // one 32-thread block = one warp
     glass::warp::gemm<float, N, N, N>(1.f, A + p*N*N, B + p*N*N, 0.f, C + p*N*N);

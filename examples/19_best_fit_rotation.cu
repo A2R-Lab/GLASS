@@ -22,13 +22,7 @@
 #include <cstdio>
 #include <cmath>
 #include <cuda_runtime.h>
-
-// max that keeps a NaN, so a non-finite result cannot pass a "< tol" check
-static inline double nan_max(double a, double b) {
-    if (a != a) return a;
-    if (b != b) return b;
-    return a > b ? a : b;
-}
+#include "example_checks.h"
 
 constexpr int P  = 4096;   // independent alignment problems
 constexpr int NC = 8;      // correspondences per problem
@@ -86,12 +80,12 @@ int main() {
             hA[(size_t)p*9 + k] = (float)(Rtrue[p][k] + 5e-3 * frand());
     }
     float *da, *db, *dA, *dR1, *dR2;
-    cudaMalloc(&da, (size_t)P*NC*3*sizeof(float)); cudaMalloc(&db, (size_t)P*NC*3*sizeof(float));
-    cudaMalloc(&dA, (size_t)P*9*sizeof(float));
-    cudaMalloc(&dR1, (size_t)P*9*sizeof(float)); cudaMalloc(&dR2, (size_t)P*9*sizeof(float));
-    cudaMemcpy(da, ha, (size_t)P*NC*3*sizeof(float), cudaMemcpyHostToDevice);
-    cudaMemcpy(db, hb, (size_t)P*NC*3*sizeof(float), cudaMemcpyHostToDevice);
-    cudaMemcpy(dA, hA, (size_t)P*9*sizeof(float), cudaMemcpyHostToDevice);
+    CUDA_OK(cudaMalloc(&da, (size_t)P*NC*3*sizeof(float))); CUDA_OK(cudaMalloc(&db, (size_t)P*NC*3*sizeof(float)));
+    CUDA_OK(cudaMalloc(&dA, (size_t)P*9*sizeof(float)));
+    CUDA_OK(cudaMalloc(&dR1, (size_t)P*9*sizeof(float))); CUDA_OK(cudaMalloc(&dR2, (size_t)P*9*sizeof(float)));
+    CUDA_OK(cudaMemcpy(da, ha, (size_t)P*NC*3*sizeof(float), cudaMemcpyHostToDevice));
+    CUDA_OK(cudaMemcpy(db, hb, (size_t)P*NC*3*sizeof(float), cudaMemcpyHostToDevice));
+    CUDA_OK(cudaMemcpy(dA, hA, (size_t)P*9*sizeof(float), cudaMemcpyHostToDevice));
 
     k_align<<<(P + 127)/128, 128>>>(da, db, dR1);
     k_cleanup<<<(P + 127)/128, 128>>>(dA, dR2);
@@ -99,8 +93,8 @@ int main() {
 
     float *hR1 = (float*)malloc((size_t)P*9*sizeof(float));
     float *hR2 = (float*)malloc((size_t)P*9*sizeof(float));
-    cudaMemcpy(hR1, dR1, (size_t)P*9*sizeof(float), cudaMemcpyDeviceToHost);
-    cudaMemcpy(hR2, dR2, (size_t)P*9*sizeof(float), cudaMemcpyDeviceToHost);
+    CUDA_OK(cudaMemcpy(hR1, dR1, (size_t)P*9*sizeof(float), cudaMemcpyDeviceToHost));
+    CUDA_OK(cudaMemcpy(hR2, dR2, (size_t)P*9*sizeof(float), cudaMemcpyDeviceToHost));
 
     double worst_fit = 0.0, worst_orth = 0.0, worst_det = 0.0, worst_drift = 0.0;
     for (int p = 0; p < P; p++) {

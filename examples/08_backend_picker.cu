@@ -12,17 +12,7 @@
 #include <cmath>
 #include <cstdio>
 #include <cuda_runtime.h>
-
-// max that keeps a NaN, so a non-finite result cannot pass a "< tol" check
-__host__ __device__ inline float nan_max(float a, float b) {
-    if (a != a) return a;
-    if (b != b) return b;
-    return a > b ? a : b;
-}
-
-// Stop with a message if a CUDA call fails.
-#define CUDA_OK(call) do { cudaError_t e_ = (call); if (e_ != cudaSuccess) { \
-    fprintf(stderr, "%s failed: %s\n", #call, cudaGetErrorString(e_)); return 1; } } while (0)
+#include "example_checks.h"
 
 using glass::op;
 static const char* name(glass::execution_plan p) {
@@ -64,7 +54,6 @@ static void solve_dispatch(float* dA, float* db) {
         printf(" (TB=%u)\n", plan.block_threads);
         k_block_posv<N><<<1, plan.block_threads>>>(dA, db);
     }
-    cudaDeviceSynchronize();
 }
 
 int main() {
@@ -93,7 +82,8 @@ int main() {
 
     printf("\ndispatch a real solve:\n");
     solve_dispatch<N>(dA, db);
-    CUDA_OK(cudaGetLastError());   // launch or execution failure inside the dispatch
+    CUDA_OK(cudaGetLastError());        // the launch itself
+    CUDA_OK(cudaDeviceSynchronize());   // its execution
 
     float hx[N]; CUDA_OK(cudaMemcpy(hx,db,N*4,cudaMemcpyDeviceToHost));
     float res=0; for (int i=0;i<N;i++){ float Ax=0; for (int j=0;j<N;j++) Ax+=hA[i+j*N]*hx[j]; res = nan_max(res, fabsf(Ax-hb[i])); }

@@ -17,6 +17,7 @@
 #include <cstdio>
 #include <cmath>
 #include <cuda_runtime.h>
+#include "example_checks.h"
 
 static constexpr int N = 8;
 
@@ -44,33 +45,33 @@ int main() {
     const float nrm_expected = (float)sqrt(s);
 
     float *dx, *dout, *dscr;
-    cudaMalloc(&dx, N * sizeof(float));
-    cudaMalloc(&dout, sizeof(float));
-    cudaMalloc(&dscr, 8 * sizeof(float));
+    CUDA_OK(cudaMalloc(&dx, N * sizeof(float)));
+    CUDA_OK(cudaMalloc(&dout, sizeof(float)));
+    CUDA_OK(cudaMalloc(&dscr, 8 * sizeof(float)));
     int bad = 0;
     float out;
 
-    cudaMemcpy(dx, hx, sizeof(hx), cudaMemcpyHostToDevice);
-    k_reduce<<<1, 256>>>(dx, N); cudaDeviceSynchronize();
-    cudaMemcpy(&out, dx, sizeof(float), cudaMemcpyDeviceToHost);
+    CUDA_OK(cudaMemcpy(dx, hx, sizeof(hx), cudaMemcpyHostToDevice));
+    k_reduce<<<1, 256>>>(dx, N); CUDA_OK(cudaGetLastError()); CUDA_OK(cudaDeviceSynchronize());
+    CUDA_OK(cudaMemcpy(&out, dx, sizeof(float), cudaMemcpyDeviceToHost));
     printf("  reduce       sum(1..8) = %.0f (expect 36)\n", out);
     bad += (out != 36.f);
 
-    cudaMemcpy(dx, hx, sizeof(hx), cudaMemcpyHostToDevice);
+    CUDA_OK(cudaMemcpy(dx, hx, sizeof(hx), cudaMemcpyHostToDevice));
     const int threads = 256;
     size_t smem = glass::reduce_fast_scratch_bytes<float>(threads);
-    k_reduce_fast<<<1, threads, smem>>>(dx, N); cudaDeviceSynchronize();
-    cudaMemcpy(&out, dx, sizeof(float), cudaMemcpyDeviceToHost);
+    k_reduce_fast<<<1, threads, smem>>>(dx, N); CUDA_OK(cudaGetLastError()); CUDA_OK(cudaDeviceSynchronize());
+    CUDA_OK(cudaMemcpy(&out, dx, sizeof(float), cudaMemcpyDeviceToHost));
     printf("  reduce_fast  sum(1..8) = %.0f (expect 36)\n", out);
     bad += (out != 36.f);
 
     float block_r, warp_r;
-    cudaMemcpy(dx, xn, sizeof(xn), cudaMemcpyHostToDevice);
-    k_nrm2_block<<<1, 64>>>(dx, dscr); cudaDeviceSynchronize();
-    cudaMemcpy(&block_r, dx, sizeof(float), cudaMemcpyDeviceToHost);   // result in x[0]
-    cudaMemcpy(dx, xn, sizeof(xn), cudaMemcpyHostToDevice);            // restore (destructive)
-    k_nrm2_warp<<<1, 32>>>(N, dx, dout); cudaDeviceSynchronize();
-    cudaMemcpy(&warp_r, dout, sizeof(float), cudaMemcpyDeviceToHost);
+    CUDA_OK(cudaMemcpy(dx, xn, sizeof(xn), cudaMemcpyHostToDevice));
+    k_nrm2_block<<<1, 64>>>(dx, dscr); CUDA_OK(cudaGetLastError()); CUDA_OK(cudaDeviceSynchronize());
+    CUDA_OK(cudaMemcpy(&block_r, dx, sizeof(float), cudaMemcpyDeviceToHost));   // result in x[0]
+    CUDA_OK(cudaMemcpy(dx, xn, sizeof(xn), cudaMemcpyHostToDevice));            // restore (destructive)
+    k_nrm2_warp<<<1, 32>>>(N, dx, dout); CUDA_OK(cudaGetLastError()); CUDA_OK(cudaDeviceSynchronize());
+    CUDA_OK(cudaMemcpy(&warp_r, dout, sizeof(float), cudaMemcpyDeviceToHost));
     printf("  nrm2 block=%.6f  warp=%.6f  expected=%.6f\n", block_r, warp_r, nrm_expected);
     bad += !(fabsf(block_r - nrm_expected) < 1e-5) + !(fabsf(warp_r - nrm_expected) < 1e-5);
 

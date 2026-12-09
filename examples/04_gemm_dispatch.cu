@@ -11,10 +11,7 @@
 #include "glass.cuh"
 #include <cstdio>
 #include <cuda_runtime.h>
-
-// Stop with a message if a CUDA call fails.
-#define CUDA_OK(call) do { cudaError_t e_ = (call); if (e_ != cudaSuccess) { \
-    fprintf(stderr, "%s failed: %s\n", #call, cudaGetErrorString(e_)); return 1; } } while (0)
+#include "example_checks.h"
 
 // have_smem != 0 => the launch reserved dynamic shared memory for the tiles.
 __global__ void dispatch_kernel(float *A, float *B, float *C,

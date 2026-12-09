@@ -21,13 +21,7 @@
 #include <cstdio>
 #include <cmath>
 #include <cuda_runtime.h>
-
-// max that keeps a NaN, so a non-finite result cannot pass a "< tol" check
-__host__ __device__ inline float nan_max(float a, float b) {
-    if (a != a) return a;
-    if (b != b) return b;
-    return a > b ? a : b;
-}
+#include "example_checks.h"
 
 constexpr int NROLL = 480;      // rollouts per controller
 constexpr float LAMBDA = 3.0f;  // temperature
@@ -44,24 +38,24 @@ int main() {
         hJ[i] = 5.f + 3.f*sinf(0.1f*i) + (float)((i*2654435761u >> 7) % 1000)/500.f;
     float *dJ, *dw64, *dw256;
     unsigned int* dbest;
-    cudaMalloc(&dJ, sizeof(hJ));
-    cudaMalloc(&dw64, sizeof(hJ));
-    cudaMalloc(&dw256, sizeof(hJ));
-    cudaMalloc(&dbest, sizeof(unsigned int));
-    cudaMemcpy(dJ, hJ, sizeof(hJ), cudaMemcpyHostToDevice);
+    CUDA_OK(cudaMalloc(&dJ, sizeof(hJ)));
+    CUDA_OK(cudaMalloc(&dw64, sizeof(hJ)));
+    CUDA_OK(cudaMalloc(&dw256, sizeof(hJ)));
+    CUDA_OK(cudaMalloc(&dbest, sizeof(unsigned int)));
+    CUDA_OK(cudaMemcpy(dJ, hJ, sizeof(hJ), cudaMemcpyHostToDevice));
 
     size_t smem = glass::block::softmax_scratch_bytes<float>(NROLL);
     size_t arg_smem = glass::block::argreduce_scratch_bytes<float>(256);
     if (arg_smem > smem) smem = arg_smem;   // the kernel reuses one buffer for both ops
     k_weights<<<1, 64,  smem>>>(dJ, dw64,  dbest);
     k_weights<<<1, 256, smem>>>(dJ, dw256, dbest);
-    cudaDeviceSynchronize();
+    CUDA_OK(cudaGetLastError()); CUDA_OK(cudaDeviceSynchronize());
 
     static float w64[NROLL], w256[NROLL];
     unsigned int best;
-    cudaMemcpy(w64, dw64, sizeof(w64), cudaMemcpyDeviceToHost);
-    cudaMemcpy(w256, dw256, sizeof(w256), cudaMemcpyDeviceToHost);
-    cudaMemcpy(&best, dbest, sizeof(best), cudaMemcpyDeviceToHost);
+    CUDA_OK(cudaMemcpy(w64, dw64, sizeof(w64), cudaMemcpyDeviceToHost));
+    CUDA_OK(cudaMemcpy(w256, dw256, sizeof(w256), cudaMemcpyDeviceToHost));
+    CUDA_OK(cudaMemcpy(&best, dbest, sizeof(best), cudaMemcpyDeviceToHost));
 
     // host reference (double): the exact MPPI weights
     double m = hJ[0];

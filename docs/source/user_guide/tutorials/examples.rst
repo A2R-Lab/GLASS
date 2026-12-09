@@ -10,6 +10,9 @@ suite compiles and runs every one of them on hardware. The sources live in
 ``examples/`` in the repository; ``examples/README.md`` carries the same table
 plus build instructions (keep the two in sync).
 
+The examples share one small header, ``examples/example_checks.h``, for the
+CUDA status check and a NaN-preserving maximum. It is not part of GLASS.
+
 All examples are pure SIMT (no external dependencies) except ``05_nvidia_gemm``,
 which requires MathDx.
 

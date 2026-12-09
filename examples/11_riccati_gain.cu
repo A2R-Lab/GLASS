@@ -18,13 +18,7 @@
 #include <cstdio>
 #include <cmath>
 #include <cuda_runtime.h>
-
-// max that keeps a NaN, so a non-finite result cannot pass a "< tol" check
-__host__ __device__ inline float nan_max(float a, float b) {
-    if (a != a) return a;
-    if (b != b) return b;
-    return a > b ? a : b;
-}
+#include "example_checks.h"
 
 static constexpr int NX = 4, NU = 2;
 
@@ -84,20 +78,20 @@ int main() {
     float ref_K[NU*NX]; ref_gain(P, A, B, R, ref_K);
 
     float *dP, *dA, *dB, *dR, *dK; int *dfail;
-    cudaMalloc(&dP, sizeof(P)); cudaMalloc(&dA, sizeof(A)); cudaMalloc(&dB, sizeof(B));
-    cudaMalloc(&dR, sizeof(R)); cudaMalloc(&dK, sizeof(float)*NU*NX); cudaMalloc(&dfail, sizeof(int));
-    cudaMemcpy(dP, P, sizeof(P), cudaMemcpyHostToDevice);
-    cudaMemcpy(dA, A, sizeof(A), cudaMemcpyHostToDevice);
-    cudaMemcpy(dB, B, sizeof(B), cudaMemcpyHostToDevice);
-    cudaMemcpy(dR, R, sizeof(R), cudaMemcpyHostToDevice);
+    CUDA_OK(cudaMalloc(&dP, sizeof(P))); CUDA_OK(cudaMalloc(&dA, sizeof(A))); CUDA_OK(cudaMalloc(&dB, sizeof(B)));
+    CUDA_OK(cudaMalloc(&dR, sizeof(R))); CUDA_OK(cudaMalloc(&dK, sizeof(float)*NU*NX)); CUDA_OK(cudaMalloc(&dfail, sizeof(int)));
+    CUDA_OK(cudaMemcpy(dP, P, sizeof(P), cudaMemcpyHostToDevice));
+    CUDA_OK(cudaMemcpy(dA, A, sizeof(A), cudaMemcpyHostToDevice));
+    CUDA_OK(cudaMemcpy(dB, B, sizeof(B), cudaMemcpyHostToDevice));
+    CUDA_OK(cudaMemcpy(dR, R, sizeof(R), cudaMemcpyHostToDevice));
 
     const size_t smem = glass::block::riccati_scratch_bytes<float, NX, NU>();   // BYTES
     k_riccati<<<1, 128, smem>>>(dP, dA, dB, dR, dK, dfail);
-    cudaDeviceSynchronize();
+    CUDA_OK(cudaGetLastError()); CUDA_OK(cudaDeviceSynchronize());
 
     float K[NU*NX]; int fail;
-    cudaMemcpy(K, dK, sizeof(K), cudaMemcpyDeviceToHost);
-    cudaMemcpy(&fail, dfail, sizeof(int), cudaMemcpyDeviceToHost);
+    CUDA_OK(cudaMemcpy(K, dK, sizeof(K), cudaMemcpyDeviceToHost));
+    CUDA_OK(cudaMemcpy(&fail, dfail, sizeof(int), cudaMemcpyDeviceToHost));
 
     float md = 0; for (int i = 0; i < NU*NX; i++) md = nan_max(md, fabsf(K[i] - ref_K[i]));
     printf("  riccati_gain (NX=%d, NU=%d, smem=%zu B)  fail=%d  max_err vs CPU = %.2e\n",

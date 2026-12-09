@@ -12,17 +12,7 @@
 #include <cmath>
 #include <cstdio>
 #include <cuda_runtime.h>
-
-// Stop with a message if a CUDA call fails.
-#define CUDA_OK(call) do { cudaError_t e_ = (call); if (e_ != cudaSuccess) { \
-    fprintf(stderr, "%s failed: %s\n", #call, cudaGetErrorString(e_)); return 1; } } while (0)
-
-// max that keeps a NaN, so a non-finite result cannot pass a "< tol" check
-__host__ __device__ inline float nan_max(float a, float b) {
-    if (a != a) return a;
-    if (b != b) return b;
-    return a > b ? a : b;
-}
+#include "example_checks.h"
 
 // Sum a vector within one warp; result in x[0].
 __global__ void warp_reduce_kernel(float *x, int n) {

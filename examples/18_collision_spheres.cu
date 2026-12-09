@@ -21,13 +21,7 @@
 #include <cstdio>
 #include <cmath>
 #include <cuda_runtime.h>
-
-// max that keeps a NaN, so a non-finite result cannot pass a "< tol" check
-__host__ __device__ inline float nan_max(float a, float b) {
-    if (a != a) return a;
-    if (b != b) return b;
-    return a > b ? a : b;
-}
+#include "example_checks.h"
 
 constexpr int P = 4096;
 constexpr float ETA = 0.05f;   // activation width
@@ -61,20 +55,20 @@ int main() {
         hs[4*p + 3] = 0.03f + (float)(p % 20)/200.f;   // radius
     }
     float *dq, *dt, *ds, *dh, *dd, *dc, *dg;
-    cudaMalloc(&dq, sizeof(hq)); cudaMalloc(&dt, sizeof(ht));
-    cudaMalloc(&ds, sizeof(hs)); cudaMalloc(&dh, sizeof(hh));
-    cudaMalloc(&dd, P*sizeof(float)); cudaMalloc(&dc, P*sizeof(float));
-    cudaMalloc(&dg, P*3*sizeof(float));
-    cudaMemcpy(dq, hq, sizeof(hq), cudaMemcpyHostToDevice);
-    cudaMemcpy(dt, ht, sizeof(ht), cudaMemcpyHostToDevice);
-    cudaMemcpy(ds, hs, sizeof(hs), cudaMemcpyHostToDevice);
-    cudaMemcpy(dh, hh, sizeof(hh), cudaMemcpyHostToDevice);
+    CUDA_OK(cudaMalloc(&dq, sizeof(hq))); CUDA_OK(cudaMalloc(&dt, sizeof(ht)));
+    CUDA_OK(cudaMalloc(&ds, sizeof(hs))); CUDA_OK(cudaMalloc(&dh, sizeof(hh)));
+    CUDA_OK(cudaMalloc(&dd, P*sizeof(float))); CUDA_OK(cudaMalloc(&dc, P*sizeof(float)));
+    CUDA_OK(cudaMalloc(&dg, P*3*sizeof(float)));
+    CUDA_OK(cudaMemcpy(dq, hq, sizeof(hq), cudaMemcpyHostToDevice));
+    CUDA_OK(cudaMemcpy(dt, ht, sizeof(ht), cudaMemcpyHostToDevice));
+    CUDA_OK(cudaMemcpy(ds, hs, sizeof(hs), cudaMemcpyHostToDevice));
+    CUDA_OK(cudaMemcpy(dh, hh, sizeof(hh), cudaMemcpyHostToDevice));
     k_narrow_phase<<<(P + 255)/256, 256>>>(dq, dt, ds, dh, dd, dc, dg);
-    cudaDeviceSynchronize();
+    CUDA_OK(cudaGetLastError()); CUDA_OK(cudaDeviceSynchronize());
 
     static float dist[P], cost[P];
-    cudaMemcpy(dist, dd, sizeof(dist), cudaMemcpyDeviceToHost);
-    cudaMemcpy(cost, dc, sizeof(cost), cudaMemcpyDeviceToHost);
+    CUDA_OK(cudaMemcpy(dist, dd, sizeof(dist), cudaMemcpyDeviceToHost));
+    CUDA_OK(cudaMemcpy(cost, dc, sizeof(cost), cudaMemcpyDeviceToHost));
 
     // host reference in double
     float maxerr = 0; int inside = 0; bool cost_ok = true;

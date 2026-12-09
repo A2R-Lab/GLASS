@@ -19,13 +19,7 @@
 #include <cstdio>
 #include <cmath>
 #include <cuda_runtime.h>
-
-// max that keeps a NaN, so a non-finite result cannot pass a "< tol" check
-__host__ __device__ inline float nan_max(float a, float b) {
-    if (a != a) return a;
-    if (b != b) return b;
-    return a > b ? a : b;
-}
+#include "example_checks.h"
 
 constexpr int N = 6;        // per-problem size: a 6-DOF arm's normal equations
 constexpr int P = 4096;     // independent problems
@@ -56,16 +50,17 @@ int main() {
     }
 
     float *dA, *db, *dx;
-    cudaMalloc(&dA, sizeof(hA)); cudaMalloc(&db, sizeof(hb)); cudaMalloc(&dx, sizeof(hb));
-    cudaMemcpy(dA, hA, sizeof(hA), cudaMemcpyHostToDevice);
-    cudaMemcpy(db, hb, sizeof(hb), cudaMemcpyHostToDevice);
+    CUDA_OK(cudaMalloc(&dA, sizeof(hA))); CUDA_OK(cudaMalloc(&db, sizeof(hb))); CUDA_OK(cudaMalloc(&dx, sizeof(hb)));
+    CUDA_OK(cudaMemcpy(dA, hA, sizeof(hA), cudaMemcpyHostToDevice));
+    CUDA_OK(cudaMemcpy(db, hb, sizeof(hb), cudaMemcpyHostToDevice));
 
     // One problem per thread; the plan carries its packing (N=6 -> 64).
     constexpr auto plan = glass::recommend<glass::op::posv, float, N>();
     static_assert(plan.execution_scope == glass::scope::thread);
     constexpr uint32_t TPB = plan.block_threads;
     k_thread_posv<<<(P + TPB - 1) / TPB, TPB>>>(dA, db, dx, P);
-    cudaMemcpy(hx, dx, sizeof(hx), cudaMemcpyDeviceToHost);
+    CUDA_OK(cudaGetLastError()); CUDA_OK(cudaDeviceSynchronize());
+    CUDA_OK(cudaMemcpy(hx, dx, sizeof(hx), cudaMemcpyDeviceToHost));
 
     // Verify every problem: ||A x - b||_inf against the untouched host copies.
     float worst = 0.f;

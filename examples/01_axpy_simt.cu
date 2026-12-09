@@ -8,10 +8,7 @@
 #include "glass.cuh"
 #include <cstdio>
 #include <cuda_runtime.h>
-
-// Stop with a message if a CUDA call fails.
-#define CUDA_OK(call) do { cudaError_t e_ = (call); if (e_ != cudaSuccess) { \
-    fprintf(stderr, "%s failed: %s\n", #call, cudaGetErrorString(e_)); return 1; } } while (0)
+#include "example_checks.h"
 
 __global__ void axpy_kernel(float *x, float *y, int n) {
     // Runtime size: every thread in the block strides over the n elements.

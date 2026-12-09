@@ -23,13 +23,7 @@
 #include <cstdio>
 #include <cmath>
 #include <cuda_runtime.h>
-
-// max that keeps a NaN, so a non-finite result cannot pass a "< tol" check
-__host__ __device__ inline float nan_max(float a, float b) {
-    if (a != a) return a;
-    if (b != b) return b;
-    return a > b ? a : b;
-}
+#include "example_checks.h"
 
 constexpr int P = 4096;
 constexpr int K = 200;
@@ -73,19 +67,19 @@ int main() {
         }
     }
     float *d0, *dr, *dw, *dout, *dq1;
-    cudaMalloc(&d0, sizeof(h0)); cudaMalloc(&dr, sizeof(hr)); cudaMalloc(&dw, sizeof(hw));
-    cudaMalloc(&dout, sizeof(h0)); cudaMalloc(&dq1, P*4*sizeof(float));
-    cudaMemcpy(d0, h0, sizeof(h0), cudaMemcpyHostToDevice);
-    cudaMemcpy(dr, hr, sizeof(hr), cudaMemcpyHostToDevice);
-    cudaMemcpy(dw, hw, sizeof(hw), cudaMemcpyHostToDevice);
+    CUDA_OK(cudaMalloc(&d0, sizeof(h0))); CUDA_OK(cudaMalloc(&dr, sizeof(hr))); CUDA_OK(cudaMalloc(&dw, sizeof(hw)));
+    CUDA_OK(cudaMalloc(&dout, sizeof(h0))); CUDA_OK(cudaMalloc(&dq1, P*4*sizeof(float)));
+    CUDA_OK(cudaMemcpy(d0, h0, sizeof(h0), cudaMemcpyHostToDevice));
+    CUDA_OK(cudaMemcpy(dr, hr, sizeof(hr), cudaMemcpyHostToDevice));
+    CUDA_OK(cudaMemcpy(dw, hw, sizeof(hw), cudaMemcpyHostToDevice));
 
     k_integrate<<<(P + 255)/256, 256>>>(d0, dr, dw, dout);
     k_one_shot<<<(P + 255)/256, 256>>>(d0, dw, dq1);
-    cudaDeviceSynchronize();
+    CUDA_OK(cudaGetLastError()); CUDA_OK(cudaDeviceSynchronize());
 
     static float out[P*7], q1[P*4];
-    cudaMemcpy(out, dout, sizeof(out), cudaMemcpyDeviceToHost);
-    cudaMemcpy(q1, dq1, sizeof(q1), cudaMemcpyDeviceToHost);
+    CUDA_OK(cudaMemcpy(out, dout, sizeof(out), cudaMemcpyDeviceToHost));
+    CUDA_OK(cudaMemcpy(q1, dq1, sizeof(q1), cudaMemcpyDeviceToHost));
 
     float max_norm_err = 0.f, max_sub_err = 0.f;
     for (int p = 0; p < P; p++) {

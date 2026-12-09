@@ -8,6 +8,9 @@ and **verifies it** — examples return non-zero on a numeric mismatch, and the
 test suite (`test/test_examples.py`) compiles and runs every one of them on
 hardware.
 
+The examples share one small header, `example_checks.h`, for the CUDA status
+check and a NaN-preserving maximum. It is not part of GLASS.
+
 > This table is the CANONICAL per-example description (the hosted docs page
 > `docs/source/user_guide/tutorials/examples.rst` mirrors it and carries the
 > full code listings — keep the two in sync).
