@@ -58,7 +58,7 @@ static void solve_dispatch(float* dA, float* db) {
 
 int main() {
     // 1) Show what the picker chooses across ops/sizes (all compile-time constants).
-    printf("execution plans (T=float, this build's SM, native-only):\n");
+    printf("execution plans (T=float, GLASS_TARGET_SM=%u, native-only):\n", unsigned(GLASS_TARGET_SM));
     printf("  dot   N=8  : %s\n", name(glass::recommend<op::dot, float, 8>()));
     printf("  dot   N=64 : %s\n", name(glass::recommend<op::dot, float, 64>()));
     printf("  posv  N=8  : %s\n", name(glass::recommend<op::posv, float, 8>()));

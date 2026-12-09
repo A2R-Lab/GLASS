@@ -29,12 +29,14 @@ SIMT_EXAMPLES = sorted(
 def _compile_and_run(tmp_path, src_name, extra_flags=None):
     src = EXAMPLES_DIR / src_name
     out = tmp_path / (src.stem)
-    cmd = ["nvcc", "-std=c++17", f"-arch={CUDA_ARCH}", "-I", str(GLASS_DIR),
+    target_sm = CUDA_ARCH.removeprefix("sm_") + "0"
+    cmd = ["nvcc", "-std=c++17", f"-arch={CUDA_ARCH}", f"-DGLASS_TARGET_SM={target_sm}", "-I", str(GLASS_DIR),
            str(src), "-o", str(out)] + (extra_flags or [])
     cp = subprocess.run(cmd, capture_output=True, text=True, timeout=RUN_TIMEOUT)
     if cp.returncode != 0:
         pytest.fail(f"compile failed for {src_name}:\n{cp.stderr}")
     rp = subprocess.run([str(out)], capture_output=True, text=True, timeout=RUN_TIMEOUT)
+    print(rp.stdout, end="")  # available with pytest -s when collecting device diagnostics
     assert rp.returncode == 0, f"{src_name} exited {rp.returncode}:\n{rp.stdout}\n{rp.stderr}"
 
 
@@ -47,10 +49,8 @@ def test_nvidia_example(tmp_path):
     mathdx = os.environ.get("MATHDX_ROOT")
     if not (mathdx and (pathlib.Path(mathdx) / "include" / "cublasdx.hpp").exists()):
         pytest.skip("03_nvidia_gemm needs MATHDX_ROOT (cuBLASDx)")
-    target_sm = CUDA_ARCH.removeprefix("sm_") + "0"
     _compile_and_run(tmp_path, "03_nvidia_gemm.cu", extra_flags=[
         "--expt-relaxed-constexpr", "-DGLASS_BENCH_CUBLASDX",
-        f"-DGLASS_TARGET_SM={target_sm}",
         "-I", str(pathlib.Path(mathdx) / "include"),
         "-I", str(pathlib.Path(mathdx) / "external" / "cutlass" / "include"),
     ])

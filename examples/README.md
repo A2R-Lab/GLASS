@@ -63,6 +63,12 @@ make -j            # or: make -j ARCH=sm_120  /  make -j MATHDX_ROOT=/opt/nvidia
 make run           # runs every built example
 ```
 
+On a Jetson, pass `ARCH=sm_87` (Orin) or `ARCH=sm_72` (Xavier); clean before
+reusing Make binaries for another architecture. For CMake, use
+`-DGLASS_BUILD_EXAMPLES=ON -DCMAKE_CUDA_ARCHITECTURES=87` (or `72`).
+Both build paths select the matching GLASS dispatch table. When compiling
+by hand, likewise pair `-arch=sm_87` with `-DGLASS_TARGET_SM=870`.
+
 Or by hand — all examples `#include` the GLASS headers from the repo root, so
 build **from inside `examples/`** with `-I..` and the `-arch` matching your GPU:
 

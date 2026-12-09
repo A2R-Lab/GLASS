@@ -164,7 +164,9 @@ int main() {
     CUDA_OK(cudaMemcpy(din, hin, sizeof(hin), cudaMemcpyHostToDevice));
 
     k_link<<<P, 32>>>(din, dout);
+    CUDA_OK(cudaGetLastError());
     k_cross_fused<<<P, 32>>>(din, dy1, df1);
+    CUDA_OK(cudaGetLastError());
     k_cross_composed<<<P, 32>>>(din, dy2, df2);
     CUDA_OK(cudaGetLastError()); CUDA_OK(cudaDeviceSynchronize());
 
