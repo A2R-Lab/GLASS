@@ -10512,7 +10512,7 @@
       "evidence": [
         {
           "file": "examples/17_cone_projection.cu",
-          "line": 37,
+          "line": 36,
           "name": "soc_project",
           "surface": "glass::thread::",
           "args": 3,
