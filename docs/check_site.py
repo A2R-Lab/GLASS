@@ -72,6 +72,11 @@ def check(root):
             errors.append(f"Removed-page redirect missing or wrong: {rel}")
         if not (root / rel).is_file():
             errors.append(f"Removed-page legacy redirect missing: {rel}")
+        page, _, fragment = target.partition("#")
+        dest = Links()
+        dest.feed((root / page).read_text() if (root / page).is_file() else "")
+        if not (root / page).is_file() or (fragment and fragment not in dest.ids):
+            errors.append(f"Removed-page redirect destination missing: {target}")
     paper = root / "docs" / "_static" / "paper"
     manifest = json.loads((paper / "provenance.json").read_text())
     for stem, record in manifest["figures"].items():
