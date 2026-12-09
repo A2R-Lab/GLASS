@@ -127,8 +127,9 @@ methodology). The script:
 The `nvpmodel` labels are ceilings, not draws. Sampling the Orin board rails
 at 1 Hz with the GPU at least 98.6% busy, the whole ladder pulls 9.2 W in the
 15 W mode, 13.4 W in the 30 W mode and 16.0 W in the 50 W mode. Per problem
-solved, 30 W costs 1.09× and 15 W costs 1.12× the energy of 50 W, so the
-highest standard mode is also the most efficient.
+solved, 30 W costs 1.09× and 15 W costs 1.12× the energy of 50 W. Of these
+three modes, on this workload, the 50 W mode used the least energy per
+problem.
 
 ## 2. What comes back / what we do with it
 

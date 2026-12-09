@@ -11,12 +11,21 @@ from pathlib import Path
 from urllib.parse import quote
 
 
+def redirect_script(target):
+    """The incoming query is kept. A fragment in the target wins over the
+    incoming one, which named a section of the page that no longer exists."""
+    base, mark, fragment = target.partition("#")
+    if mark:
+        return f"location.replace({json.dumps(base)} + location.search + {json.dumps(mark + fragment)});"
+    return f"location.replace({json.dumps(target)} + location.search + location.hash);"
+
+
 def redirect_page(target):
     escaped = html.escape(target, quote=True)
     return f'''<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GLASS documentation has moved</title><link rel="canonical" href="{escaped}">
-<script>location.replace({json.dumps(target)} + location.search + location.hash);</script>
+<script>{redirect_script(target)}</script>
 </head><body><p>The GLASS documentation has moved. <a href="{escaped}">Continue to this page</a>.</p></body></html>
 '''
 
