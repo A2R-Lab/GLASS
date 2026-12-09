@@ -1,87 +1,66 @@
 Quickstart
 ==========
 
-A minimal end-to-end example: include the umbrella header, write a kernel that
-calls a GLASS function, and launch one block per data item.
+One complete program: include the umbrella header, write a kernel that calls a
+GLASS function, launch one problem per block or per warp, and check the result.
+The file is ``examples/00_quickstart.cu``; the test suite compiles and runs it.
 
-The kernel
-----------
+.. literalinclude:: ../../../../examples/00_quickstart.cu
+   :language: cuda
 
-.. code-block:: cpp
+Build and run
+-------------
 
-   #include "glass.cuh"
-
-   __global__ void my_kernel(float* A, float* B, float* C, int m, int n, int k) {
-       // Runtime size: all threads in the block cooperate
-       glass::gemm(m, n, k, 1.f, A, B, 0.f, C);
-   }
-
-Launch with one block per data item:
-
-.. code-block:: cpp
-
-   my_kernel<<<num_items, 256>>>(A, B, C, m, n, k);
-
-That's the whole contract for the bare face: every participating thread in one
-CUDA block enters the call, and you launch one block per independent problem.
-Explicit ``glass::warp::`` and ``glass::thread::`` APIs instead own one problem
-per full warp or per CUDA thread; see :doc:`../concepts/namespaces`.
-
-Compiling
----------
-
-The pure-SIMT path is header-only — just add the repository root to your include
-path:
+GLASS is header-only. Clone the repository, put its root on the include path
+and set ``-arch`` to your GPU:
 
 .. code-block:: bash
 
-   nvcc -std=c++17 -I /path/to/GLASS -arch=sm_86 my_kernel.cu -o my_kernel
+   git clone https://github.com/A2R-Lab/GLASS.git
+   cd GLASS/examples
+   nvcc -std=c++17 -arch=sm_75 -I.. 00_quickstart.cu -o quickstart && ./quickstart
 
-Compile-time sizes
-------------------
+.. code-block:: text
 
-Passing the sizes as template arguments lets the compiler unroll the inner
-loops — the best choice for small fixed-size matrices:
+   block scope: 1000 problems, max |C - ref| = 0.0e+00  OK
+   warp  scope: 1000 problems, max |C - ref| = 0.0e+00  OK
+
+The program exits non-zero if either result differs from the host reference.
+
+What the two kernels show
+-------------------------
+
+A ``glass::block::`` call is entered by every thread of one CUDA block, and
+the threads cooperate on one problem. A ``glass::warp::`` call gives one
+problem to one full 32-lane warp. The call and its arguments are the same; the
+namespace and the launch shape change. ``glass::thread::`` goes one step
+further and gives one problem to each thread. See
+:doc:`../concepts/namespaces` for the scopes and what each one supports.
+
+Bare ``glass::gemm`` is the block-scoped call with the measured default body
+for the shape. Write ``glass::block::`` when the exact implementation matters.
+
+Sizes
+-----
+
+The example passes the sizes as template arguments, which lets the compiler
+unroll the loops. Sizes known only at run time go in the argument list:
 
 .. code-block:: cpp
 
-   #include "glass.cuh"
+   glass::gemm<float, 6, 6, 6>(1.f, A, B, 0.f, C);   // C = alpha*A*B + beta*C
+   glass::gemm(m, n, k, 1.f, A, B, 0.f, C);          // same, runtime sizes
+   glass::gemv(m, n, 1.f, A, x, 0.f, y);             // y = alpha*A*x + beta*y
+   glass::axpy(n, 1.5f, x, y);                       // y = alpha*x + y
 
-   __global__ void k(float* A, float* B, float* C) {
-       // Sizes baked in as template params — compiler can unroll loops
-       glass::gemm<float, 6, 6, 6>(1.f, A, B, 0.f, C);
-       glass::gemv<float, 6, 6>(1.f, A, B, 0.f, C);
-       glass::axpy<float, 36>(1.5f, A, B);
-   }
-
-A few more vector/matrix calls (runtime sizes shown):
-
-.. code-block:: cpp
-
-   glass::gemm(m, n, k, 1.f, A, B, 0.f, C);   // C = alpha*A*B + beta*C
-   glass::gemv(m, n, 1.f, A, x, 0.f, y);       // y = alpha*A*x + beta*y
-   glass::axpy(n, 1.5f, x, y);                 // y = alpha*x + y
-
-.. note::
-
-   Matrices default to **column-major** (Fortran) order, consistent with cuBLAS.
-   ``gemm`` follows the standard BLAS convention —
-   ``glass::gemm<T, M, N, K, TRANSPOSE_A, TRANSPOSE_B, ROW_MAJOR_C>`` (``C`` is
-   M×N, contraction K) — and has **no per-operand row-major flag**: a row-major
-   M×K operand occupies the same bytes as a column-major K×M matrix, so you just
-   read it with ``TRANSPOSE_*=true`` (the single ``ROW_MAJOR_C`` flag covers the
-   output). ``gemv`` is the exception and keeps a per-matrix ``ROW_MAJOR`` flag,
-   because its ``TRANSPOSE`` selects the mathematical op (``A·x`` vs ``Aᵀ·x``)
-   and cannot also stand in for storage order. See the "row-major is just a
-   transpose" walkthrough and convention primer in
-   ``examples/02_gemm_conventions.cu``.
+Matrices are column-major, as in BLAS. ``examples/02_gemm_conventions.cu``
+covers the transpose flags and row-major operands.
 
 Next steps
 ----------
 
+* :doc:`examples` — the worked examples, each a complete program.
 * :doc:`using_nvidia_backend` — route to cuBLASDx / cuSOLVERDx for larger
   shapes.
-* :doc:`../getting_started/library_overview` — the call surfaces (block-scoped
-  backends + warp-scoped) and when to use each.
-* :doc:`../concepts/index` — backend dispatch, ``TRAILING_SYNC``, tuning, and
-  batched-1D APIs.
+* :doc:`../concepts/index` — synchronization, tuning and the structured
+  solvers.

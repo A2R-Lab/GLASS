@@ -35,6 +35,10 @@ int main() {
     for (int i = 0; i < n; ++i) printf(" %.1f", hy[i]);   // expect 1.0 2.5 4.0 ...
     printf("\n");
 
+    bool ok = true;
+    for (int i = 0; i < n; ++i) ok = ok && (hy[i] == 1.5f * i + 1.0f);   // exact in float
+    printf("%s\n", ok ? "OK" : "FAIL");
+
     cudaFree(dx); cudaFree(dy);
-    return 0;
+    return ok ? 0 : 1;
 }

@@ -16,12 +16,13 @@ hardware.
 
 | File | Shows | Backend / deps |
 |------|-------|----------------|
+| [`00_quickstart.cu`](00_quickstart.cu) | the first program: batched 4×4 `gemm` at block scope and at warp scope, checked against a host reference | pure SIMT |
 | [`01_axpy_simt.cu`](01_axpy_simt.cu) | L1 vector op `axpy` (`y = αx + y`), **runtime size** | pure SIMT |
 | [`02_gemm_conventions.cu`](02_gemm_conventions.cu) | THE GEMM example: the **standard-BLAS convention** at a non-square shape, runtime + compile-time size overloads, all four `TRANSPOSE_A`/`TRANSPOSE_B` combos, **"row-major is just a transpose"** (bit-identical), and the `glass::cgrps::` spelling | pure SIMT |
 | [`03_reductions_norms.cu`](03_reductions_norms.cu) | block reductions + norms: `reduce`, warp-shuffle `reduce_fast` (+ `reduce_fast_scratch_bytes`), and the `nrm2` family across block + warp tiers | pure SIMT |
 | [`04_gemm_dispatch.cu`](04_gemm_dispatch.cu) | `glass::block::gemm_dispatch` auto-tiling + dynamic shared memory via the `glass_gemm_dispatch_smem` host helper | pure SIMT |
 | [`05_nvidia_gemm.cu`](05_nvidia_gemm.cu) | the cuBLASDx-backed `glass::nvidia::block::gemm` path | **requires NVIDIA MathDx** |
-| [`06_warp_ops.cu`](06_warp_ops.cu) | single-warp `glass::warp::` ops (`reduce`, 4×4 `gemm`, SPD `potrf`+`trsm`+`trsm_transpose`), launched `<<<1,32>>>` | pure SIMT |
+| [`06_warp_ops.cu`](06_warp_ops.cu) | single-warp `glass::warp::` ops (`reduce`, 4×4 `gemm`, SPD `potrf` + two `trsv`), launched `<<<1,32>>>` | pure SIMT |
 | [`07_pcg_solve.cu`](07_pcg_solve.cu) | block-tridiagonal PCG solve `glass::block::pcg` (`[L\|D\|R]` strips, padded vectors, block-Jacobi preconditioner) | pure SIMT |
 | [`08_backend_picker.cu`](08_backend_picker.cu) | query one `execution_plan` with `glass::recommend()`, then dispatch a real SPD solve to its scope and launch packing | pure SIMT |
 | [`09_gemm_strided.cu`](09_gemm_strided.cu) | `gemm_strided` — GEMM on column-major sub-blocks with explicit leading dims | pure SIMT |
@@ -53,7 +54,7 @@ Or by hand — all examples `#include` the GLASS headers from the repo root, so
 build **from inside `examples/`** with `-I..` and the `-arch` matching your GPU:
 
 ```bash
-nvcc -std=c++17 -arch=sm_75 -I.. 02_gemm_conventions.cu -o gemm && ./gemm
+nvcc -std=c++17 -arch=sm_75 -I.. 00_quickstart.cu -o quickstart && ./quickstart
 ```
 
 ### The MathDx example (05) — extra flags

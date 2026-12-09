@@ -51,6 +51,10 @@ int main() {
     printf("C = I*B -> C[0]=%.0f C[5]=%.0f C[15]=%.0f (expect 0 5 15)\n",
            hC[0], hC[5], hC[15]);
 
+    bool ok = true;
+    for (int i = 0; i < m * k; ++i) ok = ok && (hC[i] == hB[i]);   // C = I*B exactly
+    printf("%s\n", ok ? "OK" : "FAIL");
+
     cudaFree(dA); cudaFree(dB); cudaFree(dC);
-    return 0;
+    return ok ? 0 : 1;
 }

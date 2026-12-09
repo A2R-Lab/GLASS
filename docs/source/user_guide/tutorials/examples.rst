@@ -20,6 +20,10 @@ which requires MathDx.
    * - Example
      - Shows
      - Backend / deps
+   * - ``00_quickstart``
+     - the first program: batched 4×4 ``gemm`` at block scope and at warp
+       scope, checked against a host reference
+     - pure SIMT
    * - ``01_axpy_simt``
      - L1 vector op ``axpy`` (``y = αx + y``), runtime size
      - pure SIMT
@@ -100,6 +104,12 @@ Build and run
 
 Sources
 -------
+
+00_quickstart
+~~~~~~~~~~~~~
+
+.. literalinclude:: ../../../../examples/00_quickstart.cu
+   :language: cuda
 
 01_axpy_simt
 ~~~~~~~~~~~~

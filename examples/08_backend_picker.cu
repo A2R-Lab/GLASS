@@ -87,5 +87,5 @@ int main() {
     printf("  residual ||A x - b||_inf = %.2e  -> %s\n", res, res < 1e-3f ? "OK" : "FAIL");
 
     cudaFree(dA); cudaFree(db);
-    return 0;
+    return res < 1e-3f ? 0 : 1;
 }

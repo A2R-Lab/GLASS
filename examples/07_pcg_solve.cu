@@ -10,6 +10,7 @@
 // docs/source/user_guide/concepts/block_tridiagonal.rst.
 
 #include "glass.cuh"
+#include <cmath>
 #include <cstdio>
 #include <cuda_runtime.h>
 
@@ -73,6 +74,18 @@ int main() {
     for (int i = 0; i < N; ++i) printf(" %.4f", x[SS + i]);   // strip the pads
     printf("\n");
 
+    // Host check: residual of S x = b, read straight from the [L|D|R] strips.
+    // Row r of block k multiplies the padded x starting at block k-1.
+    float res = 0.f;
+    for (int k = 0; k < KP; ++k)
+        for (int r = 0; r < SS; ++r) {
+            float acc = -b[SS + k * SS + r];
+            for (int c = 0; c < BRL; ++c) acc += S[k * BRL * SS + r * BRL + c] * x[k * SS + c];
+            res = fmaxf(res, fabsf(acc));
+        }
+    bool ok = res < 1e-5f;
+    printf("residual ||S x - b||_inf = %.1e  %s\n", res, ok ? "OK" : "FAIL");
+
     cudaFree(dS); cudaFree(dPinv); cudaFree(db); cudaFree(dx); cudaFree(diters);
-    return 0;
+    return ok ? 0 : 1;
 }

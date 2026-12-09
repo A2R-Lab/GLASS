@@ -76,7 +76,6 @@ int main() {
         maxerr = fmaxf(maxerr, fabsf(y1[i] - y2[i]));
         maxerr = fmaxf(maxerr, fabsf(f1[i] - f2[i]));
     }
-    // host identity check: crf(v)·f == −crm(v)ᵀ·f (sign structure of the duals)
     printf("fused vs composed max |diff| = %.3g  ->  %s\n", maxerr,
            maxerr < 1e-5f ? "PASS" : "FAIL");
     return maxerr < 1e-5f ? 0 : 1;

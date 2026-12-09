@@ -11,12 +11,11 @@
 //                             (an OBB = rotate the center into the box frame
 //                             with quat_rotate on the inverse pose)
 //   glass::smooth_hinge       the C¹ activation turning distance into cost
-// plus glass::sphere_sphere_dist for self-collision pairs. The gradient
-// pipeline is the same three calls' grad outputs chained.
+// The cost gradient with respect to the sphere center is the same calls' grad
+// outputs chained (computed in the kernel, not checked here).
 //
 // Checks: the device signed distances against a double host reference over
-// mixed inside/outside cases, and cost/gradient consistency of the hinge
-// (cost decreasing in distance, zero beyond the activation band).
+// mixed inside/outside cases, and the hinge cost against its closed form.
 
 #include "glass.cuh"
 #include <cstdio>

@@ -1,5 +1,5 @@
 # Built via the root CMakeLists with -DGLASS_BUILD_EXAMPLES=ON.
-# Example 06 (glass::nvidia::) additionally needs -DGLASS_ENABLE_MATHDX=ON.
+# Example 05 (glass::nvidia::) additionally needs -DGLASS_ENABLE_MATHDX=ON.
 
 file(GLOB EXAMPLE_SOURCES CONFIGURE_DEPENDS "[0-9][0-9]_*.cu")
 

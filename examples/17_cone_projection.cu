@@ -8,8 +8,7 @@
 // reduces to small per-row scalar ops:
 //   * `glass::soc_project` — the Euclidean cone projection (multiplier update
 //     λ ← Π_K(λ − ρg), and the AL gradient is −Π_K(λ − ρg));
-//   * `glass::al_soc_value` / `glass::al_interval_value` /
-//     `glass::al_interval_grad_hess` — the merit value and its GN derivatives.
+//   * `glass::al_soc_value` / `glass::al_hinge_value` — the merit value.
 // One (row-group, knot) pair per THREAD — exactly how GATO's bsqp solver runs
 // this set (these ops are its cone wave, promoted).
 //
@@ -27,15 +26,18 @@ constexpr int M = 4;       // cone dimension: normal + 3 tangential rows
 constexpr float RHO = 1.7f;
 
 __global__ void k_al_step(const float* g, const float* lam, float* proj,
-                          float* val, float* hinge_gap) {
+                          float* val, float* hinge_gap, float* idem_gap) {
     int p = blockIdx.x * blockDim.x + threadIdx.x;
     if (p >= P) return;
-    // multiplier-update projection: Π_K(λ − ρg), then project AGAIN (idempotence
-    // is checked on host via this second image equaling the first)
-    float w[M], pr[M];
+    // multiplier-update projection Π_K(λ − ρg), then project again: the second
+    // image must equal the first (idempotence)
+    float w[M], pr[M], pr2[M];
     for (int i = 0; i < M; i++) w[i] = lam[M*p + i] - RHO*g[M*p + i];
     glass::thread::soc_project<float>(w, pr, M);
-    for (int i = 0; i < M; i++) proj[M*p + i] = pr[i];
+    glass::thread::soc_project<float>(pr, pr2, M);
+    float gap = 0.f;
+    for (int i = 0; i < M; i++) { proj[M*p + i] = pr[i]; gap = fmaxf(gap, fabsf(pr2[i] - pr[i])); }
+    idem_gap[p] = gap;
     // AL merit value for the cone row
     val[p] = glass::block::al_soc_value<float>(g + M*p, lam + M*p, RHO, M);
     // m=1 cone == the g >= 0 hinge: the conic value must equal al_hinge_value
@@ -52,21 +54,22 @@ int main() {
         hg[i] = (float)((int)((i*2654435761u >> 6) % 2000) - 1000)/700.f;
         hl[i] = (float)((i*40503u >> 3) % 1000)/500.f;
     }
-    float *dg, *dl, *dp, *dv, *dh;
+    float *dg, *dl, *dp, *dv, *dh, *di;
     cudaMalloc(&dg, sizeof(hg)); cudaMalloc(&dl, sizeof(hl));
     cudaMalloc(&dp, sizeof(hg)); cudaMalloc(&dv, P*sizeof(float));
-    cudaMalloc(&dh, P*sizeof(float));
+    cudaMalloc(&dh, P*sizeof(float)); cudaMalloc(&di, P*sizeof(float));
     cudaMemcpy(dg, hg, sizeof(hg), cudaMemcpyHostToDevice);
     cudaMemcpy(dl, hl, sizeof(hl), cudaMemcpyHostToDevice);
-    k_al_step<<<(P + 127)/128, 128>>>(dg, dl, dp, dv, dh);
+    k_al_step<<<(P + 127)/128, 128>>>(dg, dl, dp, dv, dh, di);
     cudaDeviceSynchronize();
 
-    static float proj[P*M], val[P], hinge_gap[P];
+    static float proj[P*M], val[P], hinge_gap[P], idem_gap[P];
+    cudaMemcpy(idem_gap, di, sizeof(idem_gap), cudaMemcpyDeviceToHost);
     cudaMemcpy(proj, dp, sizeof(proj), cudaMemcpyDeviceToHost);
     cudaMemcpy(val, dv, sizeof(val), cudaMemcpyDeviceToHost);
     cudaMemcpy(hinge_gap, dh, sizeof(hinge_gap), cudaMemcpyDeviceToHost);
 
-    float max_orth = 0, max_hinge = 0, max_proj = 0;
+    float max_orth = 0, max_hinge = 0, max_proj = 0, max_idem = 0;
     for (int p = 0; p < P; p++) {
         // host reference projection + orthogonality <Π(w), Π(w) − w>
         double w[M], r = 0;
@@ -88,10 +91,11 @@ int main() {
         }
         max_orth = fmaxf(max_orth, fabsf((float)orth));
         max_hinge = fmaxf(max_hinge, hinge_gap[p]);
+        max_idem = fmaxf(max_idem, idem_gap[p]);
     }
-    printf("proj err %.3g   orthogonality %.3g   m=1 hinge gap %.3g\n",
-           max_proj, max_orth, max_hinge);
-    bool pass = max_proj < 1e-5f && max_orth < 1e-3f && max_hinge < 1e-6f;
+    printf("proj err %.3g   idempotence %.3g   orthogonality %.3g   m=1 hinge gap %.3g\n",
+           max_proj, max_idem, max_orth, max_hinge);
+    bool pass = max_proj < 1e-5f && max_idem < 1e-5f && max_orth < 1e-3f && max_hinge < 1e-6f;
     printf("%s\n", pass ? "PASS" : "FAIL");
     return pass ? 0 : 1;
 }

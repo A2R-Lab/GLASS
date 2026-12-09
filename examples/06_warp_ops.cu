@@ -9,6 +9,7 @@
 // No cooperative groups, no vendor (cuBLASDx/cuSOLVERDx) deps.
 
 #include "glass.cuh"
+#include <cmath>
 #include <cstdio>
 #include <cuda_runtime.h>
 
@@ -68,6 +69,19 @@ int main() {
     float hx3[3]; cudaMemcpy(hx3, db, 3*sizeof(float), cudaMemcpyDeviceToHost);
     printf("glass::warp:: SPD solve  x = %.3f %.3f %.3f\n", hx3[0], hx3[1], hx3[2]);
 
+    // Host checks: the sum and the identity product are exact; the solve is
+    // checked by its residual against the original A and b.
+    bool ok = (s == 36.f);
+    for (int i = 0; i < 16; ++i) ok = ok && (hC[i] == hA[i]);
+    float res = 0.f;
+    for (int i = 0; i < 3; ++i) {
+        float r = -hb[i];
+        for (int j = 0; j < 3; ++j) r += hAs[i + 3*j] * hx3[j];
+        res = fmaxf(res, fabsf(r));
+    }
+    ok = ok && (res < 1e-5f);
+    printf("solve residual = %.1e  %s\n", res, ok ? "OK" : "FAIL");
+
     cudaFree(dx); cudaFree(dA); cudaFree(dB); cudaFree(dC); cudaFree(dAs); cudaFree(db);
-    return 0;
+    return ok ? 0 : 1;
 }

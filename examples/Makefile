@@ -1,6 +1,6 @@
 # Build all GLASS examples: `make [-j] [ARCH=sm_120] [MATHDX_ROOT=...]`
 # ARCH auto-detects from nvidia-smi when unset; falls back to sm_90.
-# Example 06 (glass::nvidia:: GEMM) builds only when MATHDX_ROOT is set.
+# Example 05 (glass::nvidia:: GEMM) builds only when MATHDX_ROOT is set.
 
 NVCC      ?= nvcc
 ARCH      ?= $(shell nvidia-smi --query-gpu=compute_cap --format=csv,noheader 2>/dev/null \

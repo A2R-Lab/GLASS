@@ -1,7 +1,7 @@
 // 05_nvidia_gemm.cu — cuBLASDx GEMM via glass::nvidia::block (REQUIRES MathDx).
 //
-// This is the ONLY example that needs NVIDIA MathDx (cuBLASDx). The pure-SIMT
-// examples 01-05 build with plain nvcc; this one does not.
+// This is the ONLY example that needs NVIDIA MathDx (cuBLASDx). The other
+// examples build with plain nvcc; this one does not.
 //
 // Build (from this examples/ dir), with MATHDX_ROOT pointing at your MathDx
 // install (see ../bench/INSTALL.md):
@@ -60,6 +60,10 @@ int main() {
     printf("C[0]=%.0f C[17]=%.0f C[255]=%.0f (expect 0 17 255)\n",
            hC[0], hC[17], hC[255]);
 
+    bool ok = true;
+    for (int i = 0; i < M * K; ++i) ok = ok && (hC[i] == hB[i]);   // C = I*B exactly
+    printf("%s\n", ok ? "OK" : "FAIL");
+
     cudaFree(dA); cudaFree(dB); cudaFree(dC);
-    return 0;
+    return ok ? 0 : 1;
 }
