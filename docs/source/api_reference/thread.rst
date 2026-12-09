@@ -48,7 +48,7 @@ tier exists to avoid.
   ``riccati_gain``. See :doc:`l3`.
 
 The dispatch ladder (:doc:`defaults`) contends the tier alongside native warp /
-block and NVIDIA block / thread implementations. The dated measurements and
-generated verdicts are on the :doc:`sweep-results page
-<../user_guide/tutorials/sweep_results>` and in ``bench/RESULTS.md``. Run
+block and NVIDIA block / thread implementations. The ladder figures are on the
+:doc:`measured-ladders page <../user_guide/tutorials/sweep_results>` and the
+generated verdicts are in ``bench/RESULTS.md``. Run
 ``bench/tune.py --sm auto`` to contend it on your own GPU.

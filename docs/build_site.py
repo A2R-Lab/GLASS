@@ -21,6 +21,13 @@ def redirect_page(target):
 '''
 
 
+# Removed pages keep their published URLs. Targets are relative to the site root.
+REMOVED = {
+    "user_guide/tutorials/paper_results.html": "index.html#results",
+    "user_guide/concepts/tuning_history.html": "docs/user_guide/concepts/tuning.html",
+}
+
+
 def assemble(sphinx, landing, output):
     if not (sphinx / "index.html").is_file():
         raise ValueError(f"Missing Sphinx build: {sphinx}")
@@ -36,6 +43,12 @@ def assemble(sphinx, landing, output):
         prefix = "../" * (len(relative.parts) - 1)
         target = prefix + "docs/" + quote(relative.as_posix(), safe="/")
         (output / relative).write_text(redirect_page(target))
+    for relative, target in REMOVED.items():
+        relative = Path(relative)
+        up = "../" * (len(relative.parts) - 1)
+        # /docs/<page> goes to the new target; /<page> goes to /docs/<page> as above.
+        (output / "docs" / relative).write_text(redirect_page(up + "../" + target))
+        (output / relative).write_text(redirect_page(up + "docs/" + relative.as_posix()))
     shutil.copytree(landing, output / "landing", ignore=shutil.ignore_patterns("README.md", "index.html"))
     shutil.copyfile(landing / "index.html", output / "index.html")
     (output / ".nojekyll").touch()

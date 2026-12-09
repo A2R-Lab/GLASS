@@ -207,8 +207,8 @@ and JAX. The sampling-based MPC integration improves the replaced computation
 by 1.21–1.50× relative to the corrected baseline; the IK integration reduces
 specialized numerics from approximately 355 to 29 lines and gives a 1.26×
 Orin speedup at batch 2,000. See
-[paper results and methodology](https://a2r-lab.org/GLASS/docs/user_guide/tutorials/paper_results.html)
-for scope and comparison details.
+the [project page](https://a2r-lab.org/GLASS/#results) for scope and
+comparison details.
 
 The manuscript is **GLASS: Architecture-Tuned, Composable, Device-Side Linear
 Algebra for Edge Robotics and Beyond**, Brian Plancher (2026), available as
@@ -229,7 +229,7 @@ The README is a landing page; the deep reference lives in the
 | Contraction-parallel (`*_reduced`) family | [`concepts/contraction_parallel.rst`](docs/source/user_guide/concepts/contraction_parallel.rst) |
 | Block-tridiagonal layout (`bdmv` / `pcg`) | [`concepts/block_tridiagonal.rst`](docs/source/user_guide/concepts/block_tridiagonal.rst) |
 | Worked examples + quickstart | [`tutorials/`](docs/source/user_guide/tutorials/) · [`examples/`](examples/) |
-| Benchmarks + measured sweep results | [`tutorials/benchmarks.rst`](docs/source/user_guide/tutorials/benchmarks.rst) · [`tutorials/sweep_results.rst`](docs/source/user_guide/tutorials/sweep_results.rst) |
+| Benchmarks + measured ladders | [`tutorials/benchmarks.rst`](docs/source/user_guide/tutorials/benchmarks.rst) · [`tutorials/sweep_results.rst`](docs/source/user_guide/tutorials/sweep_results.rst) |
 
 ## Notes / gotchas
 
