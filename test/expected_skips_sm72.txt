@@ -6,14 +6,22 @@
 # A new skip, or one of these running again, fails CI; edit deliberately.
 test/test_examples.py::test_nvidia_example
 test/test_nvidia_dispatch.py::test_dispatch_op[beta0_poison]
+test/test_nvidia_dispatch.py::test_dispatch_op[beta0_poison_f64]
 test/test_nvidia_dispatch.py::test_dispatch_op[checker_selftest]
 test/test_nvidia_dispatch.py::test_dispatch_op[gemm_cublas]
+test/test_nvidia_dispatch.py::test_dispatch_op[gemm_cublas_f64]
 test/test_nvidia_dispatch.py::test_dispatch_op[gemm_simt]
+test/test_nvidia_dispatch.py::test_dispatch_op[gemm_simt_f64]
 test/test_nvidia_dispatch.py::test_dispatch_op[gemm_transb]
+test/test_nvidia_dispatch.py::test_dispatch_op[gemm_transb_f64]
 test/test_nvidia_dispatch.py::test_dispatch_op[gemv_simt]
+test/test_nvidia_dispatch.py::test_dispatch_op[gemv_simt_f64]
 test/test_nvidia_dispatch.py::test_dispatch_op[strided_gemm]
+test/test_nvidia_dispatch.py::test_dispatch_op[strided_gemm_f64]
 test/test_nvidia_dispatch.py::test_dispatch_op[strided_gemv]
+test/test_nvidia_dispatch.py::test_dispatch_op[strided_gemv_f64]
 test/test_nvidia_dispatch.py::test_dispatch_query
+test/test_nvidia_dispatch.py::test_dispatch_query_f64
 test/test_nvidia_dispatch.py::test_gemm_batched
 test/test_nvidia_f64.py::test_gels
 test/test_nvidia_f64.py::test_gemm_f64[16]
@@ -28,6 +36,11 @@ test/test_nvidia_f64.py::test_getrf_getrs_no_pivot
 test/test_nvidia_f64.py::test_posv_f64[16]
 test/test_nvidia_f64.py::test_posv_f64[32]
 test/test_nvidia_f64.py::test_posv_f64[8]
+test/test_nvidia_f64.py::test_potrf[f32]
+test/test_nvidia_f64.py::test_potrf[f64]
+test/test_nvidia_f64.py::test_potrs[f32]
+test/test_nvidia_f64.py::test_trsm[f32]
+test/test_nvidia_f64.py::test_trsm[f64]
 test/test_nvidia_thread.py::test_nvidia_thread_operation[gels-f32-float32-4]
 test/test_nvidia_thread.py::test_nvidia_thread_operation[gels-f32-float32-8]
 test/test_nvidia_thread.py::test_nvidia_thread_operation[gels-f64-float64-4]
