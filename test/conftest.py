@@ -24,7 +24,12 @@ import pytest
 TEST_DIR  = pathlib.Path(__file__).parent
 GLASS_DIR = TEST_DIR.parent
 CUDA_DIR  = TEST_DIR / "cuda"
-BUILD_DIR = TEST_DIR / "build"
+# GLASS_TEST_NVCC_EXTRA adds compiler options to every test binary, for audits
+# such as GLASS_TEST_NVCC_EXTRA=-use_fast_math. Those binaries go to their own
+# build directory, so the regular cache survives. Signed receipts are recorded
+# without it.
+NVCC_EXTRA = shlex.split(os.environ.get("GLASS_TEST_NVCC_EXTRA", ""))
+BUILD_DIR = TEST_DIR / ("build_extra" if NVCC_EXTRA else "build")
 
 # Bounded subprocesses: a hung kernel (a missing barrier, a stale handoff that
 # never converges) must fail its test, not stall the whole run. Jetsons and JIT
@@ -220,6 +225,7 @@ def compile_binary(name: str, build_dir: pathlib.Path, arch: str,
     `source` names the driver when the binary name differs from it (one driver
     built for several targets, e.g. the PTX-JIT lane).
     """
+    extra_flags = list(extra_flags or []) + NVCC_EXTRA
     cu_src    = CUDA_DIR / f"{source or name}.cu"
     out_bin   = build_dir / name
     hash_file = build_dir / f"{name}.hash"
@@ -288,7 +294,7 @@ class LazyBins(Mapping):
         "ldlt", "getrf", "iamax", "fused", "warp", "thread", "posv", "reduced",
         "tensor", "factor_check", "congruence", "solve", "reduced_blas", "base_f64",
         "defaults", "dispatch", "l1_round2", "block_access", "symmetrize", "symm_rot",
-        "syev", "robotics", "api_vector", "api_dense", "api_factor", "api_robotics", "l3_nvidia", "nvidia_dispatch", "trailing_sync", "nvidia_f64", "nvidia_thread",
+        "syev", "robotics", "robotics_fastmath", "api_vector", "api_dense", "api_factor", "api_robotics", "l3_nvidia", "nvidia_dispatch", "trailing_sync", "nvidia_f64", "nvidia_thread",
         "restrict_jit", "select",
     }
     optional = {"l3_nvidia", "nvidia_dispatch", "trailing_sync", "nvidia_f64", "nvidia_thread"}
@@ -308,6 +314,10 @@ class LazyBins(Mapping):
         mathdx, cublasdx = self._mathdx()
         target_sm = CUDA_ARCH.replace("sm_", "") + "0"
         flags: list[str] = ["-O3"] if key in {"restrict", "select", "bdsv", "pcg", "qp"} else []
+        if key == "robotics_fastmath":
+            # the robotics driver again, under CUDA fast math (test_lie_small_angle.py)
+            return compile_binary("test_robotics_fastmath", BUILD_DIR, CUDA_ARCH,
+                                  ["-O3", "-use_fast_math"], source="test_robotics")
         if key == "restrict_jit":
             return compile_binary("test_restrict_jit", BUILD_DIR, JIT_ARCH, ["-O3"],
                                   source="test_restrict")

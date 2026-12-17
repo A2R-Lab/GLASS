@@ -55,28 +55,32 @@ namespace lie_detail {
         T Px2_Rx_Px[9]; mat3_mul_core(Px2, Rx_Px, Px2_Rx_Px); // Px·Px·Rx·Px
         const T t = vec3_norm(phi);
         T sola[9];
-        if (t < static_cast<T>(1e-4)) {
-            #pragma unroll
-            for (uint32_t i = 0; i < 9; ++i)
-                sola[i] = static_cast<T>(0.5)*Rx[i]
-                        + static_cast<T>(1.0/6.0)*(Px_Rx[i] + Rx_Px[i] + Px_Rx_Px[i])
-                        - static_cast<T>(1.0/24.0)*(Px2_Rx[i] + Rx_Px2[i]
-                                                    - static_cast<T>(3)*Px_Rx_Px[i]);
+        // c1 = (t − sin t)/t³, c2 = (1 − t²/2 − cos t)/t⁴,
+        // c3 = −(c2 − 3(t − sin t − t³/6)/t⁵)/2 (Barfoot's coefficients; the sign
+        // of c3 is verified against pin.dIntegrate(ARG1)). Below
+        // `series_angle<T>()` they come from their power series.
+        T c1, c2, c3;
+        if (t < series_angle<T>()) {
+            const T x = t*t;
+            c1 = sincc_series<T>(x);
+            c2 = series5<T>(x, -1.0/24.0, 1.0/720.0, -1.0/40320.0, 1.0/3628800.0,
+                            -1.0/479001600.0);
+            c3 = series5<T>(x, 1.0/120.0, -1.0/2520.0, 1.0/120960.0, -1.0/9979200.0,
+                            1.0/1245404160.0);
         } else {
             const T t2 = t*t, t3 = t2*t, t4 = t3*t, t5 = t4*t;
-            const T c1 = (t - sin(t)) / t3;
-            const T c2 = (static_cast<T>(1) - static_cast<T>(0.5)*t2 - cos(t)) / t4;
-            // Negative sign matches Barfoot's (2θ−3sinθ+θcosθ)/(2θ⁵) coefficient;
-            // verified against pin.dIntegrate(ARG1) in the GRiD arc.
-            const T c3 = static_cast<T>(-0.5)
-                       * (c2 - static_cast<T>(3)*(t - sin(t) - t3/static_cast<T>(6)) / t5);
-            #pragma unroll
-            for (uint32_t i = 0; i < 9; ++i)
-                sola[i] = static_cast<T>(0.5)*Rx[i]
-                        + c1*(Px_Rx[i] + Rx_Px[i] + Px_Rx_Px[i])
-                        - c2*(Px2_Rx[i] + Rx_Px2[i] - static_cast<T>(3)*Px_Rx_Px[i])
-                        + c3*(Px_Rx_Px2[i] + Px2_Rx_Px[i]);
+            const T st = sin(t);
+            c1 = (t - st) / t3;
+            c2 = (static_cast<T>(1) - static_cast<T>(0.5)*t2 - cos(t)) / t4;
+            c3 = static_cast<T>(-0.5)
+               * (c2 - static_cast<T>(3)*(t - st - t3/static_cast<T>(6)) / t5);
         }
+        #pragma unroll
+        for (uint32_t i = 0; i < 9; ++i)
+            sola[i] = static_cast<T>(0.5)*Rx[i]
+                    + c1*(Px_Rx[i] + Rx_Px[i] + Px_Rx_Px[i])
+                    - c2*(Px2_Rx[i] + Rx_Px2[i] - static_cast<T>(3)*Px_Rx_Px[i])
+                    + c3*(Px_Rx_Px2[i] + Px2_Rx_Px[i]);
         #pragma unroll
         for (uint32_t i = 0; i < 9; ++i) Q[i] = -sola[i];
     }
@@ -393,8 +397,8 @@ namespace lie_detail {
  *
  * The off-diagonal block of the SE(3) right Jacobian
  * `[[Jr(φ), Q(ρ,φ)],[0, Jr(φ)]]`; Pinocchio sign convention (validated against
- * `pin.dIntegrate` ARG1 in the GRiD arc this is promoted from). Series form
- * below θ = 1e-4.
+ * `pin.dIntegrate` ARG1 in the GRiD arc this is promoted from). Power series
+ * below 0.5 rad in `float`, 0.05 rad in `double`.
  *
  * @tparam T  Scalar type (e.g. `float`, `double`).
  * @tparam TRAILING_SYNC  Emit a trailing `__syncthreads()` (default true).

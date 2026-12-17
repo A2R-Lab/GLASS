@@ -102,7 +102,7 @@ SHARD_DRIVERS[solvers]="test/cuda/test_banded.cu test/cuda/test_bdsv.cu \
  test/cuda/test_pcg.cu test/cuda/test_qp.cu"
 SHARD_PATHS[solvers]="$ROOTS_BASE,$DENSE_BASE,$TEST_BASE,src/base/banded,src/base/pcg,src/internal/box_qp.cuh"
 
-SHARD_FILES[robotics]="test/test_robotics.py test/test_api_robotics.py"
+SHARD_FILES[robotics]="test/test_robotics.py test/test_api_robotics.py test/test_lie_small_angle.py"
 SHARD_DRIVERS[robotics]="test/cuda/test_robotics.cu test/cuda/test_api_robotics.cu"
 SHARD_PATHS[robotics]="$ROOTS_BASE,$DENSE_BASE,$TEST_BASE,src/base/spatial,src/base/lie,src/base/proj,src/base/geom,src/base/est"
 

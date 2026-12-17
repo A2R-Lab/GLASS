@@ -62,18 +62,59 @@ namespace lie_detail {
         out[QL::W] = aw*bw - ax*bx - ay*by - az*bz;
     }
 
+    // ── small-angle series shared by the Lie family ──────────────────────────
+    // A closed form such as sin(θ)/θ or (θ − sin θ)/θ³ divides a rounding error
+    // by a power of θ. In single precision the error of (1 − cos θ)/θ² reaches
+    // 100% below θ ≈ 3e-4, and under `-use_fast_math` the sine itself carries an
+    // absolute error near 1e-7, so sin(θ)/θ is wrong by 1e-7/θ. Below
+    // `series_angle<T>()` every map therefore evaluates its power series through
+    // θ⁸ and never calls a trigonometric function. The truncation error at the
+    // threshold is below one unit in the last place in both precisions.
+    template <typename T>
+    __device__ __forceinline__ constexpr T series_angle() {
+        return sizeof(T) <= 4 ? static_cast<T>(0.5) : static_cast<T>(0.05);
+    }
+    // c0 + x(c1 + x(c2 + x(c3 + x c4))), x = θ².
+    template <typename T>
+    __device__ __forceinline__ T series5(T x, double c0, double c1, double c2,
+                                         double c3, double c4) {
+        return static_cast<T>(c0) + x*(static_cast<T>(c1) + x*(static_cast<T>(c2)
+             + x*(static_cast<T>(c3) + x*static_cast<T>(c4))));
+    }
+    // sin(θ)/θ, from x = θ².
+    template <typename T>
+    __device__ __forceinline__ T sinc_series(T x) {
+        return series5<T>(x, 1.0, -1.0/6.0, 1.0/120.0, -1.0/5040.0, 1.0/362880.0);
+    }
+    // cos(θ), from x = θ².
+    template <typename T>
+    __device__ __forceinline__ T cos_series(T x) {
+        return series5<T>(x, 1.0, -1.0/2.0, 1.0/24.0, -1.0/720.0, 1.0/40320.0);
+    }
+    // (1 − cos θ)/θ², from x = θ².
+    template <typename T>
+    __device__ __forceinline__ T versc_series(T x) {
+        return series5<T>(x, 1.0/2.0, -1.0/24.0, 1.0/720.0, -1.0/40320.0, 1.0/3628800.0);
+    }
+    // (θ − sin θ)/θ³, from x = θ².
+    template <typename T>
+    __device__ __forceinline__ T sincc_series(T x) {
+        return series5<T>(x, 1.0/6.0, -1.0/120.0, 1.0/5040.0, -1.0/362880.0, 1.0/39916800.0);
+    }
+
     // serial core: q = exp([φ/2]) — φ is the FULL rotation vector.
     template <typename T, QuatLayout L>
     __device__ __forceinline__ void quat_exp_core(const T *phi, T *out) {
         using QL = layout<L>;
         const T hx = static_cast<T>(0.5)*phi[0], hy = static_cast<T>(0.5)*phi[1],
                 hz = static_cast<T>(0.5)*phi[2];
-        const T theta = sqrt(hx*hx + hy*hy + hz*hz);
+        const T t2 = hx*hx + hy*hy + hz*hz;      // (half angle)²
         T sinc, cos_t;
-        if (theta < static_cast<T>(1e-12)) {   // sin(θ)/θ and cos(θ) Taylor heads
-            sinc  = static_cast<T>(1) - theta*theta/static_cast<T>(6);
-            cos_t = static_cast<T>(1) - static_cast<T>(0.5)*theta*theta;
+        if (t2 < series_angle<T>()*series_angle<T>()) {
+            sinc  = sinc_series<T>(t2);
+            cos_t = cos_series<T>(t2);
         } else {
+            const T theta = sqrt(t2);
             sinc  = sin(theta)/theta;
             cos_t = cos(theta);
         }
@@ -285,7 +326,8 @@ __device__ void quat_normalize(const T *q, T *out)
  *
  * `φ` is the FULL rotation vector (axis · angle, radians); the half-angle is
  * taken internally: `out = [sin(|φ|/2)·φ̂ ; cos(|φ|/2)]`, with the `sin(θ)/θ`
- * Taylor head below θ = 1e-12 so the derivative is exact through φ = 0.
+ * Power series below a half angle of 0.5 rad (`float`) or 0.05 rad (`double`),
+ * so the map is accurate through φ = 0, also under `-use_fast_math`.
  * NumPy equivalent (xyzw): `Rotation.from_rotvec(phi).as_quat()`.
  *
  * @tparam T,L,TRAILING_SYNC  See `quat_mul`.
