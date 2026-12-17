@@ -54,7 +54,25 @@ denormals to zero. Under it:
   (``nvlink`` rejects the mismatched ``-ftz`` setting), so the
   ``glass::nvidia::`` solver wrappers are unavailable.
 
-The shipped launch tables are measured without the flag.
+The shipped launch tables are measured without the flag. A re-tune under it
+moves few of their choices. On 2026-12-17 the native ladder and body sweeps
+were captured regular, with the flag, and regular again on an RTX 5090 (three
+batch sizes) and a Jetson AGX Orin (one batch size), both with CUDA 13.2 and
+without the vendor contenders, which cannot link:
+
+- In ``double`` the flag changes nothing: the median time ratio is 1.00 and no
+  winner moves.
+- In ``float`` the median cell is 3% faster. The gain is in the factor and
+  solve routines: ``posv``, ``trsv`` and ``potrf`` are a median 22%, 18% and
+  12% faster on the RTX 5090 and 14%, 14% and 2% faster on the Orin. ``dot``,
+  ``gemv``, ``gemm`` and ``softmax`` are unchanged.
+- The winning backend moves in 6 of 393 ``float`` cells on the RTX 5090 and 3
+  of 131 on the Orin, counting a move only when both regular captures agree
+  and the lead exceeds 2% each way. The one move seen on both devices is the
+  ``eig3`` body, where the thread body overtakes the block body.
+
+To tune for a fast-math build, see the ``--nvcc-extra`` option in
+``bench/TUNING.md``.
 
 CUDA Toolkit requirement
 ------------------------
