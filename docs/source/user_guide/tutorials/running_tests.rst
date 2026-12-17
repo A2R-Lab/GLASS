@@ -17,6 +17,11 @@ The first run compiles the CUDA test binaries with ``nvcc``. Subsequent runs
 skip recompilation unless the source changed (see the compile cache below).
 Compiled binaries land in ``test/build/``.
 
+To audit the suite under other compiler options, set
+``GLASS_TEST_NVCC_EXTRA``, for example
+``GLASS_TEST_NVCC_EXTRA=-use_fast_math pytest test -q``. Those binaries land
+in ``test/build_extra/``. Signed receipts are recorded without it.
+
 Selecting tests
 ---------------
 

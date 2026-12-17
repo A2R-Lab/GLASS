@@ -30,6 +30,32 @@ A minimal ``nvcc`` invocation for the pure-SIMT path:
 
    nvcc -std=c++17 -I /path/to/GLASS -arch=sm_86 my_kernel.cu -o my_kernel
 
+.. _compiler-options:
+
+Compiler options
+----------------
+
+``nvcc``'s ``-O`` level applies to host code only. The device code of a GLASS
+kernel is the same at ``-O0`` and ``-O3``.
+
+``-use_fast_math`` does change device code: it selects faster, less accurate
+``float`` math functions, relaxes division and square root, and flushes
+denormals to zero. Under it:
+
+- The Lie routines stay accurate at small angles, because they use power
+  series there. Anything that calls ``sinf`` or ``cosf`` at a larger angle
+  carries that function's absolute error of about 1e-7.
+- The test suite compiled with the flag passes except for three checks that
+  assume IEEE division and square root: bit-level agreement of ``eigh`` and
+  ``psd_project`` with a NumPy mirror of the same sweep, and agreement of the
+  thread and block ``posv`` to rounding on systems with condition number 1e6.
+  The accuracy checks for the same routines pass.
+- A kernel compiled with the flag cannot be linked with cuSOLVERDx
+  (``nvlink`` rejects the mismatched ``-ftz`` setting), so the
+  ``glass::nvidia::`` solver wrappers are unavailable.
+
+The shipped launch tables are measured without the flag.
+
 CUDA Toolkit requirement
 ------------------------
 

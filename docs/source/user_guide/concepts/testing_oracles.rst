@@ -148,8 +148,11 @@ Oracles by family
      - **Pinocchio** (``pin.integrate``/``difference``/``dIntegrate`` on a
        free-flyer model; ``exp3``/``log3``/``Jexp3``/``Jlog3``) + f64 central
        differences of the defining composition identities + NumPy mirrors;
-       inputs bracket every series threshold (0, 1e-9, both sides of the
-       1e-8/1e-4 switches, near-π).
+       inputs bracket the series switch (0, 1e-9, near-π).
+       ``test_lie_small_angle.py`` sweeps 1e-9 to 3 rad in a regular and a
+       ``-use_fast_math`` build against closed forms with long series.
+       Pinocchio 4.1.0 is not used for ``dIntegrate`` ARG1 between 1e-4 and
+       1e-2 rad, where its ``float64`` result is off by up to 3e-5.
    * - Spatial 6-D algebra, cones/AL, sphere collision, softmax/argreduce
      - C (+ A)
      - NumPy transcriptions of the published formulas (Featherstone spatial
