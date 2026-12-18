@@ -116,8 +116,13 @@ Homogeneous 4x4 interop — the ``LDA`` tag
    ``T[16*i]``-style call sites.
 
 Small-angle branches
-   Every trigonometric map carries a Taylor head so it is smooth through
-   θ = 0 (thresholds documented per function); ``so3_log`` routes through the
+   Below 0.5 rad in ``float`` and 0.05 rad in ``double`` the exponential
+   maps, the SO(3) Jacobians and their inverses, and the SE(3) coupling block
+   evaluate power series through θ⁸ and call no trigonometric function. A
+   closed form such as ``sin(θ)/θ`` or ``(θ − sin θ)/θ³`` divides a rounding
+   error by a power of θ, which costs several digits in single precision and
+   most of them under ``-use_fast_math`` (see :ref:`compiler-options`).
+   ``so3_log`` routes through the
    Shepperd quaternion extraction so it is stable through θ = π; the
    inverse-Jacobian coefficient uses the half-angle form that is finite at
    θ = π. The SE(3) second-derivative chain computes in double regardless of

@@ -53,6 +53,15 @@
 set -euo pipefail
 cd "${GLASS_ROOT:-$(dirname "$0")/..}"
 
+# A receipt attests the default build. GLASS_TEST_NVCC_EXTRA (the audit option
+# read by test/conftest.py) changes how every driver is compiled without that
+# appearing in the receipt, so refuse it here, unsigned lane shards included.
+if [[ -n "${GLASS_TEST_NVCC_EXTRA:-}" ]]; then
+    echo "FATAL: GLASS_TEST_NVCC_EXTRA is set ('$GLASS_TEST_NVCC_EXTRA'); a receipt" >&2
+    echo "       must be recorded with the default compiler flags. Unset it." >&2
+    exit 2
+fi
+
 PY=${GLASS_PY:-.venv/bin/python}
 GPU_PROOF=${GLASS_GPU_PROOF:-.venv/bin/gpu-proof}
 if [[ "${GLASS_SKIP_PIP:-0}" != 1 ]]; then
@@ -102,7 +111,7 @@ SHARD_DRIVERS[solvers]="test/cuda/test_banded.cu test/cuda/test_bdsv.cu \
  test/cuda/test_pcg.cu test/cuda/test_qp.cu"
 SHARD_PATHS[solvers]="$ROOTS_BASE,$DENSE_BASE,$TEST_BASE,src/base/banded,src/base/pcg,src/internal/box_qp.cuh"
 
-SHARD_FILES[robotics]="test/test_robotics.py test/test_api_robotics.py"
+SHARD_FILES[robotics]="test/test_robotics.py test/test_api_robotics.py test/test_lie_small_angle.py"
 SHARD_DRIVERS[robotics]="test/cuda/test_robotics.cu test/cuda/test_api_robotics.cu"
 SHARD_PATHS[robotics]="$ROOTS_BASE,$DENSE_BASE,$TEST_BASE,src/base/spatial,src/base/lie,src/base/proj,src/base/geom,src/base/est"
 

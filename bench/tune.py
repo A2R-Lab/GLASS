@@ -59,7 +59,6 @@ confirm a re-run only moves dispatch inside the tie band before committing.
 """
 import argparse
 import datetime
-import glob
 import hashlib
 import json
 import math
@@ -87,6 +86,18 @@ STATIC    = GLASS_DIR / "docs" / "source" / "_static"
 RESULTS_MD = BENCH_DIR / "RESULTS.md"
 CACHE_ROOT = BENCH_DIR / ".tune_cache"
 
+# Experimental compiler options (--nvcc-extra), e.g. -use_fast_math. They are
+# added to every nvcc compile, recorded in each capture header and file name,
+# and force --dry-run: the shipped tables are measured without them.
+EXTRA_NVCC = []
+
+
+def _extra_tag():
+    if not EXTRA_NVCC:
+        return ""
+    return "_x" + re.sub(r"[^A-Za-z0-9]+", "", "".join(EXTRA_NVCC))
+
+
 ALL_LEGS = ("ladder", "body", "shapes", "reduced", "blas2", "rect", "solvers",
             "figures")
 
@@ -102,6 +113,8 @@ def cached_build(label, cu_name, flags, sms):
     persistent cache, hash-keyed on the source + library digest + flags. Returns
     ``(bin_path, status)`` with status ∈ {cached, built, fail}. A cache hit skips
     nvcc entirely — so a prebuilt sweep is execute-only."""
+    if EXTRA_NVCC:
+        flags = flags[:1] + EXTRA_NVCC + flags[1:]
     src = (BENCH_DIR / cu_name).read_bytes()
     key = hashlib.sha256(src + lib_digest().encode()
                          + " ".join(flags).encode()).hexdigest()[:12]
@@ -139,14 +152,16 @@ def run(cmd, **kw):
 
 # Quiet-GPU discipline and provenance stamps are shared across the four
 # benchmark drivers — one copy in bench_common (they drifted as four copies).
-from bench_common import (compute_pids, gpu_busy, require_quiet_gpu,
+from bench_common import (capture_nvcc_extra, compute_pids, gpu_busy,
+                          latest_default_capture, require_quiet_gpu,
                           source_digest, watch_process)
 import bench_common
 
 
 def provenance(leg, sms, margin):
+    extra = f" nvcc_extra={' '.join(EXTRA_NVCC)}" if EXTRA_NVCC else ""
     return bench_common.provenance(
-        leg, f"arch=sm_{sms // 10} decision_margin={margin:.6f}")
+        leg, f"arch=sm_{sms // 10} decision_margin={margin:.6f}{extra}")
 
 
 def run_isolated(argv, force=False):
@@ -205,7 +220,7 @@ def _fatbin_build_mega(sms, mdx):
               f"-I{mdx/'include'}", f"-I{mdx/'external'/'cutlass'/'include'}",
               "-DGLASS_BENCH_CUBLASDX", "-DGLASS_BENCH_CUSOLVERDX",
               f"-DGLASS_TARGET_SM={sms}",
-              "-DCUSOLVERDX_IGNORE_NVBUG_5288270_ASSERT"]
+              "-DCUSOLVERDX_IGNORE_NVBUG_5288270_ASSERT"] + EXTRA_NVCC
     src = (BENCH_DIR / "bench_mega_sweep.cu").read_bytes()
     key = hashlib.sha256(src + lib_digest().encode()
                          + " ".join(common + ["fatbin"]).encode()).hexdigest()[:12]
@@ -271,7 +286,7 @@ def _fatbin_build_solver_ladder(sms, mdx):
               f"-I{mdx/'include'}", f"-I{mdx/'external'/'cutlass'/'include'}",
               "-DGLASS_BENCH_CUSOLVERDX",
               f"-DGLASS_TARGET_SM={sms}",
-              "-DCUSOLVERDX_IGNORE_NVBUG_5288270_ASSERT"]
+              "-DCUSOLVERDX_IGNORE_NVBUG_5288270_ASSERT"] + EXTRA_NVCC
     src = (BENCH_DIR / "bench_solver_ladder.cu").read_bytes()
     key = hashlib.sha256(src + lib_digest().encode()
                          + " ".join(common + ["fatbin"]).encode()).hexdigest()[:12]
@@ -329,7 +344,7 @@ def run_solver_ladder(binp, quick, sms, margin, sched=None, force=False,
     are retained so table generation and paper analysis need not reuse a
     min-of-three summary.
     """
-    path = BENCH_DIR / f"solver_ladder_{time.strftime('%Y%m%d_%H%M%S')}.txt"
+    path = BENCH_DIR / f"solver_ladder{_extra_tag()}_{time.strftime('%Y%m%d_%H%M%S')}.txt"
     lines = provenance("solver_ladder", sms, margin)
     lines += [f"# solver_ladder  {time.strftime('%c')}  (bench/tune.py)",
               f"# paired_rounds={rounds} seed={seed} inputs=fresh_valid", ""]
@@ -364,7 +379,7 @@ def run_mega_sweep(binp, quick, sms, margin, prefix="mega_sweep", sched=None,
     # EVERY section, so a killed run (power cut, reboot, orchestrator bail)
     # keeps all completed sections — hours of Orin data died to the old
     # write-at-the-end behavior (2026-07-31).
-    path = BENCH_DIR / f"{prefix}_{time.strftime('%Y%m%d_%H%M%S')}.txt"
+    path = BENCH_DIR / f"{prefix}{_extra_tag()}_{time.strftime('%Y%m%d_%H%M%S')}.txt"
 
     def _telemetry():
         """One `# telemetry ...` line (SM clock + temp) — stamped per SECTION,
@@ -1309,6 +1324,12 @@ def main():
                         "headers/fatbins are unavailable.")
     p.add_argument("--dry-run", action="store_true",
                    help="regenerate + diff against in-tree tables, write nothing")
+    p.add_argument("--nvcc-extra", default="", metavar="FLAGS",
+                   help="experimental: extra nvcc options for every compile, "
+                        "e.g. --nvcc-extra=-use_fast_math. Implies --dry-run "
+                        "(no table is written), and is recorded in each "
+                        "capture's header and file name. Not supported by the "
+                        "shapes, reduced and figures legs.")
     p.add_argument("--force", action="store_true",
                    help="allow timed runs despite a busy-GPU preflight; foreign "
                         "compute PIDs appearing during a leg still invalidate it")
@@ -1333,8 +1354,27 @@ def main():
     args = p.parse_args()
     if args.solver_rounds < 3:
         p.error("--solver-rounds must be at least 3")
+    if args.nvcc_extra:
+        EXTRA_NVCC.extend(args.nvcc_extra.split())
+        args.dry_run = True
+        unsupported = {"shapes", "reduced", "figures"} & set(args.legs.split(","))
+        if unsupported:
+            p.error(f"--nvcc-extra does not support legs {sorted(unsupported)}; "
+                    "pass --legs explicitly")
     if args.from_solver_ladder and not args.from_ladder:
         p.error("--from-solver-ladder is a companion to --from-ladder")
+    # Replaying an experimental capture must not write a shipped table or
+    # figure, whether or not --nvcc-extra is passed again: the capture's own
+    # header decides.
+    for opt in ("from_ladder", "from_solver_ladder", "from_body", "from_reduced",
+                "from_blas2", "from_rect", "from_solvers"):
+        src = getattr(args, opt)
+        extra = capture_nvcc_extra(src) if src and os.path.isfile(src) else ""
+        if extra and not args.dry_run:
+            print(f"NOTE: --{opt.replace('_', '-')} capture was measured with "
+                  f"nvcc_extra={extra}; forcing --dry-run (no table or figure "
+                  "is written from an experimental capture).")
+            args.dry_run = True
     user_sched = None
     if args.sched:
         try:
@@ -1604,13 +1644,11 @@ def main():
         sweep_for_fig = (str(pathlib.Path(args.from_ladder).resolve())
                          if args.from_ladder else None)
         if not sweep_for_fig:
-            cands = sorted(glob.glob(str(BENCH_DIR / "mega_sweep_*.txt")))
-            sweep_for_fig = cands[-1] if cands else None
+            sweep_for_fig = latest_default_capture("mega_sweep", BENCH_DIR)
         solver_for_fig = (str(pathlib.Path(args.from_solver_ladder).resolve())
                           if args.from_solver_ladder else None)
         if sweep_for_fig and not solver_for_fig:
-            cands = sorted(glob.glob(str(BENCH_DIR / "solver_ladder_*.txt")))
-            solver_for_fig = cands[-1] if cands else None
+            solver_for_fig = latest_default_capture("solver_ladder", BENCH_DIR)
         if not sweep_for_fig:
             print("  [skip] no mega_sweep_*.txt to plot.")
         elif not solver_for_fig:

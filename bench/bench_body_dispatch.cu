@@ -61,6 +61,7 @@
 // Usage: ./bench_body_dispatch [nprob=8192] [reps=250] [dtype=f32|f64]
 
 #include <cstdio>
+#include <initializer_list>
 #include <cstdlib>
 #include <cstring>
 #include <cmath>

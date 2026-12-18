@@ -22,8 +22,9 @@
 //     Shepperd quaternion extraction + `2·atan2(|v|, w)`, which is
 //     numerically stable across the whole range INCLUDING θ near π (where the
 //     naive `vee(R−Rᵀ)` formula loses the axis).
-//   * Small-angle Taylor heads keep every map smooth through θ = 0 (thresholds
-//     documented per function; validated against mpmath ground truth).
+//   * Below 0.5 rad in `float` and 0.05 rad in `double` every map uses its
+//     power series in place of a quotient of trigonometric functions (see
+//     `series_angle` in quat.cuh). Validated against mpmath ground truth.
 //
 // Tiers: block/warp/thread share one serial core per op (redundant-core +
 // strided copy-out; see quat.cuh's header note). Outputs must not alias inputs
@@ -73,20 +74,21 @@ namespace lie_detail {
         }
     }
 
-    // Rodrigues coefficients a = sinθ/θ, b = (1−cosθ)/θ², c = (θ−sinθ)/θ³ with
-    // the θ→0 Taylor heads (a→1, b→1/2, c→1/6). Threshold 1e-8 matches the
-    // validated GRiD emitters this family is promoted from.
+    // Rodrigues coefficients a = sinθ/θ, b = (1−cosθ)/θ², c = (θ−sinθ)/θ³.
+    // Below `series_angle<T>()` they come from their power series (see the
+    // note in quat.cuh); above it the closed forms are accurate.
     template <typename T>
     __device__ __forceinline__ void rodrigues_coefs(T theta, T &a, T &b, T &c) {
-        if (theta < static_cast<T>(1e-8)) {
-            a = static_cast<T>(1);
-            b = static_cast<T>(0.5);
-            c = static_cast<T>(1.0/6.0);
+        const T t2 = theta*theta;
+        if (theta < series_angle<T>()) {
+            a = sinc_series<T>(t2);
+            b = versc_series<T>(t2);
+            c = sincc_series<T>(t2);
         } else {
-            const T t2 = theta*theta;
-            a = sin(theta)/theta;
+            const T s = sin(theta);
+            a = s/theta;
             b = (static_cast<T>(1) - cos(theta))/t2;
-            c = (theta - sin(theta))/(t2*theta);
+            c = (theta - s)/(t2*theta);
         }
     }
 
@@ -117,16 +119,15 @@ namespace lie_detail {
     }
 
     // Inverse-Jacobian S² coefficient e = 1/θ² − cot(θ/2)/(2θ), written in the
-    // half-angle form so the only removable singularity is θ→0 (series head
-    // 1/12 + θ²/720 + θ⁴/30240); the naive (1+cosθ)/(2θ sinθ) form is 0/0 at
+    // half-angle form so the only removable singularity is θ→0 (power series
+    // 1/12 + θ²/720 + θ⁴/30240 + … below `series_angle<T>()`); the naive (1+cosθ)/(2θ sinθ) form is 0/0 at
     // θ = π, where this one is exactly 1/π². (θ → 2π is a GENUINE singularity
     // of Jr⁻¹ — out of the |φ| ≤ π canonical range this library works in.)
     template <typename T>
     __device__ __forceinline__ T inv_jacobian_coef(T theta) {
-        if (theta < static_cast<T>(1e-4)) {
-            const T t2 = theta*theta;
-            return static_cast<T>(1.0/12.0) + t2*(static_cast<T>(1.0/720.0)
-                 + t2*static_cast<T>(1.0/30240.0));
+        if (theta < series_angle<T>()) {
+            return series5<T>(theta*theta, 1.0/12.0, 1.0/720.0, 1.0/30240.0,
+                              1.0/1209600.0, 1.0/47900160.0);
         }
         const T half = static_cast<T>(0.5)*theta;
         return static_cast<T>(1)/(theta*theta)
@@ -184,8 +185,9 @@ __device__ void skew(const T *v, T *S)
 /**
  * @brief SO(3) exponential (Rodrigues): `R = exp([φ]ₓ)`.
  *
- * `φ` is the full rotation vector (axis·angle). Taylor heads below θ = 1e-8
- * keep the map smooth through the identity. NumPy equivalent:
+ * `φ` is the full rotation vector (axis·angle). Below 0.5 rad (`float`) or
+ * 0.05 rad (`double`) the coefficients come from their power series, so the
+ * map is accurate through the identity, also under `-use_fast_math`. NumPy equivalent:
  * `Rotation.from_rotvec(phi).as_matrix()` (Fortran-order flatten).
  *
  * @tparam T,TRAILING_SYNC  See `skew`.
@@ -251,7 +253,7 @@ __device__ void so3_right_jacobian(const T *phi, T *J)
  * @brief Inverse right Jacobian: `Jr(φ)⁻¹ = I + [φ]ₓ/2 + e·[φ]ₓ²`.
  *
  * `e = 1/θ² − cot(θ/2)/(2θ)` (half-angle form — finite at θ = π, exactly 1/π²;
- * series `1/12 + θ²/720 + …` below θ = 1e-4). `Jr⁻¹` pulls manifold
+ * series `1/12 + θ²/720 + …` below 0.5 rad in `float`, 0.05 rad in `double`). `Jr⁻¹` pulls manifold
  * differences back to the tangent (IMU preintegration, on-manifold GN steps).
  * Genuinely singular only at θ = 2π, outside the canonical |φ| ≤ π range.
  *

@@ -10,6 +10,7 @@ __pycache__/
 
 # Test / benchmark build outputs
 test/build/
+test/build_extra/
 bench/tuning/
 
 # Local planning / task notes (not for the repo)

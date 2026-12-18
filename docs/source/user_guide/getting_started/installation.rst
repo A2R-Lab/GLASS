@@ -30,6 +30,51 @@ A minimal ``nvcc`` invocation for the pure-SIMT path:
 
    nvcc -std=c++17 -I /path/to/GLASS -arch=sm_86 my_kernel.cu -o my_kernel
 
+.. _compiler-options:
+
+Compiler options
+----------------
+
+``nvcc``'s ``-O`` level applies to host code only. The device code of a GLASS
+kernel is the same at ``-O0`` and ``-O3``.
+
+``-use_fast_math`` does change device code: it selects faster, less accurate
+``float`` math functions, relaxes division and square root, and flushes
+denormals to zero. Under it:
+
+- The Lie routines stay accurate at small angles, because they use power
+  series there. Anything that calls ``sinf`` or ``cosf`` at a larger angle
+  carries that function's absolute error of about 1e-7.
+- The test drivers in ``test/cuda`` compiled with the flag pass except for
+  three checks that
+  assume IEEE division and square root: bit-level agreement of ``eigh`` and
+  ``psd_project`` with a NumPy mirror of the same sweep, and agreement of the
+  thread and block ``posv`` to rounding on systems with condition number 1e6.
+  The accuracy checks for the same routines pass.
+- A kernel compiled with the flag cannot be linked with cuSOLVERDx
+  (``nvlink`` rejects the mismatched ``-ftz`` setting), so the
+  ``glass::nvidia::`` solver wrappers are unavailable.
+
+The shipped launch tables are measured without the flag. A re-tune under it
+moves few of their choices. On 2026-12-17 the native ladder and body sweeps
+were captured regular, with the flag, and regular again on an RTX 5090 (three
+batch sizes) and a Jetson AGX Orin (one batch size), both with CUDA 13.2 and
+without the vendor contenders, which cannot link:
+
+- In ``double`` the flag changes nothing: the median time ratio is 1.00 and no
+  winner moves.
+- In ``float`` the median cell is 3% faster. The gain is in the factor and
+  solve routines: ``posv``, ``trsv`` and ``potrf`` are a median 22%, 18% and
+  12% faster on the RTX 5090 and 14%, 14% and 2% faster on the Orin. ``dot``,
+  ``gemv``, ``gemm`` and ``softmax`` are unchanged.
+- The winning backend moves in 6 of 393 ``float`` cells on the RTX 5090 and 3
+  of 131 on the Orin, counting a move only when both regular captures agree
+  and the lead exceeds 2% each way. The one move seen on both devices is the
+  ``eig3`` body, where the thread body overtakes the block body.
+
+To tune for a fast-math build, see the ``--nvcc-extra`` option in
+``bench/TUNING.md``.
+
 CUDA Toolkit requirement
 ------------------------
 
