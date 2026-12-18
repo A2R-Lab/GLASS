@@ -24,10 +24,12 @@ This is the script form of ``bench/explore_sweep.ipynb`` (kept as the interactiv
 explorer). Needs numpy + matplotlib.
 """
 import argparse
-import glob
 import os
 import re
 import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from bench_common import capture_nvcc_extra, latest_default_capture  # noqa: E402
 
 import numpy as np
 import matplotlib
@@ -176,20 +178,26 @@ def main():
 
     sweep = args.sweep
     if not sweep:
-        cands = sorted(glob.glob(os.path.join(here, "mega_sweep_*.txt")))
-        if not cands:
-            sys.exit("no mega_sweep_*.txt found in bench/ — run ./run_mega_sweep.sh first")
-        sweep = cands[-1]
+        sweep = latest_default_capture("mega_sweep", here)
+        if not sweep:
+            sys.exit("no default-flag mega_sweep_*.txt found in bench/ — run ./run_mega_sweep.sh first")
     print("sweep file:", os.path.relpath(sweep, repo))
 
     solver = args.solver
     if not solver:
-        cands = sorted(glob.glob(os.path.join(here, "solver_ladder_*.txt")))
-        if not cands:
-            sys.exit("no solver_ladder_*.txt found — destructive solver rows "
-                     "cannot be plotted from the main ladder")
-        solver = cands[-1]
+        solver = latest_default_capture("solver_ladder", here)
+        if not solver:
+            sys.exit("no default-flag solver_ladder_*.txt found — destructive "
+                     "solver rows cannot be plotted from the main ladder")
     print("solver file:", os.path.relpath(solver, repo))
+
+    # An experimental capture (tune.py --nvcc-extra) may be plotted only into
+    # a directory the caller names; it never replaces the published figures.
+    for src in (sweep, solver):
+        extra = capture_nvcc_extra(src)
+        if extra and os.path.abspath(args.out) == os.path.abspath(default_static):
+            sys.exit(f"{os.path.basename(src)} was measured with nvcc_extra={extra}; "
+                     "pass --out to plot an experimental capture outside the docs")
 
     data = overlay_solver(parse(open(sweep).read()), open(solver).read())
     present = regimes_present(data)

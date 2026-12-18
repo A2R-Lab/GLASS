@@ -45,7 +45,8 @@ denormals to zero. Under it:
 - The Lie routines stay accurate at small angles, because they use power
   series there. Anything that calls ``sinf`` or ``cosf`` at a larger angle
   carries that function's absolute error of about 1e-7.
-- The test suite compiled with the flag passes except for three checks that
+- The test drivers in ``test/cuda`` compiled with the flag pass except for
+  three checks that
   assume IEEE division and square root: bit-level agreement of ``eigh`` and
   ``psd_project`` with a NumPy mirror of the same sweep, and agreement of the
   thread and block ``posv`` to rounding on systems with condition number 1e6.

@@ -16,6 +16,7 @@ import hashlib
 import json
 import os
 import pathlib
+import re
 import subprocess
 import sys
 import time
@@ -148,3 +149,33 @@ def provenance(leg: str, config_line: str,
         f"# correctness_receipt_sha256={receipt_sha}",
         f"# {comparison_line}",
     ]
+
+
+def capture_nvcc_extra(path):
+    """The experimental compiler options recorded in a capture's provenance
+    header, or "" for a capture measured with the default flags."""
+    with open(path, errors="replace") as f:
+        for line in f:
+            if not line.startswith("#"):
+                if line.strip():
+                    break
+                continue
+            m = re.search(r"\bnvcc_extra=(.*)", line)
+            if m:
+                return m.group(1).strip()
+    return ""
+
+
+def latest_default_capture(prefix, bench_dir):
+    """Newest `<prefix>_<YYYYmmdd_HHMMSS>.txt` measured with the default
+    flags. Experimental captures (--nvcc-extra) are never selected
+    automatically: the file-name pattern excludes their `_x<tag>` infix and
+    the header check covers a renamed file."""
+    bench_dir = pathlib.Path(bench_dir)
+    pat = re.compile(re.escape(prefix) + r"_(\d{8}_\d{6})\.txt$")
+    cands = sorted((m.group(1), str(f)) for f in bench_dir.glob(prefix + "_*.txt")
+                   for m in [pat.match(f.name)] if m)
+    for _, path in reversed(cands):
+        if not capture_nvcc_extra(path):
+            return path
+    return None

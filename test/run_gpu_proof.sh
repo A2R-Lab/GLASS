@@ -53,6 +53,15 @@
 set -euo pipefail
 cd "${GLASS_ROOT:-$(dirname "$0")/..}"
 
+# A receipt attests the default build. GLASS_TEST_NVCC_EXTRA (the audit option
+# read by test/conftest.py) changes how every driver is compiled without that
+# appearing in the receipt, so refuse it here, unsigned lane shards included.
+if [[ -n "${GLASS_TEST_NVCC_EXTRA:-}" ]]; then
+    echo "FATAL: GLASS_TEST_NVCC_EXTRA is set ('$GLASS_TEST_NVCC_EXTRA'); a receipt" >&2
+    echo "       must be recorded with the default compiler flags. Unset it." >&2
+    exit 2
+fi
+
 PY=${GLASS_PY:-.venv/bin/python}
 GPU_PROOF=${GLASS_GPU_PROOF:-.venv/bin/gpu-proof}
 if [[ "${GLASS_SKIP_PIP:-0}" != 1 ]]; then

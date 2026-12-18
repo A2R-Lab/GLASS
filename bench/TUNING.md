@@ -120,7 +120,9 @@ table. The `shapes` leg below is the per-shape engine `tune.py` drives.
 studies such as `--nvcc-extra=-use_fast_math`. It implies `--dry-run`, so no
 table is written, and the options are recorded in each capture's header and
 file name. Run a regular capture before and after it in the same session and
-compare against those, not against the shipped table. A fast-math build cannot
+compare against those, not against the shipped table. A capture recorded this
+way is never picked up automatically by the `figures` leg, and replaying one
+with a `--from-*` option forces `--dry-run`. A fast-math build cannot
 link cuSOLVERDx, so run it with `MATHDX_ROOT` unset and `--allow-no-mathdx`.
 
 ## Measurement methodology (and how to audit a capture)

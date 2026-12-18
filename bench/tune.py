@@ -59,7 +59,6 @@ confirm a re-run only moves dispatch inside the tie band before committing.
 """
 import argparse
 import datetime
-import glob
 import hashlib
 import json
 import math
@@ -153,7 +152,8 @@ def run(cmd, **kw):
 
 # Quiet-GPU discipline and provenance stamps are shared across the four
 # benchmark drivers — one copy in bench_common (they drifted as four copies).
-from bench_common import (compute_pids, gpu_busy, require_quiet_gpu,
+from bench_common import (capture_nvcc_extra, compute_pids, gpu_busy,
+                          latest_default_capture, require_quiet_gpu,
                           source_digest, watch_process)
 import bench_common
 
@@ -1363,6 +1363,18 @@ def main():
                     "pass --legs explicitly")
     if args.from_solver_ladder and not args.from_ladder:
         p.error("--from-solver-ladder is a companion to --from-ladder")
+    # Replaying an experimental capture must not write a shipped table or
+    # figure, whether or not --nvcc-extra is passed again: the capture's own
+    # header decides.
+    for opt in ("from_ladder", "from_solver_ladder", "from_body", "from_reduced",
+                "from_blas2", "from_rect", "from_solvers"):
+        src = getattr(args, opt)
+        extra = capture_nvcc_extra(src) if src and os.path.isfile(src) else ""
+        if extra and not args.dry_run:
+            print(f"NOTE: --{opt.replace('_', '-')} capture was measured with "
+                  f"nvcc_extra={extra}; forcing --dry-run (no table or figure "
+                  "is written from an experimental capture).")
+            args.dry_run = True
     user_sched = None
     if args.sched:
         try:
@@ -1632,13 +1644,11 @@ def main():
         sweep_for_fig = (str(pathlib.Path(args.from_ladder).resolve())
                          if args.from_ladder else None)
         if not sweep_for_fig:
-            cands = sorted(glob.glob(str(BENCH_DIR / "mega_sweep_*.txt")))
-            sweep_for_fig = cands[-1] if cands else None
+            sweep_for_fig = latest_default_capture("mega_sweep", BENCH_DIR)
         solver_for_fig = (str(pathlib.Path(args.from_solver_ladder).resolve())
                           if args.from_solver_ladder else None)
         if sweep_for_fig and not solver_for_fig:
-            cands = sorted(glob.glob(str(BENCH_DIR / "solver_ladder_*.txt")))
-            solver_for_fig = cands[-1] if cands else None
+            solver_for_fig = latest_default_capture("solver_ladder", BENCH_DIR)
         if not sweep_for_fig:
             print("  [skip] no mega_sweep_*.txt to plot.")
         elif not solver_for_fig:

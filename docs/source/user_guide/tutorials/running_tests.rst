@@ -17,10 +17,13 @@ The first run compiles the CUDA test binaries with ``nvcc``. Subsequent runs
 skip recompilation unless the source changed (see the compile cache below).
 Compiled binaries land in ``test/build/``.
 
-To audit the suite under other compiler options, set
+To audit the test drivers under other compiler options, set
 ``GLASS_TEST_NVCC_EXTRA``, for example
-``GLASS_TEST_NVCC_EXTRA=-use_fast_math pytest test -q``. Those binaries land
-in ``test/build_extra/``. Signed receipts are recorded without it.
+``GLASS_TEST_NVCC_EXTRA=-use_fast_math pytest test -q``. The options reach
+every driver in ``test/cuda``, whose binaries then land in
+``test/build_extra/``. They do not reach the example programs, which
+``test_examples.py`` compiles itself. ``run_gpu_proof.sh`` refuses to record a
+receipt while the variable is set.
 
 Selecting tests
 ---------------
