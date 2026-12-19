@@ -10358,9 +10358,9 @@
       "evidence": [
         {
           "file": "test/cuda/test_pcg.cu",
-          "line": 60,
+          "line": 81,
           "name": "pcg_scratch_bytes",
-          "surface": "glass::block::",
+          "surface": "glass::",
           "args": 1,
           "explicit_template_args": 3
         }
@@ -10384,6 +10384,28 @@
           "name": "pcg",
           "surface": "glass::block::",
           "args": 9,
+          "explicit_template_args": 3
+        }
+      ]
+    },
+    {
+      "id": "pcg_checked-1add40829dfb",
+      "name": "pcg_checked",
+      "file": "src/base/pcg/solve.cuh",
+      "line": 180,
+      "surface": "glass::block::",
+      "signature": "glass::block::pcg_checked(T *x, const T *S, const T *Pinv, const T *b, T *s_mem, uint32_t max_iters, T rel_tol, T abs_tol)",
+      "params": 8,
+      "required_params": 8,
+      "template_params": 4,
+      "minimum_explicit_template_args": 3,
+      "evidence": [
+        {
+          "file": "test/cuda/test_pcg.cu",
+          "line": 36,
+          "name": "pcg_checked",
+          "surface": "glass::block::",
+          "args": 8,
           "explicit_template_args": 3
         }
       ]
@@ -14724,8 +14746,8 @@
     }
   ],
   "summary": {
-    "covered": 669,
-    "total": 669,
+    "covered": 670,
+    "total": 670,
     "percent": 100.0,
     "ambiguous_calls": 45
   }
