@@ -261,7 +261,8 @@ def test_checked_pcg_matches_healthy_legacy(bins, dtype, threads):
 
 @pytest.mark.parametrize("dtype", DTYPES)
 @pytest.mark.parametrize("exact", [False, True])
-def test_checked_pcg_pad_sentinels(bins, dtype, exact):
+@pytest.mark.parametrize("threads", [7, 33, 128])
+def test_checked_pcg_pad_sentinels(bins, dtype, exact, threads):
     # Absent edge blocks are zero. Nonzero finite padding is storage, not
     # part of the active equations, the solution update or the zero test.
     S = np.zeros((3, 2, 6))
@@ -275,8 +276,8 @@ def test_checked_pcg_pad_sentinels(bins, dtype, exact):
         x[2:-2] = 1
     rel, abs_tol = 1e-12, 1e-15
     old, iters = run_op(bins["pcg"], "solve", "simple",
-                        [2, 3, 33, 20, rel, abs_tol], [S, P, b, x], dtype=dtype)
-    got, result = _checked_pair(bins, dtype, 33, 20, rel, abs_tol, S, P, b, x)
+                        [2, 3, threads, 20, rel, abs_tol], [S, P, b, x], dtype=dtype)
+    got, result = _checked_pair(bins, dtype, threads, 20, rel, abs_tol, S, P, b, x)
     assert iters[0] == (0 if exact else 3)
     np.testing.assert_array_equal(result, [0, iters[0]])
     np.testing.assert_array_equal(got, old)
