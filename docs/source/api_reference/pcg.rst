@@ -38,13 +38,19 @@ receives the same result; one thread can store it for the problem:
   ``rᵀz`` satisfies the same tolerance as unchecked PCG.
 - ``max_iters``: the last permitted update did not converge.
 - ``nonpositive_preconditioner``: ``rᵀz <= 0`` with a nonzero residual.
+  This includes a dot product that underflows to zero. A zero dot product
+  alone cannot distinguish underflow from cancellation by an indefinite
+  preconditioner, so a positive tolerance does not override this check.
 - ``nonpositive_curvature``: ``pᵀSp <= 0`` before the step.
 - ``nonfinite``: a nonfinite recurrence, tolerance or candidate update.
 
 ``result.iterations`` counts completed finite solution/residual updates.
 On failure, ``x`` holds the last such iterate, or the original guess if
-the count is zero. Both calls use the same dynamic scratch allocation;
-the checked call also uses one static shared dot-product scalar. It checks
+the count is zero. The checked call updates only the interior solution and leaves its pads
+unchanged. RHS pads are not residual components. As with ``bdmv``, use
+zero padding for absent neighbors.
+Both calls use the same dynamic scratch allocation; the checked call also
+uses one static shared dot-product scalar. It checks
 the positive-definite convention, not a negated system, and does not
 recompute a true residual or certify the caller's assembled equations.
 The original ``glass::pcg`` retains its magnitude-based stopping rule.

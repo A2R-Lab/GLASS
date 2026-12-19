@@ -181,13 +181,15 @@ __device__ pcg_result pcg_checked(T *x, const T *S, const T *Pinv, const T *b, T
                                   uint32_t max_iters, T rel_tol, T abs_tol)
 {
     constexpr uint32_t V = (knot_points + 2) * state_size;
+    constexpr uint32_t active = knot_points * state_size;
     T *Ap = s_mem, *sx = Ap + V, *r = sx + V, *z = r + V, *p = z + V, *scratch = p + V;
     __shared__ T dot_value;
     const uint32_t rank = flat_rank(), stride = flat_size();
     set_const<T, 5 * V>(T(0), s_mem);
     copy<T, V>(x, sx);
     bdmv<T, knot_points, state_size>(r, S, sx);
-    for (uint32_t j = rank; j < V; j += stride) r[j] = b[j] - r[j];
+    for (uint32_t j = state_size + rank; j < state_size + active; j += stride)
+        r[j] = b[j] - r[j];  // pad slots are not equations; r pads stay zero
     __syncthreads();
 
     uint32_t count = 0;
@@ -229,13 +231,13 @@ __device__ pcg_result pcg_checked(T *x, const T *S, const T *Pinv, const T *b, T
         // z is dead until the next preconditioner application: stage x there
         // so even a late vector overflow cannot partially overwrite the answer.
         bool bad = false;
-        for (uint32_t j = rank; j < V; j += stride) {
+        for (uint32_t j = state_size + rank; j < state_size + active; j += stride) {
             z[j] = alpha * p[j] + sx[j];
             r[j] = -alpha * Ap[j] + r[j];
             bad |= !isfinite(z[j]) || !isfinite(r[j]);
         }
         if (__syncthreads_or(bad)) break;
-        copy<T, V>(z, sx);
+        copy<T, active>(z + state_size, sx + state_size);  // never stage x pads in z
         previous = rho;
         ++count;
     }

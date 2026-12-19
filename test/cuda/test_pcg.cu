@@ -87,7 +87,8 @@ static int run(int argc, char** argv) {
         printf("%d %d %d %d\n", h[0], h[1], h[2], h[3]);
         return 0;
     }
-    T* dx    = alloc_device_vec_as<T>(VEC);          // zero initial guess
+    T* dx = argc == 13 ? read_device_vec_as<T>(argv[12], VEC)
+                       : alloc_device_vec_as<T>(VEC);
     int*   d_iters;
     cudaMalloc(&d_iters, sizeof(int));
 
