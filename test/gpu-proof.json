@@ -42,14 +42,14 @@
   "mode": "local",
   "repo": {
     "branch": "feat/checked-block-pcg",
-    "commit_sha": "2cded00ac497ea572e877ec40db51e83d6250115",
+    "commit_sha": "b49890bbc4ff4aa063791bc7fda3a85f5ae0d888",
     "dirty": false,
     "github_username": "plancherb1",
     "remote_url": "git@github.com:A2R-Lab/GLASS.git"
   },
   "schema_version": "3",
   "session": {
-    "ended_at": "2026-12-19T21:30:51Z",
+    "ended_at": "2026-12-19T22:11:34Z",
     "node_ids": [
       "test/test_banded.py::test_bdmv[1-2-3-f32]",
       "test/test_banded.py::test_bdmv[1-2-3-f64]",
@@ -220,10 +220,18 @@
       "test/test_pcg.py::test_checked_pcg_matches_healthy_legacy[33-f64]",
       "test/test_pcg.py::test_checked_pcg_matches_healthy_legacy[128-f32]",
       "test/test_pcg.py::test_checked_pcg_matches_healthy_legacy[128-f64]",
-      "test/test_pcg.py::test_checked_pcg_pad_sentinels[False-f32]",
-      "test/test_pcg.py::test_checked_pcg_pad_sentinels[False-f64]",
-      "test/test_pcg.py::test_checked_pcg_pad_sentinels[True-f32]",
-      "test/test_pcg.py::test_checked_pcg_pad_sentinels[True-f64]",
+      "test/test_pcg.py::test_checked_pcg_pad_sentinels[7-False-f32]",
+      "test/test_pcg.py::test_checked_pcg_pad_sentinels[7-False-f64]",
+      "test/test_pcg.py::test_checked_pcg_pad_sentinels[7-True-f32]",
+      "test/test_pcg.py::test_checked_pcg_pad_sentinels[7-True-f64]",
+      "test/test_pcg.py::test_checked_pcg_pad_sentinels[33-False-f32]",
+      "test/test_pcg.py::test_checked_pcg_pad_sentinels[33-False-f64]",
+      "test/test_pcg.py::test_checked_pcg_pad_sentinels[33-True-f32]",
+      "test/test_pcg.py::test_checked_pcg_pad_sentinels[33-True-f64]",
+      "test/test_pcg.py::test_checked_pcg_pad_sentinels[128-False-f32]",
+      "test/test_pcg.py::test_checked_pcg_pad_sentinels[128-False-f64]",
+      "test/test_pcg.py::test_checked_pcg_pad_sentinels[128-True-f32]",
+      "test/test_pcg.py::test_checked_pcg_pad_sentinels[128-True-f64]",
       "test/test_qp.py::test_unconstrained[2]",
       "test/test_qp.py::test_unconstrained[3]",
       "test/test_qp.py::test_unconstrained[7]",
@@ -9497,49 +9505,24 @@
         "glass.cuh,glass-cgrps.cuh,glass-defaults.cuh,glass-dispatch.cuh,src/base/L1,src/base/barrier.cuh,src/base/dispatch.cuh,src/base/flags.cuh,src/base/L2,src/base/L3,src/cgrps,test/conftest.py,test/cuda/helpers.cuh,test/expected_skips.txt,src/base/banded,src/base/pcg,src/internal/box_qp.cuh,test/test_banded.py,test/test_bdsv.py,test/test_pcg.py,test/test_qp.py,test/cuda/test_banded.cu,test/cuda/test_bdsv.cu,test/cuda/test_pcg.cu,test/cuda/test_qp.cu",
         "--gpu-proof-fingerprint-paths",
         "glass.cuh,glass-cgrps.cuh,glass-nvidia.cuh,glass-defaults.cuh,glass-dispatch.cuh,src,test/cuda,test/conftest.py"
-      ],
-      [
-        "test/test_examples.py",
-        "test/test_trailing_sync.py",
-        "test/test_restrict.py",
-        "test/test_select.py",
-        "-q",
-        "--gpu-proof-enable",
-        "--gpu-proof-out",
-        "test/receipts/integration.json",
-        "--gpu-proof-github-user",
-        "plancherb1",
-        "--gpu-proof-shard",
-        "integration",
-        "--gpu-proof-shard-fingerprint-paths",
-        "glass.cuh,glass-cgrps.cuh,glass-defaults.cuh,glass-dispatch.cuh,glass-nvidia.cuh,src,test/conftest.py,test/cuda/helpers.cuh,test/expected_skips.txt,examples,test/test_examples.py,test/test_trailing_sync.py,test/test_restrict.py,test/test_select.py,test/cuda/test_trailing_sync.cu,test/cuda/test_restrict.cu,test/cuda/test_select.cu",
-        "--gpu-proof-fingerprint-paths",
-        "glass.cuh,glass-cgrps.cuh,glass-nvidia.cuh,glass-defaults.cuh,glass-dispatch.cuh,src,test/cuda,test/conftest.py"
       ]
     ],
     "shards": [
       {
-        "ended_at": "2026-12-19T21:19:40Z",
-        "node_count": 200,
+        "ended_at": "2026-12-19T22:11:34Z",
+        "node_count": 208,
         "signer": "plancherb1",
         "source": "solvers.json",
-        "started_at": "2026-12-19T21:18:19Z"
-      },
-      {
-        "ended_at": "2026-12-19T21:30:51Z",
-        "node_count": 475,
-        "signer": "plancherb1",
-        "source": "integration.json",
-        "started_at": "2026-12-19T21:19:40Z"
+        "started_at": "2026-12-19T22:10:15Z"
       }
     ],
-    "started_at": "2026-12-19T21:18:19Z"
+    "started_at": "2026-12-19T22:10:15Z"
   },
   "shards": [
     {
       "carried": null,
       "dirty": false,
-      "ended_at": "2026-12-19T21:19:40Z",
+      "ended_at": "2026-12-19T22:11:34Z",
       "environment": {
         "gpu_info": {
           "cuda_visible_devices": null,
@@ -9563,7 +9546,7 @@
       },
       "fingerprint": {
         "algorithm": "sha256-manifest-v2",
-        "digest": "336ece74331caf295025741f387d01d079f3c5eeca7a56a5a188867f8b256129",
+        "digest": "c614c16e38671cc8a279d68dbbac228da399a768f331ddafd4a065f5ecbec899",
         "excluded_paths": [
           "gpu-proof.json"
         ],
@@ -9768,10 +9751,18 @@
         "test/test_pcg.py::test_checked_pcg_matches_healthy_legacy[33-f64]",
         "test/test_pcg.py::test_checked_pcg_matches_healthy_legacy[128-f32]",
         "test/test_pcg.py::test_checked_pcg_matches_healthy_legacy[128-f64]",
-        "test/test_pcg.py::test_checked_pcg_pad_sentinels[False-f32]",
-        "test/test_pcg.py::test_checked_pcg_pad_sentinels[False-f64]",
-        "test/test_pcg.py::test_checked_pcg_pad_sentinels[True-f32]",
-        "test/test_pcg.py::test_checked_pcg_pad_sentinels[True-f64]",
+        "test/test_pcg.py::test_checked_pcg_pad_sentinels[7-False-f32]",
+        "test/test_pcg.py::test_checked_pcg_pad_sentinels[7-False-f64]",
+        "test/test_pcg.py::test_checked_pcg_pad_sentinels[7-True-f32]",
+        "test/test_pcg.py::test_checked_pcg_pad_sentinels[7-True-f64]",
+        "test/test_pcg.py::test_checked_pcg_pad_sentinels[33-False-f32]",
+        "test/test_pcg.py::test_checked_pcg_pad_sentinels[33-False-f64]",
+        "test/test_pcg.py::test_checked_pcg_pad_sentinels[33-True-f32]",
+        "test/test_pcg.py::test_checked_pcg_pad_sentinels[33-True-f64]",
+        "test/test_pcg.py::test_checked_pcg_pad_sentinels[128-False-f32]",
+        "test/test_pcg.py::test_checked_pcg_pad_sentinels[128-False-f64]",
+        "test/test_pcg.py::test_checked_pcg_pad_sentinels[128-True-f32]",
+        "test/test_pcg.py::test_checked_pcg_pad_sentinels[128-True-f64]",
         "test/test_qp.py::test_unconstrained[2]",
         "test/test_qp.py::test_unconstrained[3]",
         "test/test_qp.py::test_unconstrained[7]",
@@ -9800,10 +9791,16 @@
         "test/test_qp.py::test_float32[7]",
         "test/test_qp.py::test_float32[16]"
       ],
-      "started_at": "2026-12-19T21:18:19Z"
+      "started_at": "2026-12-19T22:10:15Z"
     },
     {
-      "carried": null,
+      "carried": {
+        "from": "_last_green.json",
+        "original_commit_sha": "2cded00ac497ea572e877ec40db51e83d6250115",
+        "original_dirty": false,
+        "original_ended_at": "2026-12-19T21:30:51Z",
+        "original_signer": "plancherb1"
+      },
       "dirty": false,
       "ended_at": "2026-12-19T21:30:51Z",
       "environment": {
@@ -10338,9 +10335,9 @@
     {
       "carried": {
         "from": "_last_green.json",
-        "original_commit_sha": "7b04d3b8d9df104168dcd045e0b8ec13397ce5e8",
+        "original_commit_sha": "2cded00ac497ea572e877ec40db51e83d6250115",
         "original_dirty": false,
-        "original_ended_at": "2026-12-18T04:39:17Z",
+        "original_ended_at": "2026-12-19T21:30:51Z",
         "original_signer": "plancherb1"
       },
       "dirty": false,
@@ -12347,9 +12344,9 @@
     {
       "carried": {
         "from": "_last_green.json",
-        "original_commit_sha": "7b04d3b8d9df104168dcd045e0b8ec13397ce5e8",
+        "original_commit_sha": "2cded00ac497ea572e877ec40db51e83d6250115",
         "original_dirty": false,
-        "original_ended_at": "2026-12-18T04:39:17Z",
+        "original_ended_at": "2026-12-19T21:30:51Z",
         "original_signer": "plancherb1"
       },
       "dirty": false,
@@ -13326,9 +13323,9 @@
     {
       "carried": {
         "from": "_last_green.json",
-        "original_commit_sha": "7b04d3b8d9df104168dcd045e0b8ec13397ce5e8",
+        "original_commit_sha": "2cded00ac497ea572e877ec40db51e83d6250115",
         "original_dirty": false,
-        "original_ended_at": "2026-12-18T04:39:17Z",
+        "original_ended_at": "2026-12-19T21:30:51Z",
         "original_signer": "plancherb1"
       },
       "dirty": false,
@@ -17337,9 +17334,9 @@
     {
       "carried": {
         "from": "_last_green.json",
-        "original_commit_sha": "7b04d3b8d9df104168dcd045e0b8ec13397ce5e8",
+        "original_commit_sha": "2cded00ac497ea572e877ec40db51e83d6250115",
         "original_dirty": false,
-        "original_ended_at": "2026-12-18T04:39:17Z",
+        "original_ended_at": "2026-12-19T21:30:51Z",
         "original_signer": "plancherb1"
       },
       "dirty": false,
@@ -18924,9 +18921,9 @@
     {
       "carried": {
         "from": "_last_green.json",
-        "original_commit_sha": "7b04d3b8d9df104168dcd045e0b8ec13397ce5e8",
+        "original_commit_sha": "2cded00ac497ea572e877ec40db51e83d6250115",
         "original_dirty": false,
-        "original_ended_at": "2026-12-18T04:39:17Z",
+        "original_ended_at": "2026-12-19T21:30:51Z",
         "original_signer": "plancherb1"
       },
       "dirty": false,
@@ -19251,9 +19248,9 @@
     {
       "carried": {
         "from": "_last_green.json",
-        "original_commit_sha": "7b04d3b8d9df104168dcd045e0b8ec13397ce5e8",
+        "original_commit_sha": "2cded00ac497ea572e877ec40db51e83d6250115",
         "original_dirty": false,
-        "original_ended_at": "2026-12-18T04:39:17Z",
+        "original_ended_at": "2026-12-19T21:30:51Z",
         "original_signer": "plancherb1"
       },
       "dirty": false,
@@ -19540,7 +19537,7 @@
     }
   ],
   "signature": {
-    "value": "+SPtFn5a5AmHovDWgK0SSX94hVepalrdgsgtS3lqvoMwvgK9UTRa7FbQRTvwlsfVCiMyBHWd7BSWte2FKDWkDg=="
+    "value": "UYu7NAsvdsfzDlqgKugJHmsjpivzsPZ/hH41oSX9T8/z9iOfSLWMiWNf8HSd2/A+mO83KE/UnI6EXHnxxtmJCw=="
   },
   "signer": {
     "algorithm": "ed25519",
@@ -19551,1400 +19548,1456 @@
   "tests": [
     {
       "checks": [],
-      "duration_s": 1.4763,
+      "duration_s": 0.2768,
       "node_id": "test/test_banded.py::test_bdmv[1-2-3-f32]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.3042,
+      "duration_s": 0.2336,
       "node_id": "test/test_banded.py::test_bdmv[1-2-3-f64]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.254,
+      "duration_s": 0.2814,
       "node_id": "test/test_banded.py::test_bdmv[1-6-4-f32]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.2506,
+      "duration_s": 0.2338,
       "node_id": "test/test_banded.py::test_bdmv[1-6-4-f64]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.2945,
+      "duration_s": 0.23,
       "node_id": "test/test_banded.py::test_bdmv[7-2-3-f32]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.2503,
+      "duration_s": 0.2333,
       "node_id": "test/test_banded.py::test_bdmv[7-2-3-f64]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.301,
+      "duration_s": 0.2345,
       "node_id": "test/test_banded.py::test_bdmv[7-6-4-f32]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.2548,
+      "duration_s": 0.2311,
       "node_id": "test/test_banded.py::test_bdmv[7-6-4-f64]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.293,
+      "duration_s": 0.2312,
       "node_id": "test/test_banded.py::test_bdmv[33-2-3-f32]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.251,
+      "duration_s": 0.2342,
       "node_id": "test/test_banded.py::test_bdmv[33-2-3-f64]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.2932,
+      "duration_s": 0.2329,
       "node_id": "test/test_banded.py::test_bdmv[33-6-4-f32]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.2523,
+      "duration_s": 0.2326,
       "node_id": "test/test_banded.py::test_bdmv[33-6-4-f64]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.2445,
+      "duration_s": 0.2338,
       "node_id": "test/test_banded.py::test_bdmv[256-2-3-f32]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.2391,
+      "duration_s": 0.229,
       "node_id": "test/test_banded.py::test_bdmv[256-2-3-f64]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.2922,
+      "duration_s": 0.2311,
       "node_id": "test/test_banded.py::test_bdmv[256-6-4-f32]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.2493,
+      "duration_s": 0.2331,
       "node_id": "test/test_banded.py::test_bdmv[256-6-4-f64]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.2471,
+      "duration_s": 0.2833,
       "node_id": "test/test_banded.py::test_bdmv_dual[2-3-f32]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.298,
+      "duration_s": 0.2875,
       "node_id": "test/test_banded.py::test_bdmv_dual[2-3-f64]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.3436,
+      "duration_s": 0.2846,
       "node_id": "test/test_banded.py::test_bdmv_dual[6-4-f32]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.2995,
+      "duration_s": 0.2368,
       "node_id": "test/test_banded.py::test_bdmv_dual[6-4-f64]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.0003,
+      "duration_s": 0.0002,
       "node_id": "test/test_banded.py::test_bdmv_asymmetry_guard",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 4.9726,
+      "duration_s": 0.2886,
       "node_id": "test/test_bdsv.py::test_bdsv_vs_dense[2-3-f32]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.3001,
+      "duration_s": 0.2387,
       "node_id": "test/test_bdsv.py::test_bdsv_vs_dense[2-3-f64]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.2472,
+      "duration_s": 0.2345,
       "node_id": "test/test_bdsv.py::test_bdsv_vs_dense[6-4-f32]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.3,
+      "duration_s": 0.2321,
       "node_id": "test/test_bdsv.py::test_bdsv_vs_dense[6-4-f64]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.2973,
+      "duration_s": 0.2855,
       "node_id": "test/test_bdsv.py::test_bdsv_vs_dense[3-1-f32]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.2424,
+      "duration_s": 0.2338,
       "node_id": "test/test_bdsv.py::test_bdsv_vs_dense[3-1-f64]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.2981,
+      "duration_s": 0.2862,
       "node_id": "test/test_bdsv.py::test_bdsv_vs_dense[1-5-f32]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.297,
+      "duration_s": 0.2395,
       "node_id": "test/test_bdsv.py::test_bdsv_vs_dense[1-5-f64]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.2423,
+      "duration_s": 0.2321,
       "node_id": "test/test_bdsv.py::test_bdsv_vs_dense[4-7-f32]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.2444,
+      "duration_s": 0.2863,
       "node_id": "test/test_bdsv.py::test_bdsv_vs_dense[4-7-f64]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.7005,
+      "duration_s": 2.556,
       "node_id": "test/test_bdsv.py::test_bdsv_thread_invariance[2-3-f32]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.6639,
+      "duration_s": 2.7703,
       "node_id": "test/test_bdsv.py::test_bdsv_thread_invariance[2-3-f64]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.4878,
+      "duration_s": 2.5571,
       "node_id": "test/test_bdsv.py::test_bdsv_thread_invariance[6-4-f32]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 2.7711,
+      "duration_s": 2.4955,
       "node_id": "test/test_bdsv.py::test_bdsv_thread_invariance[6-4-f64]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.2884,
+      "duration_s": 0.2342,
       "node_id": "test/test_bdsv.py::test_bdsv_factor_reuse_two_rhs[2-3-f32]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.2484,
+      "duration_s": 0.2349,
       "node_id": "test/test_bdsv.py::test_bdsv_factor_reuse_two_rhs[2-3-f64]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.2456,
+      "duration_s": 0.2351,
       "node_id": "test/test_bdsv.py::test_bdsv_factor_reuse_two_rhs[4-7-f32]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.2954,
+      "duration_s": 0.2334,
       "node_id": "test/test_bdsv.py::test_bdsv_factor_reuse_two_rhs[4-7-f64]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.3019,
+      "duration_s": 0.2867,
       "node_id": "test/test_bdsv.py::test_bdsv_check_non_spd[f32]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.2512,
+      "duration_s": 0.2391,
       "node_id": "test/test_bdsv.py::test_bdsv_check_non_spd[f64]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.2444,
+      "duration_s": 0.2337,
       "node_id": "test/test_bdsv.py::test_bdsv_check_good_spd[f32]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.2421,
+      "duration_s": 0.2364,
       "node_id": "test/test_bdsv.py::test_bdsv_check_good_spd[f64]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 1.8801,
+      "duration_s": 0.2888,
       "node_id": "test/test_pcg.py::test_pcg_solve[7-2-3-f32]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.291,
+      "duration_s": 0.2342,
       "node_id": "test/test_pcg.py::test_pcg_solve[7-2-3-f64]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.2909,
+      "duration_s": 0.2854,
       "node_id": "test/test_pcg.py::test_pcg_solve[7-6-4-f32]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.2464,
+      "duration_s": 0.2386,
       "node_id": "test/test_pcg.py::test_pcg_solve[7-6-4-f64]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.2428,
+      "duration_s": 0.2342,
       "node_id": "test/test_pcg.py::test_pcg_solve[32-2-3-f32]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.2433,
+      "duration_s": 0.2637,
       "node_id": "test/test_pcg.py::test_pcg_solve[32-2-3-f64]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.2946,
+      "duration_s": 0.2367,
       "node_id": "test/test_pcg.py::test_pcg_solve[32-6-4-f32]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.2974,
+      "duration_s": 0.2838,
       "node_id": "test/test_pcg.py::test_pcg_solve[32-6-4-f64]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.2959,
+      "duration_s": 0.2861,
       "node_id": "test/test_pcg.py::test_pcg_solve[33-2-3-f32]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.2476,
+      "duration_s": 0.237,
       "node_id": "test/test_pcg.py::test_pcg_solve[33-2-3-f64]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.2519,
+      "duration_s": 0.2333,
       "node_id": "test/test_pcg.py::test_pcg_solve[33-6-4-f32]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.2941,
+      "duration_s": 0.2325,
       "node_id": "test/test_pcg.py::test_pcg_solve[33-6-4-f64]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.2469,
+      "duration_s": 0.2324,
       "node_id": "test/test_pcg.py::test_pcg_solve[64-2-3-f32]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.2447,
+      "duration_s": 0.2853,
       "node_id": "test/test_pcg.py::test_pcg_solve[64-2-3-f64]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.2433,
+      "duration_s": 0.2887,
       "node_id": "test/test_pcg.py::test_pcg_solve[64-6-4-f32]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.2967,
+      "duration_s": 0.2833,
       "node_id": "test/test_pcg.py::test_pcg_solve[64-6-4-f64]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.2485,
+      "duration_s": 0.2834,
       "node_id": "test/test_pcg.py::test_pcg_solve[128-2-3-f32]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.2927,
+      "duration_s": 0.341,
       "node_id": "test/test_pcg.py::test_pcg_solve[128-2-3-f64]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.2914,
+      "duration_s": 0.2809,
       "node_id": "test/test_pcg.py::test_pcg_solve[128-6-4-f32]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.297,
+      "duration_s": 0.238,
       "node_id": "test/test_pcg.py::test_pcg_solve[128-6-4-f64]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.2959,
+      "duration_s": 0.2337,
       "node_id": "test/test_pcg.py::test_pcg_solve[256-2-3-f32]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.3018,
+      "duration_s": 0.2825,
       "node_id": "test/test_pcg.py::test_pcg_solve[256-2-3-f64]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.2973,
+      "duration_s": 0.2355,
       "node_id": "test/test_pcg.py::test_pcg_solve[256-6-4-f32]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.2985,
+      "duration_s": 0.234,
       "node_id": "test/test_pcg.py::test_pcg_solve[256-6-4-f64]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.5542,
+      "duration_s": 0.5138,
       "node_id": "test/test_pcg.py::test_pcg_bdsv_shared_layout_contract[2-3-f32]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.5941,
+      "duration_s": 0.5672,
       "node_id": "test/test_pcg.py::test_pcg_bdsv_shared_layout_contract[2-3-f64]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.5432,
+      "duration_s": 0.6424,
       "node_id": "test/test_pcg.py::test_pcg_bdsv_shared_layout_contract[6-4-f32]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.5895,
+      "duration_s": 0.5902,
       "node_id": "test/test_pcg.py::test_pcg_bdsv_shared_layout_contract[6-4-f64]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.2473,
+      "duration_s": 0.3177,
       "node_id": "test/test_pcg.py::test_pcg_warm_start_early_out[f32]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.2958,
+      "duration_s": 0.2695,
       "node_id": "test/test_pcg.py::test_pcg_warm_start_early_out[f64]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.5485,
+      "duration_s": 0.6121,
       "node_id": "test/test_pcg.py::test_checked_pcg_exit[cancel-7-f32]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.5322,
+      "duration_s": 0.686,
       "node_id": "test/test_pcg.py::test_checked_pcg_exit[cancel-7-f64]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.5984,
+      "duration_s": 0.6381,
       "node_id": "test/test_pcg.py::test_checked_pcg_exit[cancel-33-f32]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.5444,
+      "duration_s": 0.6395,
       "node_id": "test/test_pcg.py::test_checked_pcg_exit[cancel-33-f64]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.5882,
+      "duration_s": 0.5912,
       "node_id": "test/test_pcg.py::test_checked_pcg_exit[cancel-128-f32]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.5374,
+      "duration_s": 0.6375,
       "node_id": "test/test_pcg.py::test_checked_pcg_exit[cancel-128-f64]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.2876,
+      "duration_s": 0.3191,
       "node_id": "test/test_pcg.py::test_checked_pcg_exit[negative-7-f32]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.2496,
+      "duration_s": 0.3206,
       "node_id": "test/test_pcg.py::test_checked_pcg_exit[negative-7-f64]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.2923,
+      "duration_s": 0.3179,
       "node_id": "test/test_pcg.py::test_checked_pcg_exit[negative-33-f32]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.2986,
+      "duration_s": 0.3253,
       "node_id": "test/test_pcg.py::test_checked_pcg_exit[negative-33-f64]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.2467,
+      "duration_s": 0.3232,
       "node_id": "test/test_pcg.py::test_checked_pcg_exit[negative-128-f32]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.2439,
+      "duration_s": 0.3202,
       "node_id": "test/test_pcg.py::test_checked_pcg_exit[negative-128-f64]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.243,
+      "duration_s": 0.3243,
       "node_id": "test/test_pcg.py::test_checked_pcg_exit[zero_curvature-7-f32]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.2439,
+      "duration_s": 0.28,
       "node_id": "test/test_pcg.py::test_checked_pcg_exit[zero_curvature-7-f64]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.2942,
+      "duration_s": 0.3191,
       "node_id": "test/test_pcg.py::test_checked_pcg_exit[zero_curvature-33-f32]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.2989,
+      "duration_s": 0.3195,
       "node_id": "test/test_pcg.py::test_checked_pcg_exit[zero_curvature-33-f64]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.2983,
+      "duration_s": 0.3198,
       "node_id": "test/test_pcg.py::test_checked_pcg_exit[zero_curvature-128-f32]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.25,
+      "duration_s": 0.3194,
       "node_id": "test/test_pcg.py::test_checked_pcg_exit[zero_curvature-128-f64]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.299,
+      "duration_s": 0.2689,
       "node_id": "test/test_pcg.py::test_checked_pcg_exit[negative_curvature-7-f32]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.2457,
+      "duration_s": 0.3219,
       "node_id": "test/test_pcg.py::test_checked_pcg_exit[negative_curvature-7-f64]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.2387,
+      "duration_s": 0.322,
       "node_id": "test/test_pcg.py::test_checked_pcg_exit[negative_curvature-33-f32]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.2466,
+      "duration_s": 0.2783,
       "node_id": "test/test_pcg.py::test_checked_pcg_exit[negative_curvature-33-f64]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.2927,
+      "duration_s": 0.3201,
       "node_id": "test/test_pcg.py::test_checked_pcg_exit[negative_curvature-128-f32]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.2929,
+      "duration_s": 0.3209,
       "node_id": "test/test_pcg.py::test_checked_pcg_exit[negative_curvature-128-f64]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.2933,
+      "duration_s": 0.3212,
       "node_id": "test/test_pcg.py::test_checked_pcg_exit[nan_input-7-f32]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.2487,
+      "duration_s": 0.3186,
       "node_id": "test/test_pcg.py::test_checked_pcg_exit[nan_input-7-f64]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.2433,
+      "duration_s": 0.3198,
       "node_id": "test/test_pcg.py::test_checked_pcg_exit[nan_input-33-f32]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.3004,
+      "duration_s": 0.3191,
       "node_id": "test/test_pcg.py::test_checked_pcg_exit[nan_input-33-f64]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.2899,
+      "duration_s": 0.321,
       "node_id": "test/test_pcg.py::test_checked_pcg_exit[nan_input-128-f32]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.2948,
+      "duration_s": 0.2687,
       "node_id": "test/test_pcg.py::test_checked_pcg_exit[nan_input-128-f64]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.2441,
+      "duration_s": 0.318,
       "node_id": "test/test_pcg.py::test_checked_pcg_exit[inf_preconditioner-7-f32]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.2914,
+      "duration_s": 0.3185,
       "node_id": "test/test_pcg.py::test_checked_pcg_exit[inf_preconditioner-7-f64]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.2937,
+      "duration_s": 0.2711,
       "node_id": "test/test_pcg.py::test_checked_pcg_exit[inf_preconditioner-33-f32]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.3144,
+      "duration_s": 0.3165,
       "node_id": "test/test_pcg.py::test_checked_pcg_exit[inf_preconditioner-33-f64]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.2956,
+      "duration_s": 0.3206,
       "node_id": "test/test_pcg.py::test_checked_pcg_exit[inf_preconditioner-128-f32]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.242,
+      "duration_s": 0.3175,
       "node_id": "test/test_pcg.py::test_checked_pcg_exit[inf_preconditioner-128-f64]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.2414,
+      "duration_s": 0.3167,
       "node_id": "test/test_pcg.py::test_checked_pcg_exit[alpha_overflow-7-f32]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.2926,
+      "duration_s": 0.3211,
       "node_id": "test/test_pcg.py::test_checked_pcg_exit[alpha_overflow-7-f64]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.2936,
+      "duration_s": 0.3186,
       "node_id": "test/test_pcg.py::test_checked_pcg_exit[alpha_overflow-33-f32]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.2873,
+      "duration_s": 0.3208,
       "node_id": "test/test_pcg.py::test_checked_pcg_exit[alpha_overflow-33-f64]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.2427,
+      "duration_s": 0.3177,
       "node_id": "test/test_pcg.py::test_checked_pcg_exit[alpha_overflow-128-f32]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.2924,
+      "duration_s": 0.3133,
       "node_id": "test/test_pcg.py::test_checked_pcg_exit[alpha_overflow-128-f64]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.2852,
+      "duration_s": 0.3208,
       "node_id": "test/test_pcg.py::test_checked_pcg_exit[iterate_overflow-7-f32]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.2962,
+      "duration_s": 0.3189,
       "node_id": "test/test_pcg.py::test_checked_pcg_exit[iterate_overflow-7-f64]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.2483,
+      "duration_s": 0.2687,
       "node_id": "test/test_pcg.py::test_checked_pcg_exit[iterate_overflow-33-f32]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.2933,
+      "duration_s": 0.2674,
       "node_id": "test/test_pcg.py::test_checked_pcg_exit[iterate_overflow-33-f64]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.2963,
+      "duration_s": 0.2818,
       "node_id": "test/test_pcg.py::test_checked_pcg_exit[iterate_overflow-128-f32]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.2992,
+      "duration_s": 0.3198,
       "node_id": "test/test_pcg.py::test_checked_pcg_exit[iterate_overflow-128-f64]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.2954,
+      "duration_s": 0.3205,
       "node_id": "test/test_pcg.py::test_checked_pcg_exit[rho_underflow-7-f32]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.2919,
+      "duration_s": 0.2686,
       "node_id": "test/test_pcg.py::test_checked_pcg_exit[rho_underflow-7-f64]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.2473,
+      "duration_s": 0.3183,
       "node_id": "test/test_pcg.py::test_checked_pcg_exit[rho_underflow-33-f32]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.2451,
+      "duration_s": 0.2306,
       "node_id": "test/test_pcg.py::test_checked_pcg_exit[rho_underflow-33-f64]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.2926,
+      "duration_s": 0.3195,
       "node_id": "test/test_pcg.py::test_checked_pcg_exit[rho_underflow-128-f32]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.2926,
+      "duration_s": 0.2703,
       "node_id": "test/test_pcg.py::test_checked_pcg_exit[rho_underflow-128-f64]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.2933,
+      "duration_s": 0.319,
       "node_id": "test/test_pcg.py::test_checked_pcg_exit[late_breakdown-7-f32]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.3002,
+      "duration_s": 0.3191,
       "node_id": "test/test_pcg.py::test_checked_pcg_exit[late_breakdown-7-f64]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.2863,
+      "duration_s": 0.3179,
       "node_id": "test/test_pcg.py::test_checked_pcg_exit[late_breakdown-33-f32]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.2921,
+      "duration_s": 0.32,
       "node_id": "test/test_pcg.py::test_checked_pcg_exit[late_breakdown-33-f64]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.2977,
+      "duration_s": 0.3194,
       "node_id": "test/test_pcg.py::test_checked_pcg_exit[late_breakdown-128-f32]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.2942,
+      "duration_s": 0.3185,
       "node_id": "test/test_pcg.py::test_checked_pcg_exit[late_breakdown-128-f64]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.2955,
+      "duration_s": 0.3201,
       "node_id": "test/test_pcg.py::test_checked_pcg_exit[zero_rhs-7-f32]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.2907,
+      "duration_s": 0.2681,
       "node_id": "test/test_pcg.py::test_checked_pcg_exit[zero_rhs-7-f64]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.2856,
+      "duration_s": 0.3187,
       "node_id": "test/test_pcg.py::test_checked_pcg_exit[zero_rhs-33-f32]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.2944,
+      "duration_s": 0.2692,
       "node_id": "test/test_pcg.py::test_checked_pcg_exit[zero_rhs-33-f64]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.2473,
+      "duration_s": 0.3169,
       "node_id": "test/test_pcg.py::test_checked_pcg_exit[zero_rhs-128-f32]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.2429,
+      "duration_s": 0.284,
       "node_id": "test/test_pcg.py::test_checked_pcg_exit[zero_rhs-128-f64]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.2867,
+      "duration_s": 0.2817,
       "node_id": "test/test_pcg.py::test_checked_pcg_exit[exact_warm-7-f32]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.2499,
+      "duration_s": 0.3702,
       "node_id": "test/test_pcg.py::test_checked_pcg_exit[exact_warm-7-f64]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.2369,
+      "duration_s": 0.3199,
       "node_id": "test/test_pcg.py::test_checked_pcg_exit[exact_warm-33-f32]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.2395,
+      "duration_s": 0.2745,
       "node_id": "test/test_pcg.py::test_checked_pcg_exit[exact_warm-33-f64]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.2916,
+      "duration_s": 0.3232,
       "node_id": "test/test_pcg.py::test_checked_pcg_exit[exact_warm-128-f32]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.2933,
+      "duration_s": 0.2818,
       "node_id": "test/test_pcg.py::test_checked_pcg_exit[exact_warm-128-f64]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.247,
+      "duration_s": 0.2801,
       "node_id": "test/test_pcg.py::test_checked_pcg_exit[final_success-7-f32]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.2963,
+      "duration_s": 0.3197,
       "node_id": "test/test_pcg.py::test_checked_pcg_exit[final_success-7-f64]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.249,
+      "duration_s": 0.3183,
       "node_id": "test/test_pcg.py::test_checked_pcg_exit[final_success-33-f32]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.2896,
+      "duration_s": 0.2854,
       "node_id": "test/test_pcg.py::test_checked_pcg_exit[final_success-33-f64]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.2447,
+      "duration_s": 0.3204,
       "node_id": "test/test_pcg.py::test_checked_pcg_exit[final_success-128-f32]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.2933,
+      "duration_s": 0.3256,
       "node_id": "test/test_pcg.py::test_checked_pcg_exit[final_success-128-f64]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.2426,
+      "duration_s": 0.3203,
       "node_id": "test/test_pcg.py::test_checked_pcg_exit[initial_cap-7-f32]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.2409,
+      "duration_s": 0.2672,
       "node_id": "test/test_pcg.py::test_checked_pcg_exit[initial_cap-7-f64]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.2896,
+      "duration_s": 0.2824,
       "node_id": "test/test_pcg.py::test_checked_pcg_exit[initial_cap-33-f32]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.2917,
+      "duration_s": 0.3173,
       "node_id": "test/test_pcg.py::test_checked_pcg_exit[initial_cap-33-f64]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.2903,
+      "duration_s": 0.3171,
       "node_id": "test/test_pcg.py::test_checked_pcg_exit[initial_cap-128-f32]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.2983,
+      "duration_s": 0.2714,
       "node_id": "test/test_pcg.py::test_checked_pcg_exit[initial_cap-128-f64]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.2433,
+      "duration_s": 0.2632,
       "node_id": "test/test_pcg.py::test_checked_pcg_exit[one_step_cap-7-f32]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.2928,
+      "duration_s": 0.3199,
       "node_id": "test/test_pcg.py::test_checked_pcg_exit[one_step_cap-7-f64]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.2406,
+      "duration_s": 0.2721,
       "node_id": "test/test_pcg.py::test_checked_pcg_exit[one_step_cap-33-f32]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.2406,
+      "duration_s": 0.2727,
       "node_id": "test/test_pcg.py::test_checked_pcg_exit[one_step_cap-33-f64]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.2393,
+      "duration_s": 0.2314,
       "node_id": "test/test_pcg.py::test_checked_pcg_exit[one_step_cap-128-f32]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.2418,
+      "duration_s": 0.3189,
       "node_id": "test/test_pcg.py::test_checked_pcg_exit[one_step_cap-128-f64]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.5794,
+      "duration_s": 0.603,
       "node_id": "test/test_pcg.py::test_checked_pcg_matches_healthy_legacy[7-f32]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.5328,
+      "duration_s": 0.5958,
       "node_id": "test/test_pcg.py::test_checked_pcg_matches_healthy_legacy[7-f64]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.4765,
+      "duration_s": 0.6036,
       "node_id": "test/test_pcg.py::test_checked_pcg_matches_healthy_legacy[33-f32]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.5803,
+      "duration_s": 0.6396,
       "node_id": "test/test_pcg.py::test_checked_pcg_matches_healthy_legacy[33-f64]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.4833,
+      "duration_s": 0.637,
       "node_id": "test/test_pcg.py::test_checked_pcg_matches_healthy_legacy[128-f32]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.5374,
+      "duration_s": 0.5841,
       "node_id": "test/test_pcg.py::test_checked_pcg_matches_healthy_legacy[128-f64]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.5373,
-      "node_id": "test/test_pcg.py::test_checked_pcg_pad_sentinels[False-f32]",
+      "duration_s": 0.5844,
+      "node_id": "test/test_pcg.py::test_checked_pcg_pad_sentinels[7-False-f32]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.5839,
-      "node_id": "test/test_pcg.py::test_checked_pcg_pad_sentinels[False-f64]",
+      "duration_s": 0.5994,
+      "node_id": "test/test_pcg.py::test_checked_pcg_pad_sentinels[7-False-f64]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.4758,
-      "node_id": "test/test_pcg.py::test_checked_pcg_pad_sentinels[True-f32]",
+      "duration_s": 0.5887,
+      "node_id": "test/test_pcg.py::test_checked_pcg_pad_sentinels[7-True-f32]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.5811,
-      "node_id": "test/test_pcg.py::test_checked_pcg_pad_sentinels[True-f64]",
+      "duration_s": 0.6405,
+      "node_id": "test/test_pcg.py::test_checked_pcg_pad_sentinels[7-True-f64]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 1.6516,
-      "node_id": "test/test_qp.py::test_unconstrained[2]",
+      "duration_s": 0.6368,
+      "node_id": "test/test_pcg.py::test_checked_pcg_pad_sentinels[33-False-f32]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.2414,
-      "node_id": "test/test_qp.py::test_unconstrained[3]",
+      "duration_s": 0.5868,
+      "node_id": "test/test_pcg.py::test_checked_pcg_pad_sentinels[33-False-f64]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.2913,
-      "node_id": "test/test_qp.py::test_unconstrained[7]",
+      "duration_s": 0.5967,
+      "node_id": "test/test_pcg.py::test_checked_pcg_pad_sentinels[33-True-f32]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.2953,
-      "node_id": "test/test_qp.py::test_unconstrained[16]",
+      "duration_s": 0.6403,
+      "node_id": "test/test_pcg.py::test_checked_pcg_pad_sentinels[33-True-f64]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.2893,
-      "node_id": "test/test_qp.py::test_separable_active_set[3]",
+      "duration_s": 0.6384,
+      "node_id": "test/test_pcg.py::test_checked_pcg_pad_sentinels[128-False-f32]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.2451,
-      "node_id": "test/test_qp.py::test_separable_active_set[7]",
+      "duration_s": 0.6163,
+      "node_id": "test/test_pcg.py::test_checked_pcg_pad_sentinels[128-False-f64]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.2927,
-      "node_id": "test/test_qp.py::test_separable_active_set[16]",
+      "duration_s": 0.5036,
+      "node_id": "test/test_pcg.py::test_checked_pcg_pad_sentinels[128-True-f32]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.2544,
-      "node_id": "test/test_qp.py::test_coupled_vs_scipy[0-2]",
-      "outcome": "passed",
-      "phase": "call"
-    },
-    {
-      "checks": [],
-      "duration_s": 0.2923,
-      "node_id": "test/test_qp.py::test_coupled_vs_scipy[0-3]",
-      "outcome": "passed",
-      "phase": "call"
-    },
-    {
-      "checks": [],
-      "duration_s": 0.2939,
-      "node_id": "test/test_qp.py::test_coupled_vs_scipy[0-7]",
-      "outcome": "passed",
-      "phase": "call"
-    },
-    {
-      "checks": [],
-      "duration_s": 0.2432,
-      "node_id": "test/test_qp.py::test_coupled_vs_scipy[0-16]",
-      "outcome": "passed",
-      "phase": "call"
-    },
-    {
-      "checks": [],
-      "duration_s": 0.2934,
-      "node_id": "test/test_qp.py::test_coupled_vs_scipy[0-32]",
-      "outcome": "passed",
-      "phase": "call"
-    },
-    {
-      "checks": [],
-      "duration_s": 0.2904,
-      "node_id": "test/test_qp.py::test_coupled_vs_scipy[1-2]",
-      "outcome": "passed",
-      "phase": "call"
-    },
-    {
-      "checks": [],
-      "duration_s": 0.2954,
-      "node_id": "test/test_qp.py::test_coupled_vs_scipy[1-3]",
-      "outcome": "passed",
-      "phase": "call"
-    },
-    {
-      "checks": [],
-      "duration_s": 0.2975,
-      "node_id": "test/test_qp.py::test_coupled_vs_scipy[1-7]",
-      "outcome": "passed",
-      "phase": "call"
-    },
-    {
-      "checks": [],
-      "duration_s": 0.2966,
-      "node_id": "test/test_qp.py::test_coupled_vs_scipy[1-16]",
+      "duration_s": 0.642,
+      "node_id": "test/test_pcg.py::test_checked_pcg_pad_sentinels[128-True-f64]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
       "duration_s": 0.2398,
+      "node_id": "test/test_qp.py::test_unconstrained[2]",
+      "outcome": "passed",
+      "phase": "call"
+    },
+    {
+      "checks": [],
+      "duration_s": 0.2399,
+      "node_id": "test/test_qp.py::test_unconstrained[3]",
+      "outcome": "passed",
+      "phase": "call"
+    },
+    {
+      "checks": [],
+      "duration_s": 0.3221,
+      "node_id": "test/test_qp.py::test_unconstrained[7]",
+      "outcome": "passed",
+      "phase": "call"
+    },
+    {
+      "checks": [],
+      "duration_s": 0.3199,
+      "node_id": "test/test_qp.py::test_unconstrained[16]",
+      "outcome": "passed",
+      "phase": "call"
+    },
+    {
+      "checks": [],
+      "duration_s": 0.3199,
+      "node_id": "test/test_qp.py::test_separable_active_set[3]",
+      "outcome": "passed",
+      "phase": "call"
+    },
+    {
+      "checks": [],
+      "duration_s": 0.321,
+      "node_id": "test/test_qp.py::test_separable_active_set[7]",
+      "outcome": "passed",
+      "phase": "call"
+    },
+    {
+      "checks": [],
+      "duration_s": 0.2296,
+      "node_id": "test/test_qp.py::test_separable_active_set[16]",
+      "outcome": "passed",
+      "phase": "call"
+    },
+    {
+      "checks": [],
+      "duration_s": 0.3,
+      "node_id": "test/test_qp.py::test_coupled_vs_scipy[0-2]",
+      "outcome": "passed",
+      "phase": "call"
+    },
+    {
+      "checks": [],
+      "duration_s": 0.2854,
+      "node_id": "test/test_qp.py::test_coupled_vs_scipy[0-3]",
+      "outcome": "passed",
+      "phase": "call"
+    },
+    {
+      "checks": [],
+      "duration_s": 0.2708,
+      "node_id": "test/test_qp.py::test_coupled_vs_scipy[0-7]",
+      "outcome": "passed",
+      "phase": "call"
+    },
+    {
+      "checks": [],
+      "duration_s": 0.2363,
+      "node_id": "test/test_qp.py::test_coupled_vs_scipy[0-16]",
+      "outcome": "passed",
+      "phase": "call"
+    },
+    {
+      "checks": [],
+      "duration_s": 0.2396,
+      "node_id": "test/test_qp.py::test_coupled_vs_scipy[0-32]",
+      "outcome": "passed",
+      "phase": "call"
+    },
+    {
+      "checks": [],
+      "duration_s": 0.3196,
+      "node_id": "test/test_qp.py::test_coupled_vs_scipy[1-2]",
+      "outcome": "passed",
+      "phase": "call"
+    },
+    {
+      "checks": [],
+      "duration_s": 0.2706,
+      "node_id": "test/test_qp.py::test_coupled_vs_scipy[1-3]",
+      "outcome": "passed",
+      "phase": "call"
+    },
+    {
+      "checks": [],
+      "duration_s": 0.2823,
+      "node_id": "test/test_qp.py::test_coupled_vs_scipy[1-7]",
+      "outcome": "passed",
+      "phase": "call"
+    },
+    {
+      "checks": [],
+      "duration_s": 0.2727,
+      "node_id": "test/test_qp.py::test_coupled_vs_scipy[1-16]",
+      "outcome": "passed",
+      "phase": "call"
+    },
+    {
+      "checks": [],
+      "duration_s": 0.271,
       "node_id": "test/test_qp.py::test_coupled_vs_scipy[1-32]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.243,
+      "duration_s": 0.2469,
       "node_id": "test/test_qp.py::test_coupled_vs_scipy[2-2]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.2928,
+      "duration_s": 0.3192,
       "node_id": "test/test_qp.py::test_coupled_vs_scipy[2-3]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.2943,
+      "duration_s": 0.3216,
       "node_id": "test/test_qp.py::test_coupled_vs_scipy[2-7]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.2981,
+      "duration_s": 0.2709,
       "node_id": "test/test_qp.py::test_coupled_vs_scipy[2-16]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.2468,
+      "duration_s": 0.2747,
       "node_id": "test/test_qp.py::test_coupled_vs_scipy[2-32]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.2915,
+      "duration_s": 0.3206,
       "node_id": "test/test_qp.py::test_convergence_flag",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 1.9563,
+      "duration_s": 2.2425,
       "node_id": "test/test_qp.py::test_thread_invariance",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.2438,
+      "duration_s": 0.2709,
       "node_id": "test/test_qp.py::test_float32[3]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.2937,
+      "duration_s": 0.3214,
       "node_id": "test/test_qp.py::test_float32[7]",
       "outcome": "passed",
       "phase": "call"
     },
     {
       "checks": [],
-      "duration_s": 0.2965,
+      "duration_s": 0.2741,
       "node_id": "test/test_qp.py::test_float32[16]",
       "outcome": "passed",
       "phase": "call"
