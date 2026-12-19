@@ -19,5 +19,35 @@ results bit-for-bit.
 See :doc:`../user_guide/concepts/block_tridiagonal` for the layout and a worked
 walkthrough.
 
+Checked SPD solves
+------------------
+
+Use the opt-in call when the outer solver needs to distinguish convergence,
+an iteration limit, and breakdown. Every thread in the block calls it and
+receives the same result; one thread can store it for the problem:
+
+.. code-block:: cuda
+
+   auto result = glass::pcg_checked<T, SS, KP>(
+       x, S, Pinv, b, s_mem, max_iters, rel_tol, abs_tol);
+   if (threadIdx.x == 0) reports[blockIdx.x] = result;  // 1-D launch
+
+``result.status`` is a ``glass::pcg_status``:
+
+- ``converged``: the recursive residual is exactly zero, or positive
+  ``rᵀz`` satisfies the same tolerance as unchecked PCG.
+- ``max_iters``: the last permitted update did not converge.
+- ``nonpositive_preconditioner``: ``rᵀz <= 0`` with a nonzero residual.
+- ``nonpositive_curvature``: ``pᵀSp <= 0`` before the step.
+- ``nonfinite``: a nonfinite recurrence, tolerance or candidate update.
+
+``result.iterations`` counts completed finite solution/residual updates.
+On failure, ``x`` holds the last such iterate, or the original guess if
+the count is zero. Both calls use the same dynamic scratch allocation;
+the checked call also uses one static shared dot-product scalar. It checks
+the positive-definite convention, not a negated system, and does not
+recompute a true residual or certify the caller's assembled equations.
+The original ``glass::pcg`` retains its magnitude-based stopping rule.
+
 .. doxygenfile:: src/base/pcg/solve.cuh
    :no-link:

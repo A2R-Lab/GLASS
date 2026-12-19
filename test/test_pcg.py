@@ -150,3 +150,110 @@ def test_pcg_warm_start_early_out(bins, dtype):
     iters = int(round(out[1][0]))
     assert iters == 0
     np.testing.assert_allclose(from_padded(out[0], SS, KP), np.zeros(SS * KP), atol=1e-5)
+
+
+def _checked_pair(bins, dtype, threads, cap, rel, abs_tol, S, P, b, x):
+    """Launch a second identity system with b=e₀ beside the system under test."""
+    eye = np.zeros((3, 2, 6))
+    eye[:, :, 2:4] = np.eye(2)
+    unit = np.zeros(10)
+    unit[2] = 1
+    inputs = [np.stack([a, neighbor]) for a, neighbor in
+              [(S, eye), (P, eye), (b, unit), (x, np.zeros(10))]]
+    out, report = run_op(bins["pcg"], "checked", "simple",
+                         [2, 3, threads, cap, rel, abs_tol], inputs,
+                         dtype=dtype, operands=dtype)
+    result, neighbor = report.reshape(2, 2)
+    np.testing.assert_array_equal(neighbor, [0, 1] if cap else [1, 0])
+    np.testing.assert_array_equal(out[10:], unit if cap else np.zeros(10))
+    return out[:10], result
+
+
+@pytest.mark.parametrize("dtype", DTYPES)
+@pytest.mark.parametrize("threads", [7, 33, 128])
+@pytest.mark.parametrize("case", [
+    "cancel", "negative", "zero_curvature", "negative_curvature", "nan_input",
+    "inf_preconditioner", "alpha_overflow", "iterate_overflow", "rho_underflow",
+    "late_breakdown", "zero_rhs",
+    "exact_warm", "final_success", "initial_cap", "one_step_cap",
+])
+def test_checked_pcg_exit(bins, dtype, threads, case):
+    # Status codes: converged, max_iters, nonpositive_preconditioner,
+    # nonpositive_curvature, nonfinite. Check both count and returned iterate.
+    S = np.zeros((3, 2, 6))
+    S[:, :, 2:4] = np.eye(2)
+    P = S.copy()
+    x = np.zeros(10)
+    b = x.copy()
+    b[2:4] = 1
+    want = x.copy()
+    cap, abs_tol = 1, 0
+    if case in ("cancel", "negative"):
+        P[0, 1, 3] = -1 if case == "cancel" else -2
+        abs_tol = 0.01
+        expected = [2, 0]
+        if case == "cancel":
+            # Negative control: same bytes and tolerance on the original API.
+            old_x, old_count = run_op(bins["pcg"], "solve", "simple",
+                                      [2, 3, threads, cap, 0, abs_tol],
+                                      [S, P, b], dtype=dtype)
+            np.testing.assert_array_equal(old_count, [0])
+            assert np.linalg.norm(b - old_x) == pytest.approx(np.sqrt(2))
+    elif case in ("zero_curvature", "negative_curvature"):
+        S[0, 1, 3] = -1 if case == "zero_curvature" else -2
+        expected = [3, 0]
+    elif case == "rho_underflow":
+        b[2:4] = np.finfo(np.float32 if dtype == "f32" else np.float64).tiny
+        abs_tol = 0.01
+        expected = [2, 0]
+    elif case in ("nan_input", "inf_preconditioner", "alpha_overflow", "iterate_overflow"):
+        finfo = np.finfo(np.float32 if dtype == "f32" else np.float64)
+        if case == "nan_input":
+            b[2] = np.nan
+        elif case == "inf_preconditioner":
+            P[0, 1, 3] = np.inf
+        elif case == "alpha_overflow":
+            S[0, :, 2:4] *= finfo.tiny/8
+        else:
+            # Finite curvature and alpha; the candidate solution alone overflows.
+            S[0, 0, 2] = finfo.tiny
+            x[2] = want[2] = 0.75 * float(finfo.max)
+            b[2:4] = [5, 0]
+        expected = [4, 0]
+    elif case == "late_breakdown":
+        S[0, 1, 3], P[0, 1, 3] = 2, -0.25
+        want[2:4] = [2/3, -1/6]
+        expected = [2, 1]
+    elif case in ("zero_rhs", "exact_warm"):
+        if case == "zero_rhs":
+            b[:] = 0
+        x[:] = want[:] = b
+        expected = [0, 0]
+    elif case == "final_success":
+        want[:] = b
+        expected = [0, 1]
+    elif case == "initial_cap":
+        cap = 0
+        expected = [1, 0]
+    else:
+        S[0, 1, 3] = 2
+        want[2:4] = 2/3
+        expected = [1, 1]
+    got, result = _checked_pair(bins, dtype, threads, cap, 0, abs_tol, S, P, b, x)
+    np.testing.assert_array_equal(result, expected)
+    np.testing.assert_allclose(got, want, atol=0, rtol=1e-6 if dtype == "f32" else 1e-14)
+
+
+@pytest.mark.parametrize("dtype", DTYPES)
+@pytest.mark.parametrize("threads", [7, 33, 128])
+def test_checked_pcg_matches_healthy_legacy(bins, dtype, threads):
+    _, S, P = make_spd_banded(2, 3, seed=23)
+    S, P = f32exact(S), f32exact(P)
+    b = to_padded(f32exact(np.arange(6) - 1.5), 2, 3)
+    rel, abs_tol = (1e-6, 1e-12) if dtype == "f32" else (1e-24, 1e-30)
+    old, iters = run_op(bins["pcg"], "solve", "simple",
+                        [2, 3, threads, 100, rel, abs_tol], [S, P, b], dtype=dtype)
+    got, result = _checked_pair(bins, dtype, threads, 100, rel, abs_tol,
+                                S, P, b, np.zeros(10))
+    np.testing.assert_array_equal(result, [0, iters[0]])
+    np.testing.assert_array_equal(got, old)

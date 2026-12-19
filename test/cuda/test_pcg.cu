@@ -27,6 +27,27 @@ __global__ void k_pcg(T* __restrict__ x, T* __restrict__ S, T* __restrict__ Pinv
 }
 
 template <typename T>
+__global__ void k_checked(T* x, const T* S, const T* Pinv, const T* b, int cap,
+                          T rel, T abs_tol, int* report) {
+    // Same two-block launch for all fixtures; neighbor has independent inputs.
+    constexpr int SS = 2, KP = 3, V = (KP + 2)*SS, M = KP*3*SS*SS;
+    const int i = blockIdx.x;
+    extern __shared__ double aligned_scratch[];
+    auto result = glass::block::pcg_checked<T, SS, KP>(
+        x+i*V, S+i*M, Pinv+i*M, b+i*V, reinterpret_cast<T*>(aligned_scratch),
+        cap, rel, abs_tol);
+    __shared__ glass::pcg_result leader;
+    if (!threadIdx.x) leader = result;
+    __syncthreads();
+    const int disagree = __syncthreads_or(result.status != leader.status ||
+                                          result.iterations != leader.iterations);
+    if (!threadIdx.x) {
+        report[2*i] = disagree ? -1 : static_cast<int>(result.status);
+        report[2*i+1] = result.iterations;
+    }
+}
+
+template <typename T>
 static int run(int argc, char** argv) {
     if (argc < 12) {
         fprintf(stderr,
@@ -47,9 +68,25 @@ static int run(int argc, char** argv) {
     int VEC    = (KP + 2) * SS;
     int band_n = KP * 3 * SS * SS;
 
-    T* dS    = read_device_vec_as<T>(S_path, band_n);
-    T* dPinv = read_device_vec_as<T>(Pinv_path, band_n);
-    T* db    = read_device_vec_as<T>(b_path, VEC);
+    const bool checked = strcmp(argv[1], "checked") == 0;
+    const int batch = checked ? 2 : 1;
+    T* dS    = read_device_vec_as<T>(S_path, batch*band_n);
+    T* dPinv = read_device_vec_as<T>(Pinv_path, batch*band_n);
+    T* db    = read_device_vec_as<T>(b_path, batch*VEC);
+    if (checked) {
+        if (argc != 13 || SS != 2 || KP != 3) return 1;
+        T* x = read_device_vec_as<T>(argv[12], batch*VEC);
+        int* report;
+        if (cudaMalloc(&report, 4*sizeof(int)) != cudaSuccess) return 1;
+        k_checked<T><<<2, threads, glass::pcg_scratch_bytes<T,2,3>(threads)>>>(
+            x, dS, dPinv, db, max_iters, rel_tol, abs_tol, report);
+        int h[4];
+        if (cudaGetLastError() != cudaSuccess || cudaDeviceSynchronize() != cudaSuccess ||
+            cudaMemcpy(h, report, sizeof(h), cudaMemcpyDeviceToHost) != cudaSuccess) return 1;
+        print_device_vec_as<T>(x, batch*VEC);
+        printf("%d %d %d %d\n", h[0], h[1], h[2], h[3]);
+        return 0;
+    }
     T* dx    = alloc_device_vec_as<T>(VEC);          // zero initial guess
     int*   d_iters;
     cudaMalloc(&d_iters, sizeof(int));

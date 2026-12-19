@@ -150,3 +150,95 @@ __device__ void pcg(T *x, T *S, T *Pinv, T *b, T *s_mem,
     copy<T, VEC, /*TRAILING_SYNC=*/false>(s_x, x);                     // write solution back
     if constexpr (TRAILING_SYNC) __syncthreads();
 }
+
+/// Per-problem outcome for the positive-definite convention of pcg_checked.
+enum class pcg_status : uint32_t {
+    converged, max_iters, nonpositive_preconditioner, nonpositive_curvature, nonfinite
+};
+
+struct pcg_result {
+    pcg_status status;
+    uint32_t iterations;  ///< Number of finite x/r updates committed.
+};
+
+/**
+ * @brief Checked block PCG for SPD S and Pinv; returns the same result in every lane.
+ *
+ * Layout, padding, dynamic allocation (pcg_scratch_bytes) and reduction order
+ * match pcg. Tolerances must be nonnegative. For positive rho = rᵀPinv r,
+ * use rho < abs_tol at entry and rho < abs_tol + rel_tol*rho_initial thereafter.
+ * Exactly zero recursive residual also succeeds, even at zero tolerance.
+ * Otherwise nonpositive rho or pᵀSp is breakdown, not convergence. Nonfinite
+ * recurrence values are errors. This is not a true-residual or SPD certificate.
+ *
+ * x receives the last committed iterate (the input guess if iterations == 0).
+ * A finite x/r update counts even when its subsequent preconditioner check
+ * fails. A nonfinite candidate update is discarded. The final allowed update
+ * is checked for convergence before reporting max_iters.
+ */
+template <typename T, uint32_t state_size, uint32_t knot_points, bool TRAILING_SYNC = true>
+__device__ pcg_result pcg_checked(T *x, const T *S, const T *Pinv, const T *b, T *s_mem,
+                                  uint32_t max_iters, T rel_tol, T abs_tol)
+{
+    constexpr uint32_t V = (knot_points + 2) * state_size;
+    T *Ap = s_mem, *sx = Ap + V, *r = sx + V, *z = r + V, *p = z + V, *scratch = p + V;
+    __shared__ T dot_value;
+    const uint32_t rank = flat_rank(), stride = flat_size();
+    set_const<T, 5 * V>(T(0), s_mem);
+    copy<T, V>(x, sx);
+    bdmv<T, knot_points, state_size>(r, S, sx);
+    for (uint32_t j = rank; j < V; j += stride) r[j] = b[j] - r[j];
+    __syncthreads();
+
+    uint32_t count = 0;
+    pcg_status status = pcg_status::nonfinite;
+    T initial = 0, previous = 0;
+    while (isfinite(abs_tol) && isfinite(rel_tol)) {
+        bdmv<T, knot_points, state_size>(z, Pinv, r);
+        dot_fast<T, V>(r, z, &dot_value, scratch);
+        const T rho = dot_value;
+        if (!isfinite(rho)) break;
+        if (rho <= 0) {
+            // Do not square r: even a representably nonzero r can have rᵀr == 0.
+            bool nonzero = false;
+            for (uint32_t j = rank; j < V; j += stride) nonzero |= r[j] != 0;
+            status = __syncthreads_or(nonzero) ? pcg_status::nonpositive_preconditioner
+                                                : pcg_status::converged;
+            break;
+        }
+        if (count == 0) initial = rho;
+        const T tol = count == 0 ? abs_tol : abs_tol + rel_tol * initial;
+        if (!isfinite(tol)) break;
+        if (rho < tol) { status = pcg_status::converged; break; }
+        if (count == max_iters) { status = pcg_status::max_iters; break; }
+
+        if (count == 0) {
+            copy<T, V>(z, p);
+        } else {
+            const T beta = rho / previous;
+            if (!isfinite(beta)) break;
+            axpby<T, V>(T(1), z, beta, p, p);
+        }
+        bdmv<T, knot_points, state_size>(Ap, S, p);
+        dot_fast<T, V>(p, Ap, &dot_value, scratch);
+        const T curvature = dot_value;
+        if (!isfinite(curvature)) break;
+        if (curvature <= 0) { status = pcg_status::nonpositive_curvature; break; }
+        const T alpha = rho / curvature;
+        if (!isfinite(alpha)) break;
+        // z is dead until the next preconditioner application: stage x there
+        // so even a late vector overflow cannot partially overwrite the answer.
+        bool bad = false;
+        for (uint32_t j = rank; j < V; j += stride) {
+            z[j] = alpha * p[j] + sx[j];
+            r[j] = -alpha * Ap[j] + r[j];
+            bad |= !isfinite(z[j]) || !isfinite(r[j]);
+        }
+        if (__syncthreads_or(bad)) break;
+        copy<T, V>(z, sx);
+        previous = rho;
+        ++count;
+    }
+    copy<T, V, TRAILING_SYNC>(sx, x);
+    return {status, count};
+}
